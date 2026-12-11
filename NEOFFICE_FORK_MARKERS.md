@@ -13,12 +13,21 @@ grep -rn "////" .          # every divergence that lives in code
 cat NEOFFICE_FORK_MARKERS.md   # everything that could not carry a comment
 ```
 
-Base of the divergence: **`2e0d45a2b04805171c370a86d7d7020ed6af7cbf`**, the tip of `frappe/payments@version-15`
-of 2026-11-05, merged on 2026-11-13 (204 upstream commits; before it: `a682448`, 2025-09-15).
+Base of the divergence: **`5e4913f9793bd00928c1a1a962a7b3fd22f5003f`**, the tip of `frappe/payments@version-15` (tag `v15.0.1`)
+of 2026-11-17, merged on 2026-12-11 (7 commits; before it: `2e0d45a2b048`, 2026-11-05, merged on 2026-11-13).
 
 ---
 
 ## payments
+
+### The merge of upstream version-15 v15.0.1 (2026-12-11)
+
+7 upstream commits, no conflict. Upstream numbers its releases by framework version now: `payments/__init__.py` reads `15.0.1`
+(it was `0.0.1`), which is what the LMS dependency range `payments >=0.0.1,<16.0.0` and its release check accept. The
+semantic-release workflow moved to a GitHub App token and the CI client skips TLS toward the MariaDB service: neither runs
+here (`Generate Semantic Release`, `CI`, `Linter` and `Publish to the marketplace` are disabled in the repository). The two
+contracts of 2026-11-13 below still hold (`hooks.py` and `pyproject.toml` were not touched). No DocType, no patch: no
+migration, a restart is enough.
 
 ### The merge of upstream version-15 (2026-11-13)
 
