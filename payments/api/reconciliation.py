@@ -275,18 +275,32 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 		return {"action": "skipped_invoice_already_paid", "target_name": si.name}
 
 	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+
+	# //// Neoffice — erpnext 15.129 (upstream a7032457a1) made get_bank_cash_account, a method the browser may call,
+	# //// ask the SESSION for the right to select the Company and the Mode of Payment. A card is booked in the session
+	# //// of whoever saves the succeeded intent: a provider's webhook (Guest) or a portal customer has neither right, the
+	# //// doc_event logged a PermissionError and the money captured was left unbooked against its invoice. The account is
+	# //// read here through the helper upstream split out for the server's own callers (its set_account_for_mode_of_payment
+	# //// does the same); an erpnext before 15.129 has no such helper, and its get_bank_cash_account checked no right.
+	try:
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
+			get_mode_of_payment_account,
+		)
+	except ImportError:
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import (
+			get_bank_cash_account as get_mode_of_payment_account,
+		)
 
 	# //// Neoffice — neoffice-maintenance#2747: the clearing account a gateway or a till mode books to can be gone
 	# //// (removed outside frappe on one site): the payment was refused (« is not permitted under Payment Entry »), its
 	# //// invoice stayed unpaid with one line in the Error Log. The account is put back by the rule of the repair
 	# //// sequence (clearing_accounts.put_back), the payment books to it, and the accountants are told.
-	paid_to = gateway_account or get_bank_cash_account(mop, si.company)["account"]
+	paid_to = gateway_account or get_mode_of_payment_account(mop, si.company)["account"]
 	put_back = []
 	if paid_to and not frappe.db.exists("Account", paid_to):
 		put_back = _put_back_the_clearing_accounts(si.company)
 		gateway_account = None if mop else _account_of_the_gateway(intent, si.company)
-		paid_to = gateway_account or get_bank_cash_account(mop, si.company)["account"]
+		paid_to = gateway_account or get_mode_of_payment_account(mop, si.company)["account"]
 
 	major_amount = flt(intent.amount) / 100.0
 	# The mode of payment's account for the invoice's company (it says so when it has none), the provider's id as
