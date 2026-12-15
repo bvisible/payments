@@ -741,9 +741,13 @@ class TestAWebCheckoutIsTheCallersOwn(FrappeTestCase):
 					self.pivot(name, f"AUDITP2-NO-SUCH-{self.marker}", cookie=self.cookie())
 				self.created.assert_not_called()
 
-	def test_a_filter_in_place_of_a_name_is_refused_on_live_traffic_too(self):
-		# Live traffic only reports a wrong type on a module with deferred annotations, it does not refuse it.
-		with patch("frappe.utils.typing_validations._enforce_deferred_annotations", return_value=False):
+	def test_a_filter_in_place_of_a_name_is_refused_by_the_endpoint_itself(self):
+		# The type check refuses a filter sent for a `str` first, at every site since 15.12.2026 (no site key): the
+		# endpoint's own check is proved past it, the arguments handed over as the request sent them.
+		with patch(
+			"frappe.utils.typing_validations.transform_parameter_types",
+			side_effect=lambda func, args, kwargs: (args, kwargs),
+		):
 			for name in self.PIVOTS:
 				with self.subTest(pivot=name), as_role("Guest"):
 					with self.assertRaises(frappe.PermissionError):
@@ -894,9 +898,14 @@ class TestAWebCheckoutIsTheCallersOwn(FrappeTestCase):
 	def test_an_anonymous_transaction_id_makes_no_call_to_wallee(self):
 		for transaction_id in (1, "abc", {"a": 1}):
 			with self.subTest(transaction_id=transaction_id), as_role("Guest"):
-				with patch(
-					"frappe.utils.typing_validations._enforce_deferred_annotations", return_value=False
-				), self.assertRaises(frappe.PermissionError):
+				# past the type check, which refuses a dict first: the endpoint's own check refuses each id
+				with (
+					patch(
+						"frappe.utils.typing_validations.transform_parameter_types",
+						side_effect=lambda func, args, kwargs: (args, kwargs),
+					),
+					self.assertRaises(frappe.PermissionError),
+				):
 					self.script_url(transaction_id, cookie=self.cookie())
 				self.assertEqual(self.wallee_calls, [])
 
