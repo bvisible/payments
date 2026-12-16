@@ -85,6 +85,9 @@ def reconcile_payment_intent(intent_name: str, commit: bool = True) -> dict[str,
 		# finalising the linked Sales Order. There is nothing for us to
 		# reconcile on this side — silently skip (no log_error noise).
 		result = {"action": "skipped_payment_request_webshop_owned", "reference_name": ref_name}
+	elif ref_dt == "Gateway Payment Request":
+		# //// Neoffice — Commera's checkout places and books the order itself (commera_swiss_payments/bridge.py).
+		result = {"action": "skipped_gateway_payment_request", "reference_name": ref_name}
 	else:
 		frappe.log_error(
 			"reconcile_payment_intent unsupported reference",
