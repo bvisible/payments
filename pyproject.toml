@@ -10,10 +10,15 @@ dynamic = ["version"]
 dependencies = [
     "paytmchecksum~=1.7.0",
     "razorpay~=2.0.0",
-    # //// Neoffice — upstream pins `stripe~=10.12.0` (still so at its version-15 of 05.11.2026). Raised to 11.6 for
-    # //// Terminal in server-driven mode (0efe5ef, 2026-05-13 "Phase 2"): the reader is driven from the server
-    # //// through `stripe.terminal.Reader.process_payment_intent`, which the 10.x client does not expose (ADR-003).
-    "stripe~=11.6.0",
+    # //// Neoffice — upstream pins `stripe~=10.12.0` (still so at its version-15 of 05.11.2026). Raised for Terminal in
+    # //// server-driven mode (0efe5ef, 2026-05-13 "Phase 2"): the reader is driven from the server through
+    # //// `stripe.terminal.Reader.process_payment_intent`, which the 10.x client does not expose (ADR-003).
+    # //// The floor is 12.5 and not 11.6 because the same bench carries commera, whose payment library asks
+    # //// `stripe>=12.5,<16`: with 11.6 the two requirements have no common version, so a bench that installs them together
+    # //// fails and one that installs them one by one ends on 15.x. The cap is 13: from 13 on `stripe.http_client` is gone
+    # //// (checked on 13.0, 14.4, 15.6 and 17.2), and this app builds its `RequestsClient` from it (stripe_integration.py,
+    # //// stripe_settings.py). Lift the cap once those two files use the client the newer SDK offers.
+    "stripe>=12.5,<13",
     "braintree~=4.20.0",
     "pycryptodome>=3.18.0,<4.0.0",
     "gocardless-pro~=1.22.0",

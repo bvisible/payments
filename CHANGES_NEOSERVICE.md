@@ -68,7 +68,7 @@ Tous nos ajouts sont dans des **fichiers/dossiers nouveaux** pour minimiser les 
 - **Risque rebase** : moyen — fichier touché upstream
 
 ### `payments/pyproject.toml` (Phase 2 si besoin)
-- **Possiblement** : upgrade `stripe~=11.6.0` → `stripe>=15.1.0` si la parité Terminal deux-étapes n'est pas dispo
+- **Fait (2026-12-20)** : `stripe~=11.6.0` → `stripe>=12.5,<13`. La bibliothèque de paiement embarquée par `commera` demande `stripe>=12.5,<16` : avec 11.6 les deux bornes n'ont aucune version commune, un banc qui les installe ensemble échoue et un banc qui les installe une à une finit sur 15.x. Plafond à 13 : dès la 13, `stripe.http_client` n'existe plus (vérifié sur 13.0, 14.4, 15.6 et 17.2), et `stripe_integration.py` et `stripe_settings.py` y prennent leur `RequestsClient`. Contrôlé sur le clone d'osiris avec 12.5.2 placé devant 11.6.0 : les 28 noms de l'API Stripe que `payments`, `pos_next` et `commera` utilisent existent, et 30 modules de test qui touchent Stripe (601 tests) donnent les mêmes résultats qu'avec 11.6.0, sauf 6 tests de `commera` qui passent. Pas contrôlé : un appel réel à Stripe (le SDK épingle sa version d'API : la 12.0 la passe à `2025-03-31.basil`) ; à voir sur un compte de test avant la flotte.
 - **Risque rebase** : faible (changement de version)
 
 ---
