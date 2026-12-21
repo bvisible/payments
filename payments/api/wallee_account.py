@@ -24,6 +24,7 @@ from typing import Any
 import frappe
 import requests
 from frappe import _
+from frappe.query_builder.functions import Sum
 from frappe.translate import print_language
 from frappe.utils.synchronization import LockTimeoutError, filelock
 
@@ -335,18 +336,21 @@ def _has_a_shop() -> bool:
 
 def _volume_band(company: str) -> str:
 	"""Chosen only when it is certain: a company that invoiced less than the limit in a year took less by card."""
-	invoiced = frappe.get_all(
-		"Sales Invoice",
-		filters={
-			"company": company,
-			"docstatus": 1,
-			"is_return": 0,
-			"posting_date": [">", frappe.utils.add_days(frappe.utils.nowdate(), -365)],
-		},
-		fields=["sum(base_grand_total) as total"],
-	)
-	total = frappe.utils.flt(invoiced[0].total) if invoiced else 0
-	return UNDER_LIMIT if 0 < total < VOLUME_LIMIT else ""
+	return UNDER_LIMIT if 0 < _invoiced_in_a_year(company) < VOLUME_LIMIT else ""
+
+
+def _invoiced_in_a_year(company: str) -> float:
+	"""By the query builder: Frappe 16 refuses a sum written as text in the fields of `get_all`, Frappe 15 has no other."""
+	invoice = frappe.qb.DocType("Sales Invoice")
+	total = (
+		frappe.qb.from_(invoice)
+		.select(Sum(invoice.base_grand_total))
+		.where(invoice.company == company)
+		.where(invoice.docstatus == 1)
+		.where(invoice.is_return == 0)
+		.where(invoice.posting_date > frappe.utils.add_days(frappe.utils.nowdate(), -365))
+	).run()
+	return frappe.utils.flt(total[0][0]) if total else 0.0
 
 
 # ---------------------------------------------------------------------------
