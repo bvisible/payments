@@ -4808,3 +4808,23 @@ msgstr "Volume carte à choisir"
 #: payments/public/js/wallee_account.js
 msgid "Agreements to accept"
 msgstr "Accords à accepter"
+
+#: payments/public/js/wallee_account.js
+msgid "E-mail to correct"
+msgstr "E-mail à corriger"
+
+#: payments/public/js/wallee_account.js
+msgid "IBAN to correct"
+msgstr "IBAN à corriger"
+
+#: payments/api/wallee_account.py
+msgid "Say how many terminals you need, from 1 to 20."
+msgstr "Indiquez le nombre de terminaux dont vous avez besoin, de 1 à 20."
+
+#: payments/public/js/wallee_account.js
+msgid "This e-mail address is not complete."
+msgstr "Cette adresse e-mail n'est pas complète."
+
+#: payments/public/js/wallee_account.js
+msgid "This IBAN does not exist: a character is wrong."
+msgstr "Cet IBAN n'existe pas : un caractère est faux."

@@ -51,6 +51,16 @@ payments.setup.account_style_once = function () {
 	document.head.appendChild(tag);
 };
 
+// A Swiss or Liechtenstein IBAN whose control digits are right. The hub checks it again, and says no to a QR-IBAN.
+payments.setup.is_iban = function (text) {
+	const iban = String(text || "")
+		.replace(/\s+/g, "")
+		.toUpperCase();
+	if (!/^(CH|LI)\d{7}[0-9A-Z]{12}$/.test(iban)) return false;
+	const digits = (iban.slice(4) + iban.slice(0, 4)).replace(/[A-Z]/g, (letter) => letter.charCodeAt(0) - 55);
+	return [...digits].reduce((rest, digit) => (rest * 10 + Number(digit)) % 97, 0) === 1;
+};
+
 payments.setup.WalleeAccount = class {
 	constructor(page) {
 		this.page = page;
@@ -426,18 +436,18 @@ payments.setup.WalleeAccount = class {
 			placement: "side",
 			fields: [
 				{ fieldtype: "Section Break", label: __("Your company") },
-				field("company_name", __("Company name"), { reqd: 1 }),
+				field("company_name", __("Company name"), { reqd: 1, length: 100 }),
 				field("street", __("Street and number"), { reqd: 1 }),
 				field("iban", __("IBAN the payouts go to"), { reqd: 1 }),
 				{ fieldtype: "Column Break" },
 				field("company_number", __("Company number (UID)"), { placeholder: "CHE-123.456.789" }),
-				field("postcode", __("Postcode"), { reqd: 1 }),
-				field("city", __("City"), { reqd: 1 }),
+				field("postcode", __("Postcode"), { reqd: 1, length: 10 }),
+				field("city", __("City"), { reqd: 1, length: 100 }),
 				{ fieldtype: "Section Break", label: __("The person who signs") },
-				field("contact_first_name", __("First name"), { reqd: 1 }),
+				field("contact_first_name", __("First name"), { reqd: 1, length: 80 }),
 				field("contact_email", __("E-mail"), { reqd: 1, options: "Email" }),
 				{ fieldtype: "Column Break" },
-				field("contact_last_name", __("Last name"), { reqd: 1 }),
+				field("contact_last_name", __("Last name"), { reqd: 1, length: 80 }),
 				field("contact_phone", __("Phone"), { options: "Phone" }),
 				{ fieldtype: "Section Break", label: __("Where you take payments") },
 				{ fieldname: "sells_in_shop", fieldtype: "Check", label: __("At the counter"), default: known.sells_in_shop },
@@ -483,7 +493,7 @@ payments.setup.WalleeAccount = class {
 		// What is no required field and still holds the button back; the theme says it beside the button (save_state.js).
 		d.neo_pending = () => {
 			const value = (name) => d.fields_dict[name].get_value();
-			const open = [];
+			const open = this.to_correct(d);
 			if (!value("sells_in_shop") && !value("sells_online"))
 				open.push({ label: __("Where you take payments"), node: d.fields_dict.sells_in_shop.wrapper });
 			if (!this.pick_band) open.push({ label: __("Card volume to choose"), node: d.fields_dict.bands.wrapper });
@@ -492,6 +502,25 @@ payments.setup.WalleeAccount = class {
 			return open;
 		};
 		d.show();
+	}
+
+	// What is filled in and cannot be right: said in the window, before anything leaves.
+	to_correct(d) {
+		const typed = (name) => d.fields_dict[name].get_value();
+		const wrong = [];
+		if (typed("iban") && !payments.setup.is_iban(typed("iban")))
+			wrong.push({
+				fieldname: "iban",
+				label: __("IBAN to correct"),
+				message: __("This IBAN does not exist: a character is wrong."),
+			});
+		if (typed("contact_email") && !frappe.utils.validate_type(typed("contact_email"), "email"))
+			wrong.push({
+				fieldname: "contact_email",
+				label: __("E-mail to correct"),
+				message: __("This e-mail address is not complete."),
+			});
+		return wrong.map((one) => ({ ...one, node: d.fields_dict[one.fieldname].wrapper }));
 	}
 
 	// « What will be created », as the form is filled.
@@ -518,6 +547,11 @@ payments.setup.WalleeAccount = class {
 	}
 
 	async send(d, values, text) {
+		const [wrong] = this.to_correct(d);
+		if (wrong) {
+			d.fields_dict[wrong.fieldname].$input.trigger("focus");
+			return frappe.show_alert({ message: wrong.message, indicator: "orange" });
+		}
 		if (!this.pick_band) {
 			d.fields_dict.bands.$wrapper.find(".wa-choices").addClass("wrong").find("input").first().trigger("focus");
 			return frappe.show_alert({ message: __("Say how much you take by card in a year."), indicator: "orange" });

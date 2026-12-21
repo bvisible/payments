@@ -4342,3 +4342,23 @@ msgstr ""
 #: payments/public/js/wallee_account.js
 msgid "Agreements to accept"
 msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "E-mail to correct"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "IBAN to correct"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Say how many terminals you need, from 1 to 20."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "This e-mail address is not complete."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "This IBAN does not exist: a character is wrong."
+msgstr ""
