@@ -60,7 +60,29 @@ def _certificate(subject, issuer, public_key, signing_key, *, ca=False, server=F
 		.not_valid_before(now - datetime.timedelta(days=1))
 		.not_valid_after(now + datetime.timedelta(days=30))
 		.add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
+		# Python 3.13 and later refuse a certificate that does not name the key that signed it, and an authority that does
+		# not say what it signs (VERIFY_X509_STRICT is on by default). TWINT's own servers do.
+		.add_extension(x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False)
+		.add_extension(
+			x509.AuthorityKeyIdentifier.from_issuer_public_key(signing_key.public_key()), critical=False
+		)
 	)
+	if ca:
+		others = dict.fromkeys(
+			(
+				"content_commitment",
+				"key_encipherment",
+				"data_encipherment",
+				"key_agreement",
+				"encipher_only",
+				"decipher_only",
+			),
+			False,
+		)
+		builder = builder.add_extension(
+			x509.KeyUsage(digital_signature=True, key_cert_sign=True, crl_sign=True, **others),
+			critical=True,
+		)
 	if server:
 		builder = builder.add_extension(
 			x509.SubjectAlternativeName(

@@ -167,15 +167,17 @@ def _link(target: str) -> str:
 
 @contextmanager
 def _website_cache_on(route: str):
-	"""The clone runs in developer mode, where the website cache is off: play a real site."""
-	frappe.cache.hdel("website_page", route)
+	"""The clone runs in developer mode, where the website cache is off: play a real site.
+
+	(the pages are in one hash on Frappe 15, one name a page on 16: every name that begins with it goes)"""
+	frappe.cache.delete_keys("website_page")
 	# An earlier message page of this process leaves the flag up, and the cache stays off without a word.
 	frappe.local.no_cache = 0
 	try:
 		with patch.dict(frappe.local.conf, {"developer_mode": 0}):
 			yield
 	finally:
-		frappe.cache.hdel("website_page", route)
+		frappe.cache.delete_keys("website_page")
 
 
 def _integration_request(status: str = "Queued") -> str:

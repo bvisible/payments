@@ -318,6 +318,7 @@ class TestResetOnARealSite(FrappeTestCase):
 				"currency": order.currency,
 				"company": self.company,
 				"email_to": "reset-test@example.com",
+				"mute_email": 1,  # these tests are about the documents, and a bare site has no mail account
 			}
 		).insert(ignore_permissions=True)
 		request.submit()

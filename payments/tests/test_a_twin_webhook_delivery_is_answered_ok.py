@@ -17,11 +17,17 @@ class TestATwinWebhookDelivery(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		frappe.set_user("Administrator")  # the scene only: a delivery has no user
 		self.event_id = f"_t-twin-{uuid.uuid4().hex[:10]}"
+		self.provider = frappe.db.get_value("Payment Provider", {}, "name")
+		if not self.provider:  # a bare site has none, and a delivery always names one
+			provider = frappe.new_doc("Payment Provider")
+			provider.update({"provider_name": "Wallee", "__newname": "Wallee"})
+			provider.insert(ignore_permissions=True, ignore_mandatory=True)
+			self.provider = provider.name
 
 	def values(self):
 		return {
 			"event_id": self.event_id,
-			"provider": frappe.db.get_value("Payment Provider", {}, "name"),
+			"provider": self.provider,
 			"event_type": "transaction.pending",
 			"signature_valid": 1,
 			"status": "Queued",
