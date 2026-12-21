@@ -187,6 +187,32 @@ class TestPaymentAccount(FrappeTestCase):
 		self.assertEqual((kept["asked_by"], kept["sells_online"]), (user, 1))
 		self.assertNotIn("application", kept, "the merchant's file is not kept once its account exists")
 
+	def test_only_the_application_leaves_each_value_short(self):
+		hub = self.with_hub(request_account=_told("To Sign"), status=_told("To Sign"))
+		much = {**APPLICATION, "street": "x" * 300000, "city": ["a", "list"], "owner_id": "smuggled"}
+		with as_role("head_accountant"):
+			wallee_account.open_account(json.dumps(much), json.dumps(AGREED))
+		(asked,) = hub.asked("request_account")
+		self.assertNotIn("owner_id", asked["application"])
+		self.assertEqual(len(asked["application"]["street"]), 200)
+		self.assertNotIn("city", asked["application"], "a list is no text")
+
+	def test_what_is_no_application_is_refused_in_words(self):
+		hub = self.with_hub()
+		for sent in ("hello", "", "[1, 2]", "{}", '{"owner_id": 1}'):
+			with self.subTest(sent), as_role("head_accountant"):
+				with self.assertRaises(frappe.ValidationError):
+					wallee_account.open_account(sent, json.dumps(AGREED))
+		self.assertEqual(hub.calls, [])
+
+	def test_a_number_of_terminals_nobody_can_order_never_leaves(self):
+		hub = self.with_hub()
+		for quantity in (0, -1, 21, "abc", ""):
+			with self.subTest(quantity), as_role("head_accountant"):
+				with self.assertRaises(frappe.ValidationError):
+					wallee_account.ask_terminal(quantity)
+		self.assertEqual(hub.calls, [])
+
 	def test_a_refusal_is_said_in_the_hubs_own_words(self):
 		words = json.dumps([json.dumps({"message": "This IBAN does not exist: a character is wrong."})])
 		self.with_hub(request_account=_Answer(417, {"_server_messages": words}))

@@ -50,6 +50,28 @@ CLOSED = "Closed"
 VOLUME_LIMIT = 250000
 UNDER_LIMIT = "Under 250000"
 
+#: What an application holds. The hub checks each value and says what is wrong with it; nothing else is forwarded,
+#: and no value longer than any of the hub's limits, so that what this site keeps meanwhile stays small.
+APPLICATION_FIELDS = (
+	"company_name",
+	"company_number",
+	"street",
+	"postcode",
+	"city",
+	"country",
+	"iban",
+	"contact_first_name",
+	"contact_last_name",
+	"contact_email",
+	"contact_phone",
+	"website",
+	"volume_band",
+)
+APPLICATION_CHOICES = ("sells_in_shop", "sells_online")
+LONGEST_VALUE = 200
+#: The hub's own ceiling for one request.
+MOST_TERMINALS = 20
+
 _UID = re.compile(r"CHE[-\s]?(\d{3})[.\s]?(\d{3})[.\s]?(\d{3})", re.IGNORECASE)
 
 
@@ -354,16 +376,37 @@ def _signed_in_person() -> dict[str, str]:
 	}
 
 
+def _parsed(value: Any) -> dict[str, Any]:
+	"""What the page sent as an object; empty for anything else, never an error nobody can read."""
+	try:
+		value = frappe.parse_json(value)
+	except ValueError:
+		return {}
+	return value if isinstance(value, dict) else {}
+
+
+def _as_sent(application: dict[str, Any]) -> dict[str, Any]:
+	"""The application with its own fields only, each a short text or a choice."""
+	kept: dict[str, Any] = {}
+	for field in APPLICATION_FIELDS:
+		if isinstance(application.get(field), str | int):
+			kept[field] = str(application[field]).strip()[:LONGEST_VALUE]
+	for field in APPLICATION_CHOICES:
+		if field in application:
+			kept[field] = int(frappe.utils.cint(application[field]) == 1)
+	return kept
+
+
 @frappe.whitelist(methods=["POST"])
 def open_account(application: str | dict, accepted: str | dict) -> dict[str, Any]:
 	"""Send the application and the two agreements; the account is opened at Wallee within the same call."""
 	frappe.only_for(ROLES)
-	application = frappe.parse_json(application)
-	if not isinstance(application, dict):
+	application = _as_sent(_parsed(application))
+	if not application:
 		frappe.throw(_("The application is empty."))
 	state = {
 		"asked_by": frappe.session.user,
-		"sells_online": frappe.utils.cint(application.get("sells_online")),
+		"sells_online": application.get("sells_online", 0),
 		"application": application,
 	}
 	# Kept before the hub is asked: an answer that comes after we stopped waiting is heard by the next look.
@@ -372,7 +415,7 @@ def open_account(application: str | dict, accepted: str | dict) -> dict[str, Any
 		"request_account",
 		timeout=OPENING_TIMEOUT,
 		application=application,
-		accepted=frappe.parse_json(accepted),
+		accepted=_parsed(accepted),
 		person=_signed_in_person(),
 	)
 	_hear(told or {})
@@ -393,9 +436,10 @@ def signing_link() -> str:
 def ask_terminal(quantity: int | str, note: str | None = None) -> dict[str, Any]:
 	"""Ask Neoservice for payment terminals; it orders them at Wallee for this account."""
 	frappe.only_for(ROLES)
-	told = _asked(
-		"request_terminal", quantity=frappe.utils.cint(quantity), note=note or "", person=_signed_in_person()
-	)
+	count = frappe.utils.cint(quantity)
+	if not 1 <= count <= MOST_TERMINALS:
+		frappe.throw(_("Say how many terminals you need, from 1 to 20."))
+	told = _asked("request_terminal", quantity=count, note=note or "", person=_signed_in_person())
 	return _account_view(_hear(told or {}))
 
 
