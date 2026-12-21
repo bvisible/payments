@@ -225,7 +225,7 @@ class TestPaymentAccount(FrappeTestCase):
 		wallee_account.follow_account()
 		self.assertEqual(seen, {"connect": [("12", "34", "_the-key")], "mode": ["live"]})
 		self.assertEqual(len(hub.asked("confirm_connected")), 1)
-		self.assertNotIn("_the-key", frappe.db.get_global(wallee_account.STATE_KEY))
+		self.assertNotIn("_the-key", json.dumps(wallee_account._state()))
 		self.assertTrue(
 			frappe.db.exists("Notification Log", {"for_user": "Administrator", "link": wallee_account.PAGE})
 		)
@@ -295,12 +295,51 @@ class TestPaymentAccount(FrappeTestCase):
 		wallee_account.follow_account()
 		self.assertEqual(chosen, [])
 
+	def test_a_slow_answer_never_wipes_out_the_set_up_another_pass_finished(self):
+		hub = self.active()
+		seen = self.set_up_with()
+		ready = hub.answers["status"]
+
+		def meanwhile(url, **kwargs):
+			if url.endswith(".status"):
+				self.keep(account=ready, asked_by="Administrator", set_up=True)
+			return hub.post(url, **kwargs)
+
+		self.hold(patch.object(wallee_account.requests, "post", meanwhile))
+		wallee_account.follow_account()
+		self.assertEqual(seen["connect"], [], "set up once, by the other pass")
+
+	def test_a_cache_left_behind_never_brings_an_old_state_back(self):
+		self.addCleanup(frappe.cache.hdel, "defaults", "__global")
+		self.keep(set_up=True, account=_told("Connected"))
+		frappe.cache.hset("defaults", "__global", {wallee_account.STATE_KEY: "{}"})
+		self.assertTrue(wallee_account._is_settled(wallee_account._state()))
+
 	def test_the_schedule_asks_nothing_without_an_account_on_its_way(self):
 		hub = self.with_hub()
 		wallee_account.follow_account()
 		self.keep(account=_told("Closed"))
 		wallee_account.follow_account()
 		self.assertEqual(hub.calls, [])
+
+	def test_the_schedule_speaks_the_merchants_language(self):
+		hub = self.active()
+		self.set_up_with()
+		seen = []
+		post = hub.post
+
+		def heard(url, **kwargs):
+			seen.append(kwargs["headers"]["Accept-Language"])
+			return post(url, **kwargs)
+
+		self.hold(patch.object(wallee_account.requests, "post", heard))
+		self.hold(patch.object(wallee_account, "_language_of", lambda user: "fr"))
+		before = frappe.local.lang
+		self.addCleanup(setattr, frappe.local, "lang", before)
+		frappe.local.lang = "en"
+		wallee_account.follow_account()
+		self.assertEqual(set(seen), {"fr"})
+		self.assertEqual(frappe.local.lang, "en", "the job's own language is given back")
 
 	# ---- what the ERP fills in ----
 

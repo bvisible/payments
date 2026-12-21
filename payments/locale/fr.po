@@ -4601,8 +4601,8 @@ msgid "Neoservice has your request."
 msgstr "Neoservice a bien reçu votre demande."
 
 #: payments/public/js/wallee_account.js
-msgid "Neoservice is working on a point of your file. Nothing to do on your side."
-msgstr "Neoservice travaille sur un point de votre dossier. Vous n'avez rien à faire de votre côté."
+msgid "Neoservice is working on a point of your file."
+msgstr "Neoservice travaille sur un point de votre dossier."
 
 #: payments/public/js/wallee_account.js
 msgid "No account at Wallee yet?"
@@ -4800,3 +4800,11 @@ msgstr "{0} dès CHF 250'000 encaissés par an par carte."
 #, python-brace-format
 msgid "{0} Neoffice tries again every ten minutes."
 msgstr "{0} Neoffice réessaie toutes les dix minutes."
+
+#: payments/public/js/wallee_account.js
+msgid "Card volume to choose"
+msgstr "Volume carte à choisir"
+
+#: payments/public/js/wallee_account.js
+msgid "Agreements to accept"
+msgstr "Accords à accepter"
