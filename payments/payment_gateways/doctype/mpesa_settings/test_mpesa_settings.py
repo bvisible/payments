@@ -10,7 +10,6 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_cus
 from erpnext.accounts.doctype.pos_invoice.test_pos_invoice import create_pos_invoice
 from erpnext.accounts.doctype.pos_opening_entry.test_pos_opening_entry import create_opening_entry
 from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
-from frappe.tests.utils import FrappeTestCase, change_settings
 from frappe.utils import set_request
 
 from payments.payment_gateways.doctype.mpesa_settings.mpesa_settings import (
@@ -20,18 +19,15 @@ from payments.payment_gateways.doctype.mpesa_settings.mpesa_settings import (
 	process_balance_info,
 	verify_transaction,
 )
+from payments.tests.utils import PaymentsTestSuite
 
 
 @patch("payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.get_account_balance")
 @patch("payments.payment_gateways.doctype.mpesa_settings.mpesa_settings.generate_stk_push")
-class TestMpesaSettings(FrappeTestCase):
+class TestMpesaSettings(PaymentsTestSuite):
 	def setUp(self):
-		def apply_settings(doctype, settings):
-			cs = change_settings(doctype, settings)
-			cs.__enter__()
-			self.addCleanup(cs.__exit__, None, None, None)
-
-		apply_settings("Global Defaults", {"default_company": "Wind Power LLC"})
+		self.enterContext(self.change_settings("Global Defaults", {"default_company": "Wind Power LLC"}))
+		self.enterContext(self.change_settings("POS Settings", {"invoice_type": "POS Invoice"}))
 
 		# create payment gateway in setup
 		create_mpesa_settings(payment_gateway_name="_Test")
@@ -57,6 +53,9 @@ class TestMpesaSettings(FrappeTestCase):
 		for x in frappe.db.get_all("POS Opening Entry"):
 			frappe.get_doc("POS Opening Entry", x.name).cancel().delete()
 		frappe.db.sql("delete from `tabMpesa Settings`")
+		# mpesa settings adds this pos invoice only field to pos settings, so remove it before
+		# the invoice type is restored, else pos settings fails to validate for sales invoice
+		frappe.db.delete("POS Field", {"parent": "POS Settings", "fieldname": "request_for_payment"})
 		frappe.db.sql("delete from `tabIntegration Request` where integration_request_service = 'Mpesa'")
 
 	def test_creation_of_payment_gateway(self, mock_stk_push, mock_get_account_balance):
@@ -68,8 +67,8 @@ class TestMpesaSettings(FrappeTestCase):
 	def test_callback_url_carries_token(self, mock_connector, mock_stk_push, mock_get_account_balance):
 		# run the real stk push so the callback url sent to mpesa is checked
 		mock_stk_push.side_effect = generate_stk_push
-		mock_connector.return_value.stk_push.side_effect = lambda **kwargs: (
-			get_payment_request_response_payload(kwargs["amount"])
+		mock_connector.return_value.stk_push.side_effect = (
+			lambda **kwargs: get_payment_request_response_payload(kwargs["amount"])
 		)
 
 		# the callback url is built from the request that starts the stk push
@@ -133,9 +132,9 @@ class TestMpesaSettings(FrappeTestCase):
 
 		# forged callback without the token sent with the balance request must not change anything
 		forged_response = get_account_balance_callback_payload()
-		forged_response["Result"]["ResultParameters"]["ResultParameter"][0]["Value"] = (
-			"Working Account|KES|1.00|1.00|0.00|0.00"
-		)
+		forged_response["Result"]["ResultParameters"]["ResultParameter"][0][
+			"Value"
+		] = "Working Account|KES|1.00|1.00|0.00|0.00"
 		for token in (None, "wrong-token"):
 			self.assertRaises(
 				frappe.AuthenticationError, verify_callback, forged_response, token, process_balance_info
@@ -170,7 +169,9 @@ class TestMpesaSettings(FrappeTestCase):
 
 		integration_request.delete()
 
-	@change_settings("Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1})
+	@PaymentsTestSuite.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	def test_processing_of_callback_payload(self, mock_stk_push, mock_get_account_balance):
 		callback_tokens = {}
 		mock_stk_push.side_effect = mock_stk_push_response(callback_tokens)
@@ -262,7 +263,9 @@ class TestMpesaSettings(FrappeTestCase):
 		pr.delete()
 		pos_invoice.delete()
 
-	@change_settings("Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1})
+	@PaymentsTestSuite.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	def test_processing_of_multiple_callback_payload(self, mock_stk_push, mock_get_account_balance):
 		callback_tokens = {}
 		mock_stk_push.side_effect = mock_stk_push_response(callback_tokens)
@@ -336,7 +339,9 @@ class TestMpesaSettings(FrappeTestCase):
 		pr.delete()
 		pos_invoice.delete()
 
-	@change_settings("Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1})
+	@PaymentsTestSuite.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	# //// Neoffice — the reason the test-role check of neoffice-ci reads, on upstream's own test.
 	# role-check: ok upstream's own M-Pesa test; no instance of ours uses M-Pesa
 	def test_processing_of_only_one_success_callback_payload(self, mock_stk_push, mock_get_account_balance):

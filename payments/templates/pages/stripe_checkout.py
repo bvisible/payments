@@ -113,7 +113,8 @@ def get_header_image(doc, gateway_controller):
 
 # //// Neoffice — annotated: unannotated, a JSON body made a filter of `reference_docname`.
 # permission-check: ok a public door: a buyer's payment link; the charge is checked against the request
-@frappe.whitelist(allow_guest=True)
+# Guest checkout: buyers pay without a site account.
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def make_payment(
 	# //// Neoffice — the page's values must be texts, and make_payment takes texts: a filter told which documents exist.
 	stripe_token_id: str,

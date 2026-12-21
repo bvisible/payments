@@ -1,10 +1,13 @@
-# //// Neoffice — the DocType came from the request, past core's checks: this wraps core's accept now.
+from decimal import Decimal
+
 import frappe
 from frappe.utils import flt
 from frappe.website.doctype.web_form.web_form import WebForm
 
+# //// Neoffice — the DocType came from the request, past core's checks: this wraps core's accept now.
 # //// Neoffice — core's `accept`, under its own name: see `accept` below.
-from frappe.website.doctype.web_form.web_form import accept as core_accept
+# //// Neoffice (16) — upstream 16 imports it under this name, which replaces our `core_accept`.
+from frappe.website.doctype.web_form.web_form import accept as frappe_web_form_accept
 
 from payments.utils import get_payment_gateway_controller
 
@@ -15,6 +18,12 @@ class PaymentWebForm(WebForm):
 
 		if getattr(self, "accept_payment", False):
 			self.validate_payment_amount()
+
+	def validate_submission(self, doc, uploaded_fields=None):
+		super().validate_submission(doc, uploaded_fields=uploaded_fields)
+
+		if self.get("accept_payment") and not doc.get("paid"):
+			doc.run_method("validate_payment")
 
 	def validate_payment_amount(self):
 		if self.amount_based_on_field and not self.amount_field:
@@ -30,8 +39,6 @@ class PaymentWebForm(WebForm):
 			amount = self.amount
 			if self.amount_based_on_field:
 				amount = doc.get(self.amount_field)
-
-			from decimal import Decimal
 
 			if amount is None or Decimal(amount) <= 0:
 				return frappe.utils.get_url(self.success_url or self.route)
@@ -59,28 +66,32 @@ class PaymentWebForm(WebForm):
 # //// POST rule and its limit. Core's `accept` now does all of that on the form's own `doc_type` (its rate
 # //// limit runs inside this call), and only what a paid form adds is left here. A paid form's checks run
 # //// after core saved: a refusal raises and the request rolls back, so nothing stays.
+# //// Neoffice (16) — upstream 16 carries the same wrap, so its body is used as is, plus our completeness check.
 # permission-check: ok a public door: core's accept decides who may send what, on the form's own doc_type
-@frappe.whitelist(methods=["POST", "PUT"], allow_guest=True)
+@frappe.whitelist(  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+	methods=["POST", "PUT"], allow_guest=True
+)
 def accept(
 	web_form: str,
 	data: str | dict,
 	web_form_request_key: str | None = None,
-	for_payment: bool | str | None = False,
+	for_payment: bool = False,
 ):
-	"""Save the web form through core; a paid form then hands its visitor to the gateway."""
-	for_payment = frappe.parse_json(for_payment)
-	# //// Neoffice — the DocType came from the request, past core's checks: this wraps core's accept now.
-	doc = core_accept(web_form, data, web_form_request_key)
+	"""Save through Frappe's Web Form handler and add the payment redirect when configured."""
+	response_doc = frappe_web_form_accept(
+		web_form=web_form,
+		data=data,
+		web_form_request_key=web_form_request_key,
+	)
+	payment_web_form = frappe.get_cached_doc("Web Form", web_form)
+	saved_doc = frappe.flags.web_form_doc
 
-	web_form = frappe.get_doc("Web Form", web_form)
-	# //// Neoffice — the DocType came from the request, past core's checks: this wraps core's accept now.
-	if for_payment and getattr(web_form, "accept_payment", False):
-		web_form.validate_mandatory(doc)
-		doc.run_method("validate_payment")
-
-		# //// Neoffice — the paid step only: core saved the document, and a refusal raises and rolls it back.
-		# this is needed for Payments app
-		return web_form.get_payment_gateway_url(doc)
+	# Keep accepting for_payment for browser/API compatibility, but do not trust it
+	# to decide whether a configured payment can be skipped.
+	if not payment_web_form.get("accept_payment") or saved_doc.get("paid"):
+		return response_doc
 
 	# //// Neoffice — the paid step only: core saved the document, and a refusal raises and rolls it back.
-	return doc
+	# //// Kept from our 15: a paid form saved incomplete must still be complete before the gateway.
+	payment_web_form.validate_mandatory(saved_doc)
+	return payment_web_form.get_payment_gateway_url(saved_doc)

@@ -1,10 +1,10 @@
 # Copyright (c) 2018, Frappe Technologies and Contributors
 # License: MIT. See LICENSE
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 
-class TestStripeSettings(FrappeTestCase):
+class TestStripeSettings(IntegrationTestCase):
 	def test_failed_payment_redirect_message_starts_query_string(self):
 		controller = frappe.new_doc("Stripe Settings")
 		controller.data = frappe._dict(redirect_message="Card declined")

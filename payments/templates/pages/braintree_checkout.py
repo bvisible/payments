@@ -76,7 +76,8 @@ def _amount_due(payment_request) -> float:
 # //// currency and the document are now the server's, read from the request this page is for. Annotated too:
 # //// unannotated, a JSON body made a filter of `reference_docname`.
 # permission-check: ok a public door: a buyer's payment link; what it charges is read from the request
-@frappe.whitelist(allow_guest=True)
+# Guest checkout: buyers pay without a site account.
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def make_payment(payload_nonce: str, data: str, reference_doctype: str, reference_docname: str):
 	data = json.loads(data)
 
