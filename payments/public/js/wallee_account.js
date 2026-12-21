@@ -30,6 +30,7 @@ payments.setup.account_style_once = function () {
 		.ps-setup .wa-step > :nth-child(3) { grid-column: 2; justify-self: start; }
 	}
 	.wa-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+	.modal.dlg-model.dlg-side .wa-rail > .dlg-created-sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 	.wa-choices label { margin: 0; font-weight: 400; }
 	.wa-choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 	.wa-choices span { display: block; cursor: pointer; border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 15px;
@@ -203,7 +204,7 @@ payments.setup.WalleeAccount = class {
 				this.note_html(__("{0} Neoffice tries again every ten minutes.", [this.data.problem]), "warn")
 			);
 		if (account.waiting_for === "Neoservice")
-			notes.push(this.note_html(__("Neoservice is working on a point of your file. Nothing to do on your side.")));
+			notes.push(this.note_html(__("Neoservice is working on a point of your file.")));
 		const correct =
 			at === 1 && this.data.offer
 				? `<button class="btn btn-default btn-sm" data-account="apply">${esc(__("Correct my application"))}</button>`
@@ -221,11 +222,13 @@ payments.setup.WalleeAccount = class {
 				${this.step_html(
 					mark(2),
 					__("Review and sign at Wallee"),
-					esc(
-						__("Keep an identity document at hand. The link is also in the e-mail sent to {0}.", [
-							account.contact_email || "",
-						])
-					),
+					at > 2
+						? "" // signed: what to keep at hand is no longer asked
+						: esc(
+								__("Keep an identity document at hand. The link is also in the e-mail sent to {0}.", [
+									account.contact_email || "",
+								])
+						  ),
 					side(
 						2,
 						`<button class="btn btn-primary btn-sm" data-account="sign">${esc(__("Open my file"))} ↗</button>`
@@ -477,6 +480,17 @@ payments.setup.WalleeAccount = class {
 				<details><summary>${esc(__("Read the agreement"))}</summary>${paragraphs(text.data_processing.text)}</details></div>`
 		);
 		if (d.set_aside) d.set_aside(() => this.rail_html(d, offer));
+		// What is no required field and still holds the button back; the theme says it beside the button (save_state.js).
+		d.neo_pending = () => {
+			const value = (name) => d.fields_dict[name].get_value();
+			const open = [];
+			if (!value("sells_in_shop") && !value("sells_online"))
+				open.push({ label: __("Where you take payments"), node: d.fields_dict.sells_in_shop.wrapper });
+			if (!this.pick_band) open.push({ label: __("Card volume to choose"), node: d.fields_dict.bands.wrapper });
+			const unread = ["remuneration", "data_processing"].filter((kind) => !value(kind));
+			if (unread.length) open.push({ label: __("Agreements to accept"), node: d.fields_dict[unread[0]].wrapper });
+			return open;
+		};
 		d.show();
 	}
 
@@ -487,9 +501,9 @@ payments.setup.WalleeAccount = class {
 		const rate = offer.rates.find((one) => one.band === this.pick_band);
 		const person = [values.contact_first_name, values.contact_last_name].filter(Boolean).join(" ");
 		const line = (title, words) =>
-			`<div class="dlg-created-sec"><div class="dlg-created-sec-head"><b>${esc(title)}</b></div>
+			`<div class="dlg-created-sec is-only"><div class="dlg-created-sec-head"><b>${esc(title)}</b></div>
 				<div class="dlg-created-text">${esc(words)}</div></div>`;
-		return `<p class="dlg-aside-eyebrow">${esc(__("What will be created"))}</p><div class="dlg-created">
+		return `<p class="dlg-aside-eyebrow">${esc(__("What will be created"))}</p><div class="dlg-created wa-rail">
 			${line(
 				values.company_name ? __("The account of {0}", [values.company_name]) : __("Your payment account"),
 				__("at Wallee, managed by Neoservice")

@@ -37,7 +37,10 @@ _ANCHOR_HINTS = ("Twint", "carte de crédit", "Postcard", "Paypal")
 
 
 def read_state(key: str) -> dict:
-	raw = frappe.db.get_global(key)
+	# Read in the table, not by frappe.db.get_global: its cache is emptied when a value is written, before the
+	# commit, and another request can fill it again with the value about to go (seen on 21.12.2026). A set-up that
+	# reads its own past plays twice.
+	raw = frappe.db.get_value("DefaultValue", {"parent": "__global", "defkey": key}, "defvalue")
 	if raw is None:
 		legacy = frappe.db.get_default(key)
 		if legacy is not None:

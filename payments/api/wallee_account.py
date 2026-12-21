@@ -24,6 +24,7 @@ from typing import Any
 import frappe
 import requests
 from frappe import _
+from frappe.translate import print_language
 from frappe.utils.synchronization import LockTimeoutError, filelock
 
 from payments.api import wallee_setup
@@ -126,14 +127,21 @@ def _keep(state: dict[str, Any]) -> None:
 	frappe.db.commit()
 
 
-def _heard(state: dict[str, Any], told: dict[str, Any]) -> dict[str, Any]:
-	"""Keep what the hub said of the account; the application itself goes once the account exists."""
+def _hear(told: dict[str, Any]) -> dict[str, Any]:
+	"""Keep what the hub said of the account; the application itself goes once the account exists.
+
+	The state is read again here, after the hub's answer: the page and the schedule ask at the same time, and one
+	that wrote what it had read before asking would wipe out the set-up the other finished meanwhile.
+	"""
+	frappe.db.commit()  # what follows reads what the others have written since this request began
+	state = _state()
 	if told.get("state"):
 		state["account"] = {key: value for key, value in told.items() if key not in ("open", "offer")}
 		if not told.get("offer"):
 			state.pop("application", None)
 	else:
 		state = {}
+	_keep(state)
 	return state
 
 
@@ -172,8 +180,7 @@ def get_account() -> dict[str, Any]:
 		return _account_view(state, stale=True) if state.get("account") else {"view": "own"}
 
 	if state or told.get("state"):
-		state = _heard(state, told)
-		_keep(state)
+		state = _hear(told)
 	if not told.get("state"):
 		if not told.get("open"):
 			return {"view": "own"}
@@ -223,7 +230,7 @@ def prefill() -> dict[str, Any]:
 	return {
 		"company_name": details.company_name or company,
 		"company_number": _company_number(details),
-		"website": details.get("website") or "",
+		"website": details.get("website") or (frappe.utils.get_url() if _has_a_shop() else ""),
 		**_address(company),
 		"iban": _payout_iban(company),
 		**_person(),
@@ -368,8 +375,7 @@ def open_account(application: str | dict, accepted: str | dict) -> dict[str, Any
 		accepted=frappe.parse_json(accepted),
 		person=_signed_in_person(),
 	)
-	state = _heard(state, told or {})
-	_keep(state)
+	_hear(told or {})
 	return get_account()
 
 
@@ -390,9 +396,7 @@ def ask_terminal(quantity: int | str, note: str | None = None) -> dict[str, Any]
 	told = _asked(
 		"request_terminal", quantity=frappe.utils.cint(quantity), note=note or "", person=_signed_in_person()
 	)
-	state = _heard(_state(), told or {})
-	_keep(state)
-	return _account_view(state)
+	return _account_view(_hear(told or {}))
 
 
 # ---------------------------------------------------------------------------
@@ -410,7 +414,7 @@ def _go_forward(state: dict[str, Any]) -> dict[str, Any]:
 		return state
 	try:
 		with filelock("wallee_account_set_up", timeout=1):
-			state = {**state, **{k: v for k, v in _state().items() if k in ("set_up", "problem")}}
+			state = _state()
 			if not state.get("set_up"):
 				problem = _set_up(state)
 				if problem:
@@ -423,9 +427,9 @@ def _go_forward(state: dict[str, Any]) -> dict[str, Any]:
 				state.pop("problem", None)
 				_keep(state)
 				_tell_the_merchant(state)
-			state = _heard(state, _hub("confirm_connected") or {})
-			state.pop("untold", None)
-			_keep(state)
+			state = _hear(_hub("confirm_connected") or {})
+			if state.pop("untold", None):
+				_keep(state)
 	except LockTimeoutError:
 		pass  # another request is at it
 	except (HubRefused, HubSilent) as answer:
@@ -494,12 +498,16 @@ def _open_the_shop() -> None:
 		frappe.log_error("Payment account: the shop was not opened", frappe.get_traceback())
 
 
+def _language_of(user: str | None) -> str:
+	return (user and frappe.db.get_value("User", user, "language")) or wallee_setup._site_lang()
+
+
 def _tell_the_merchant(state: dict[str, Any]) -> None:
 	"""The person who asked learns it can take payments, days later, without having to come back and look."""
 	user = state.get("asked_by")
 	if not user or not frappe.db.get_value("User", user, "enabled"):
 		return
-	lang = frappe.db.get_value("User", user, "language") or wallee_setup._site_lang()
+	lang = _language_of(user)
 	subject = _("You can take card and TWINT payments", lang=lang)
 	email = frappe.db.get_value("User", user, "email")
 	try:
@@ -535,11 +543,12 @@ def follow_account() -> None:
 		return
 	if (state.get("account") or {}).get("state") == CLOSED:
 		return
-	try:
-		told = _hub("status") or {}
-	except (HubRefused, HubSilent):
-		return  # the next pass asks again
-	state = _heard(state, told)
-	_keep(state)
-	if state:
-		_go_forward(state)
+	# A scheduled job speaks English; what it keeps (« not set up yet, because… ») is read on the page by the merchant.
+	with print_language(_language_of(state.get("asked_by"))):
+		try:
+			told = _hub("status") or {}
+		except (HubRefused, HubSilent):
+			return  # the next pass asks again
+		state = _hear(told)
+		if state:
+			_go_forward(state)

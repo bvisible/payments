@@ -21,7 +21,7 @@ payments.setup.PILL = {
 payments.setup.style_once = function () {
 	if (document.getElementById("ps-setup-style")) return;
 	const css = `
-	.ps-setup { max-width: 1120px; margin: 0 auto; padding: 8px 4px 40px; display: flex; flex-direction: column; gap: 20px; }
+	.ps-setup { width: 100%; max-width: 1120px; margin: 0 auto; padding: 8px 4px 40px; display: flex; flex-direction: column; gap: 20px; }
 	.ps-setup .ps-hero { border: 1px solid var(--border-color); border-radius: 18px; padding: 24px 28px;
 		background: linear-gradient(115deg, rgba(245,93,26,.10), rgba(251,246,238,.5) 55%, transparent);
 		display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
