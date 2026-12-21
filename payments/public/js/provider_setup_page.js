@@ -75,7 +75,8 @@ payments.setup.pill = function (state, text, opts) {
  * `config`:
  *   title, subtitle, method (python module holding connect/get_status), fields (make_control dfs),
  *   links(status) → [[url, label]], rows → {key: {label, text(row, status) → {pill, detail}}},
- *   mode_text(state), panels(status, page) → html, actions(status) → html, on_action(name, page).
+ *   mode_text(state), panels(status, page) → html, actions(status) → html, on_action(name, page),
+ *   opening(page): called instead of drawing the page; it draws its own view or calls page.start().
  */
 payments.setup.Page = class {
 	constructor(wrapper, config) {
@@ -84,8 +85,15 @@ payments.setup.Page = class {
 		payments.setup.style_once();
 		this.$body = $(`<div class="ps-setup"></div>`).appendTo(this.page.main);
 		this.status = null;
+		// A provider whose account can be opened from here decides first what the page shows (wallee_account.js); it
+		// calls start() when it is this page.
+		if (config.opening) config.opening(this);
+		else this.start();
+	}
+
+	start() {
 		this.render_shell();
-		this.load();
+		return this.load();
 	}
 
 	call(name, args) {
@@ -127,7 +135,7 @@ payments.setup.Page = class {
 			const $slot = $("<div></div>").appendTo($fields);
 			this.fields[df.fieldname] = frappe.ui.form.make_control({ parent: $slot, df, render_input: true });
 		}
-		this.$body.on("click", "[data-action]", (e) => {
+		this.$body.off("click.setup").on("click.setup", "[data-action]", (e) => {
 			e.preventDefault();
 			const action = $(e.currentTarget).data("action");
 			if (action === "connect") return this.connect();

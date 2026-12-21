@@ -233,6 +233,11 @@ scheduler_events["cron"]["*/5 * * * *"].append(
 # //// at most, then reported (maintenance#2296, audit Q11). Idempotent.
 scheduler_events["cron"]["*/5 * * * *"].append("payments.api.webhook_stripe.retry_lost_events")
 
+# //// Neoffice — the payment account opened from the ERP (payments/api/wallee_account.py): while Wallee examines it,
+# //// ask Neoservice's hub every ten minutes where it stands, and set the site up the day it is active. Without an
+# //// account on its way it reads one value and stops.
+scheduler_events["cron"]["*/10 * * * *"] = ["payments.api.wallee_account.follow_account"]
+
 # TWINT: daily certificate-expiry check → reminder email in the 45 days before
 # the cert's notAfter (TWINT certs last ~3 years and expire silently).
 scheduler_events["daily"] = [
