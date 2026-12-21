@@ -4478,3 +4478,325 @@ msgstr ""
 #: payments/utils/payment_return.py:152
 msgid "Your appointment is booked: only its payment is left."
 msgstr "Votre rendez-vous est pris : il ne reste que son paiement."
+
+#: payments/public/js/wallee_account.js
+msgid "0 setting"
+msgstr "0 réglage"
+
+#: payments/public/js/wallee_account.js
+msgid "A few days. You get a message at the end."
+msgstr "Quelques jours. Vous recevez un message à la fin."
+
+#: payments/public/js/wallee_account.js
+msgid "Application prepared"
+msgstr "Demande préparée"
+
+#: payments/public/js/wallee_account.js
+msgid "Ask for a terminal"
+msgstr "Demander un terminal"
+
+#: payments/public/js/wallee_account.js
+msgid "Ask for another one"
+msgstr "En demander un autre"
+
+#: payments/public/js/wallee_account.js
+msgid "at Wallee, managed by Neoservice"
+msgstr "chez Wallee, géré par Neoservice"
+
+#: payments/public/js/wallee_account.js
+msgid "at Wallee, with an identity document"
+msgstr "chez Wallee, avec une pièce d'identité"
+
+#: payments/public/js/wallee_account.js
+msgid "Being checked"
+msgstr "En vérification"
+
+#: payments/public/js/wallee_account.js
+msgid "Both agreements must be read and accepted."
+msgstr "Les deux accords doivent être lus et acceptés."
+
+#: payments/public/js/wallee_account.js
+msgid "by e-mail, to sign and follow the payments"
+msgstr "par e-mail, pour signer et suivre les paiements"
+
+#: payments/public/js/wallee_account.js
+msgid "by what you take in a year"
+msgstr "selon ce que vous encaissez par an"
+
+#: payments/public/js/wallee_account.js
+msgid "Card and TWINT, in the shop and online."
+msgstr "Carte et TWINT, en boutique et en ligne."
+
+#: payments/public/js/wallee_account.js
+msgid "Check by Wallee"
+msgstr "Vérification par Wallee"
+
+#: payments/public/js/wallee_account.js
+msgid "CHF 250'000 and more"
+msgstr "CHF 250'000 et plus"
+
+#: payments/public/js/wallee_account.js
+msgid "Company number (UID)"
+msgstr "Numéro IDE"
+
+#: payments/public/js/wallee_account.js
+msgid "Correct my application"
+msgstr "Corriger ma demande"
+
+#: payments/public/js/wallee_account.js
+msgid "Counter, deliveries, markets… Neoservice picks the right model with you."
+msgstr "Comptoir, livraisons, marchés… Neoservice choisit avec vous le bon modèle."
+
+#: payments/public/js/wallee_account.js
+msgid "I accept this agreement"
+msgstr "J'accepte cet accord"
+
+#: payments/public/js/wallee_account.js
+msgid "I already have a Wallee account"
+msgstr "J'ai déjà un compte Wallee"
+
+#: payments/public/js/wallee_account.js
+msgid "I have read it and I agree"
+msgstr "Je l'ai lu et je suis d'accord"
+
+#: payments/public/js/wallee_account.js
+msgid "IBAN the payouts go to"
+msgstr "IBAN où arrivent les versements"
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "Keep an identity document at hand. The link is also in the e-mail sent to {0}."
+msgstr "Gardez une pièce d'identité à portée de main. Le lien figure aussi dans l'e-mail envoyé à {0}."
+
+#: payments/public/js/wallee_account.js
+msgid "Less than CHF 250'000"
+msgstr "Moins de CHF 250'000"
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice connected"
+msgstr "Neoffice connecté"
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice opens it for you and sets up the rest. You only sign."
+msgstr "Neoffice l'ouvre pour vous et configure le reste. Vous n'avez qu'à signer."
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice sets itself up"
+msgstr "Neoffice se configure seul"
+
+#: payments/api/wallee_account.py
+msgid "Neoservice could not hand over the access yet."
+msgstr "Neoservice n'a pas encore pu transmettre l'accès."
+
+#: payments/api/wallee_account.py
+msgid "Neoservice does not answer right now. Try again in a few minutes."
+msgstr "Neoservice ne répond pas pour le moment. Réessayez dans quelques minutes."
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice does not answer right now: this is the last state we know."
+msgstr "Neoservice ne répond pas pour le moment : voici le dernier état connu."
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice has your request."
+msgstr "Neoservice a bien reçu votre demande."
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice is working on a point of your file. Nothing to do on your side."
+msgstr "Neoservice travaille sur un point de votre dossier. Vous n'avez rien à faire de votre côté."
+
+#: payments/public/js/wallee_account.js
+msgid "No account at Wallee yet?"
+msgstr "Pas encore de compte chez Wallee ?"
+
+#: payments/public/js/wallee_account.js
+msgid "Nothing to do."
+msgstr "Rien à faire."
+
+#: payments/public/js/wallee_account.js
+msgid "One step is left on your side."
+msgstr "Il reste une étape de votre côté."
+
+#: payments/public/js/wallee_account.js
+msgid "Open my file"
+msgstr "Ouvrir mon dossier"
+
+#: payments/public/js/wallee_account.js
+msgid "Open my payment account"
+msgstr "Ouvrir mon compte de paiement"
+
+#: payments/api/wallee_account.py
+msgid "Open the Wallee page"
+msgstr "Ouvrir la page Wallee"
+
+#: payments/public/js/wallee_account.js
+msgid "Opening your file at Wallee…"
+msgstr "Ouverture de votre dossier chez Wallee…"
+
+#: payments/api/wallee_account.py
+msgid "Payment accounts cannot be opened from this Neoffice yet."
+msgstr "Les comptes de paiement ne peuvent pas encore être ouverts depuis ce Neoffice."
+
+#: payments/public/js/wallee_account.js
+msgid "Payment terminal"
+msgstr "Terminal de paiement"
+
+#: payments/public/js/wallee_account.js
+msgid "per payment"
+msgstr "par paiement"
+
+#: payments/public/js/wallee_account.js
+msgid "Read the agreement"
+msgstr "Lire l'accord"
+
+#: payments/public/js/wallee_account.js
+msgid "Review and sign at Wallee"
+msgstr "Relire et signer chez Wallee"
+
+#: payments/public/js/wallee_account.js
+msgid "Say how much you take by card in a year."
+msgstr "Indiquez combien vous encaissez par carte en un an."
+
+#: payments/public/js/wallee_account.js
+msgid "Say where you take payments: in the shop, online, or both."
+msgstr "Indiquez où vous encaissez : en boutique, en ligne, ou les deux."
+
+#: payments/public/js/wallee_account.js
+msgid "Send my request"
+msgstr "Envoyer ma demande"
+
+#: payments/public/js/wallee_account.js
+msgid "Take card and TWINT payments, set up by Neoffice"
+msgstr "Encaissez par carte et TWINT, configuré par Neoffice"
+
+#: payments/public/js/wallee_account.js
+msgid "Taken by card in a year"
+msgstr "Encaissé par carte en un an"
+
+#: payments/public/js/wallee_account.js
+msgid "The access of the person who signs"
+msgstr "L'accès de la personne qui signe"
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "The access of {0}"
+msgstr "Accès : {0}"
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "The account of {0}"
+msgstr "Compte : {0}"
+
+#: payments/api/wallee_account.py
+msgid "The application is empty."
+msgstr "La demande est vide."
+
+#: payments/public/js/wallee_account.js
+msgid "The person who signs"
+msgstr "La personne qui signe"
+
+#: payments/api/wallee_account.py
+msgid "This Neoffice already takes payments with another Wallee account: nothing was changed."
+msgstr "Ce Neoffice encaisse déjà avec un autre compte Wallee : rien n'a été modifié."
+
+#: payments/public/js/wallee_account.js
+msgid "This payment account is closed."
+msgstr "Ce compte de paiement est fermé."
+
+#: payments/public/js/wallee_account.js
+msgid "till, shop and accounting ready on their own"
+msgstr "caisse, boutique et comptabilité prêtes d'elles-mêmes"
+
+#: payments/public/js/wallee_account.js
+msgid "till, shop, accounting"
+msgstr "caisse, boutique, comptabilité"
+
+#: payments/public/js/wallee_account.js
+msgid "To sign"
+msgstr "À signer"
+
+#: payments/public/js/wallee_account.js
+msgid "To take cards at the counter."
+msgstr "Pour encaisser par carte au comptoir."
+
+#: payments/public/js/wallee_account.js
+msgid "Wallee checks your file. Nothing to do on your side."
+msgstr "Wallee vérifie votre dossier. Vous n'avez rien à faire de votre côté."
+
+#: payments/api/wallee_account.py
+msgid "Wallee does not answer right now. Try again in a few minutes."
+msgstr "Wallee ne répond pas pour le moment. Réessayez dans quelques minutes."
+
+#: payments/public/js/wallee_account.js
+msgid "Where you take payments"
+msgstr "Où vous encaissez"
+
+#: payments/public/js/wallee_account.js
+msgid "Write to Neoservice to open it again."
+msgstr "Écrivez à Neoservice pour le rouvrir."
+
+#: payments/api/wallee_account.py
+msgid "You can take card and TWINT payments"
+msgstr "Vous pouvez encaisser par carte et TWINT"
+
+#: payments/public/js/wallee_account.js
+msgid "You can take payments."
+msgstr "Vous pouvez encaisser."
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is active: Neoffice is setting itself up."
+msgstr "Votre compte est actif : Neoffice se configure seul."
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is being opened at Wallee. This can take a minute…"
+msgstr "Votre compte est en cours d'ouverture chez Wallee. Cela peut prendre une minute…"
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is being opened."
+msgstr "Votre compte est en cours d'ouverture."
+
+#: payments/public/js/wallee_account.js
+msgid "Your agreement"
+msgstr "Votre accord"
+
+#: payments/public/js/wallee_account.js
+msgid "Your file at Wallee"
+msgstr "Votre dossier chez Wallee"
+
+#: payments/public/js/wallee_account.js
+msgid "Your file is being filled at Wallee."
+msgstr "Votre dossier est en cours de remplissage chez Wallee."
+
+#: payments/public/js/wallee_account.js
+msgid "Your file is filled: nothing to copy."
+msgstr "Votre dossier est rempli : rien à recopier."
+
+#: payments/public/js/wallee_account.js
+msgid "Your payment account"
+msgstr "Votre compte de paiement"
+
+#: payments/api/wallee_account.py
+msgid "Your payment account is active: Neoffice set up the rest on its own."
+msgstr "Votre compte de paiement est actif : Neoffice a configuré le reste seul."
+
+#: payments/public/js/wallee_account.js
+msgid "Your rate"
+msgstr "Votre tarif"
+
+#: payments/api/wallee_account.py
+msgid "Your request could not be sent."
+msgstr "Votre demande n'a pas pu être envoyée."
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} asked for: Neoservice orders it and comes back to you."
+msgstr "{0} demandé : Neoservice le commande et revient vers vous."
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} from CHF 250'000 a year by card."
+msgstr "{0} dès CHF 250'000 encaissés par an par carte."
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} Neoffice tries again every ten minutes."
+msgstr "{0} Neoffice réessaie toutes les dix minutes."

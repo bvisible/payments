@@ -4,9 +4,20 @@
 //// sets the webhook up at Wallee itself. Layout: public/js/provider_setup_page.js.
 
 frappe.pages["wallee-setup-wizard"].on_page_load = function (wrapper) {
-	frappe.require("/assets/payments/js/provider_setup_page.js", () => {
-		new payments.setup.Page(wrapper, wallee_setup_config());
+	// The second file opens the page: what Neoservice's hub says of the merchant's payment account (an account to
+	// open, or where it stands), else the page below, where one pastes one's own access.
+	frappe.require(["/assets/payments/js/provider_setup_page.js", "/assets/payments/js/wallee_account.js"], () => {
+		const config = wallee_setup_config();
+		config.opening = (page) => {
+			wrapper.wallee_account = new payments.setup.WalleeAccount(page);
+			wrapper.wallee_account.open();
+		};
+		new payments.setup.Page(wrapper, config);
 	});
+};
+
+frappe.pages["wallee-setup-wizard"].on_page_show = function (wrapper) {
+	if (wrapper.wallee_account) wrapper.wallee_account.look_again();
 };
 
 function wallee_setup_config() {
