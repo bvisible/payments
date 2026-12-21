@@ -520,7 +520,7 @@ payments.setup.WalleeAccount = class {
 				label: __("E-mail to correct"),
 				message: __("This e-mail address is not complete."),
 			});
-		return wrong.map((one) => ({ ...one, node: d.fields_dict[one.fieldname].wrapper }));
+		return wrong;
 	}
 
 	// « What will be created », as the form is filled.
