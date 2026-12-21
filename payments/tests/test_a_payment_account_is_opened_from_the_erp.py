@@ -385,5 +385,16 @@ class TestPaymentAccount(FrappeTestCase):
 
 	def test_the_volume_is_chosen_only_when_the_turnover_makes_it_certain(self):
 		for turnover, band in ((0, ""), (120000, "Under 250000"), (250000, ""), (900000, "")):
-			with patch.object(wallee_account.frappe, "get_all", return_value=[frappe._dict(total=turnover)]):
+			with patch.object(wallee_account, "_invoiced_in_a_year", return_value=turnover):
 				self.assertEqual(wallee_account._volume_band("_Test Company"), band, turnover)
+
+	def test_the_turnover_is_what_was_invoiced_in_the_year_on_every_frappe(self):
+		# Asked of the database for real: a sum written as text in `get_all` runs on Frappe 15 and stops the page on Frappe 16.
+		since = frappe.utils.add_days(frappe.utils.nowdate(), -365)
+		for company in frappe.get_all("Company", pluck="name"):
+			invoiced = frappe.get_all(
+				"Sales Invoice",
+				filters={"company": company, "docstatus": 1, "is_return": 0, "posting_date": [">", since]},
+				pluck="base_grand_total",
+			)
+			self.assertAlmostEqual(wallee_account._invoiced_in_a_year(company), sum(invoiced), 2, company)
