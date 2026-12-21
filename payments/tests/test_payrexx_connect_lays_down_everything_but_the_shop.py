@@ -212,6 +212,24 @@ class TestProviderSetup(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		frappe.set_user("Administrator")
 		self.company = frappe.defaults.get_global_default("company")
+		# the clearing account goes beside a bank account; the company a wizard makes on a bare ERPNext 16 has none
+		if self.company and not frappe.db.exists(
+			"Account", {"company": self.company, "account_type": "Bank", "is_group": 0}
+		):
+			group = frappe.db.get_value(
+				"Account", {"company": self.company, "account_type": "Bank", "is_group": 1}, "name"
+			) or frappe.db.get_value(
+				"Account", {"company": self.company, "root_type": "Asset", "is_group": 1}, "name", order_by="lft desc"
+			)
+			frappe.get_doc(
+				{
+					"doctype": "Account",
+					"account_name": "_T bank",
+					"company": self.company,
+					"parent_account": group,
+					"account_type": "Bank",
+				}
+			).insert(ignore_permissions=True)
 
 	def test_a_clearing_account_goes_beside_the_others_once(self):
 		with as_role("head_accountant"):
