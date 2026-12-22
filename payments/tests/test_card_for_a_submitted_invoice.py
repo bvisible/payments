@@ -10,6 +10,7 @@ from frappe.utils import flt, nowdate
 
 from payments.api import intent as intent_api
 from payments.api.reconciliation import _payment_entry, reconcile_payment_intent
+from payments.tests.a_bank_account import ensure_a_bank_account
 from payments.tests.test_intent_api import _ensure_mock_setup
 
 
@@ -209,6 +210,11 @@ class TestACardForASubmittedInvoice(FrappeTestCase):
 		frappe.db.commit()
 
 	@staticmethod
+	def _forget_the_bank_account(name):
+		frappe.delete_doc("Account", name, force=True, ignore_permissions=True)
+		frappe.db.commit()
+
+	@staticmethod
 	def _forget_the_accountant(email):
 		frappe.db.delete("Notification Log", {"for_user": email})
 		frappe.delete_doc("User", email, force=True, ignore_permissions=True)
@@ -238,6 +244,8 @@ class TestACardForASubmittedInvoice(FrappeTestCase):
 
 		accountant = self._an_accountant()
 		company = self.mop.company
+		if bank := ensure_a_bank_account(company):  # the account is put back beside one; first, so that it goes last
+			self.addCleanup(self._forget_the_bank_account, bank)
 		currency = frappe.db.get_value("Account", self.mop.default_account, "account_currency")
 		gone = (
 			frappe.get_doc(

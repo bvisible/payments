@@ -443,7 +443,8 @@ class TestCheckoutPagesPrintNoMarkup(FrappeTestCase):
 	def test_braintree(self):
 		with (
 			patch("payments.templates.pages.braintree_checkout.get_client_token", return_value="tok"),
-			patch("payments.templates.pages.braintree_checkout.get_gateway_controller"),
+			# the name of a settings row, as the real one answers: Frappe 16 takes no other object as a name
+			patch("payments.templates.pages.braintree_checkout.get_gateway_controller", return_value="_T Braintree"),
 		):
 			status, html = _render(
 				"braintree_checkout",
@@ -461,7 +462,9 @@ class TestCheckoutPagesPrintNoMarkup(FrappeTestCase):
 		self._assert_inert(html)
 
 	def test_gocardless_checkout(self):
-		with patch("payments.templates.pages.gocardless_checkout.get_gateway_controller"):
+		with patch(
+			"payments.templates.pages.gocardless_checkout.get_gateway_controller", return_value="_T GoCardless"
+		):
 			status, html = _render(
 				"gocardless_checkout",
 				amount="12",

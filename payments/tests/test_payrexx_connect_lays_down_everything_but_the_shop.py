@@ -12,6 +12,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from payments.api import payrexx_setup
 from payments.setup import provider_setup
+from payments.tests.a_bank_account import ensure_a_bank_account
 
 ONLINE_PAGE = (
 	'<img alt="visa"><img alt="mastercard"><img alt="twint"><img alt="Visa">'
@@ -51,6 +52,7 @@ class TestPayrexxConnect(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		frappe.set_user("Administrator")  # the scene only
 		frappe.db.set_global(payrexx_setup.STATUS_KEY, "{}")
+		ensure_a_bank_account(provider_setup.shop_company())
 
 	def shop_rows(self):
 		if not frappe.db.exists("DocType", "Webshop Settings"):
@@ -212,24 +214,7 @@ class TestProviderSetup(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		frappe.set_user("Administrator")
 		self.company = frappe.defaults.get_global_default("company")
-		# the clearing account goes beside a bank account; the company a wizard makes on a bare ERPNext 16 has none
-		if self.company and not frappe.db.exists(
-			"Account", {"company": self.company, "account_type": "Bank", "is_group": 0}
-		):
-			group = frappe.db.get_value(
-				"Account", {"company": self.company, "account_type": "Bank", "is_group": 1}, "name"
-			) or frappe.db.get_value(
-				"Account", {"company": self.company, "root_type": "Asset", "is_group": 1}, "name", order_by="lft desc"
-			)
-			frappe.get_doc(
-				{
-					"doctype": "Account",
-					"account_name": "_T bank",
-					"company": self.company,
-					"parent_account": group,
-					"account_type": "Bank",
-				}
-			).insert(ignore_permissions=True)
+		ensure_a_bank_account(self.company)
 
 	def test_a_clearing_account_goes_beside_the_others_once(self):
 		with as_role("head_accountant"):
