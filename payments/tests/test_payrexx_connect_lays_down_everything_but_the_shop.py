@@ -13,6 +13,7 @@ from frappe.tests.utils import FrappeTestCase
 from payments.api import payrexx_setup
 from payments.setup import provider_setup
 from payments.tests.a_bank_account import ensure_a_bank_account
+from payments.tests.a_till import ensure_a_till
 
 ONLINE_PAGE = (
 	'<img alt="visa"><img alt="mastercard"><img alt="twint"><img alt="Visa">'
@@ -53,6 +54,7 @@ class TestPayrexxConnect(FrappeTestCase):
 		frappe.set_user("Administrator")  # the scene only
 		frappe.db.set_global(payrexx_setup.STATUS_KEY, "{}")
 		ensure_a_bank_account(provider_setup.shop_company())
+		ensure_a_till(provider_setup.shop_company())
 
 	def shop_rows(self):
 		if not frappe.db.exists("DocType", "Webshop Settings"):
