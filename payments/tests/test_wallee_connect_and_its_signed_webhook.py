@@ -15,6 +15,8 @@ from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 
 from payments.api import wallee_setup
+from payments.setup.provider_setup import shop_company
+from payments.tests.a_bank_account import ensure_a_bank_account
 
 
 def _signed(payload: bytes, key, key_id: str) -> str:  # noqa: ANN001
@@ -30,6 +32,7 @@ class TestWalleeConnect(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		frappe.set_user("Administrator")  # the scene only
 		frappe.db.set_global(wallee_setup.STATUS_KEY, "{}")
+		ensure_a_bank_account(shop_company())
 
 	def shop_rows(self):
 		if not frappe.db.exists("DocType", "Webshop Settings"):

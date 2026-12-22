@@ -30,6 +30,7 @@ from werkzeug.wrappers import Request
 from payments.integrations.payrexx import api as payrexx_web
 from payments.integrations.twint import api as twint_web
 from payments.integrations.wallee import api as wallee_web
+from payments.payment_gateways.doctype.mpesa_settings.mpesa_custom_fields import create_custom_pos_fields
 
 try:
 	from webshop.controllers.payment_handler import PaymentHandler
@@ -1284,6 +1285,10 @@ class TestTheMpesaCallbacks(_WithIntegrationRequests):
 					frappe.db.commit(),
 				)
 			)
+		# What saving M-Pesa's settings lays, and the row above does not: the callback writes its receipt number on the POS
+		# Invoice. The fields alone, without the button they put in POS Settings.
+		with patch("payments.payment_gateways.doctype.mpesa_settings.mpesa_custom_fields.create_pos_settings"):
+			create_custom_pos_fields()
 
 	def callback(self, request_id, result_code=0, amount=500):
 		return {
