@@ -378,6 +378,18 @@ def process_event(log_name: str) -> None:
 			# Not an error: Payrexx also delivers for payments that never went
 			# through this app — a link paid from the back office, or a test
 			# delivery whose referenceId is empty.
+			# //// Neoffice — one that is about a payment of ours all the same: on a terminal, the till has read the
+			# //// outcome before this delivery, which carries no reference but tells the fee (provider_fees.py).
+			from payments.api.provider_fees import record_payrexx_delivery
+
+			known = record_payrexx_delivery(log.raw_payload)
+			if known:
+				log.intent = known
+				log.status = "Processed"
+				log.processed_at = now_datetime()
+				log.save(ignore_permissions=True)
+				frappe.db.commit()
+				return
 			log.status = "Skipped"
 			log.error = _("No matching Payment Intent for reference {0}").format(result.intent_name or "-")
 			log.processed_at = now_datetime()
@@ -431,6 +443,11 @@ def process_event(log_name: str) -> None:
 			log.error = _("Status {0} recorded without an FSM transition").format(
 				result.error_code or "unknown"
 			)
+
+		# //// Neoffice — what Payrexx keeps on this payment, said here and nowhere else (provider_fees.py).
+		from payments.api.provider_fees import record_payrexx_delivery
+
+		record_payrexx_delivery(log.raw_payload, intent.name)
 
 		log.processed_at = now_datetime()
 		log.save(ignore_permissions=True)

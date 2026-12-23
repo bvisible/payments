@@ -56,3 +56,5 @@ payments.patches.v15_16.give_each_payment_provider_its_own_clearing_account
 # //// Neoffice — v15_16 (2026-11-16, neoffice-maintenance#2747): a clearing account the line above made and that was then
 # //// removed outside frappe left its gateways and till modes on a name that no longer existed: it is put back, they follow.
 payments.patches.v15_16.put_back_the_clearing_accounts_that_went_missing
+# //// Neoffice — v15_17 (2026-12-23): the fee Payrexx gave in each webhook is read back onto its Payment Intent.
+payments.patches.v15_17.keep_the_fees_payrexx_already_told

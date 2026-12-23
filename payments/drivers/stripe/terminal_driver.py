@@ -305,6 +305,19 @@ class StripeTerminalDriver(PaymentDriverBase):
 			raw=refund.to_dict() if hasattr(refund, "to_dict") else dict(refund),
 		)
 
+	# //// Neoffice — see payments/api/provider_fees.py. Stripe writes the fee on the balance transaction of the charge, in
+	# //// the currency it settles in, once the payment is captured.
+	reads_fee = True
+
+	def read_fee(self, provider_intent_id: str) -> tuple[int, str] | None:
+		"""What Stripe kept on a captured PaymentIntent, in one request."""
+		pi = self._stripe.PaymentIntent.retrieve(
+			provider_intent_id, api_key=self._api_key, expand=["latest_charge.balance_transaction"]
+		)
+		balance = getattr(getattr(pi, "latest_charge", None), "balance_transaction", None)
+		fee = getattr(balance, "fee", None)
+		return None if fee is None else (int(fee), str(balance.currency).upper())
+
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify the Stripe signature and map the event to an FSM transition.
 

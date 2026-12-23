@@ -238,6 +238,10 @@ scheduler_events["cron"]["*/5 * * * *"].append("payments.api.webhook_stripe.retr
 # //// account on its way it reads one value and stops.
 scheduler_events["cron"]["*/10 * * * *"] = ["payments.api.wallee_account.follow_account"]
 
+# //// Neoffice — the fee of a payment, for the providers that only give it when asked (Stripe, Wallee): each settled payment
+# //// that has none is asked for again at longer and longer intervals (payments/api/provider_fees.py).
+scheduler_events["hourly_long"] = ["payments.api.provider_fees.read_missing_fees"]
+
 # TWINT: daily certificate-expiry check → reminder email in the 45 days before
 # the cert's notAfter (TWINT certs last ~3 years and expire silently).
 scheduler_events["daily"] = [

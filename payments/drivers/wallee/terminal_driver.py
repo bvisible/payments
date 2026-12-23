@@ -453,6 +453,18 @@ class WalleeTerminalDriver(PaymentDriverBase):
 			raw=response.to_dict() if hasattr(response, "to_dict") else {},
 		)
 
+	# //// Neoffice — see payments/api/provider_fees.py. Wallee sums the fees on the transaction when its processor settles
+	# //// it, days later or never: a transaction with no settled amount says nothing yet.
+	reads_fee = True
+
+	def read_fee(self, provider_intent_id: str) -> tuple[int, str] | None:
+		"""What Wallee says was kept on a settled transaction, in one request."""
+		return _fee_of_a_transaction(
+			self._services()[0].get_payment_transactions_id(
+				int(provider_intent_id), self._wallee_provider.space_id
+			)
+		)
+
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify the Wallee HMAC signature and map the event to an FSM transition.
 
@@ -684,6 +696,15 @@ def refundable_amount(tx: Any) -> float:
 	"""What a Wallee transaction can be refunded for, in MAJOR units: what was captured, else what was authorized (0 when it says neither)."""
 	completed = float(getattr(tx, "completed_amount", None) or 0)
 	return completed or float(getattr(tx, "authorization_amount", None) or 0)
+
+
+# //// Neoffice — see read_fee; the web driver reads it too.
+def _fee_of_a_transaction(tx: Any) -> tuple[int, str] | None:
+	"""(fee in the smallest unit, currency) of a Wallee transaction, whose amounts are in major units; None until settled."""
+	fees = getattr(tx, "total_applied_fees", None)
+	if not getattr(tx, "total_settled_amount", None) or fees is None:
+		return None
+	return round(float(fees) * 100), str(tx.currency).upper()
 
 
 def _state_value(state: Any) -> str | None:

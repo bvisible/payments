@@ -46,6 +46,14 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
 
 TERMINAL_STATUSES: set[str] = {"succeeded", "failed", "canceled", "refunded"}
 
+FEE_FIELDS = (
+	"provider_fee_known",
+	"provider_fee",
+	"provider_fee_currency",
+	"provider_fee_read_at",
+	"provider_fee_reads",
+)
+
 
 class PaymentIntent(Document):
 	"""A unified fact-table row representing one payment attempt.
@@ -57,6 +65,12 @@ class PaymentIntent(Document):
 		# Stamp created_at if missing.
 		if not self.created_at:
 			self.created_at = now_datetime()
+
+	def before_save(self):
+		# //// Neoffice — the fee is written on its columns alone, by payments/api/provider_fees.py, sometimes between the
+		# //// moment another process read this payment and the moment it saves it: that save would put the old value back.
+		if not self.is_new():
+			self.update(frappe.db.get_value(self.doctype, self.name, FEE_FIELDS, as_dict=True) or {})
 
 	def validate(self):
 		self._validate_amount()
