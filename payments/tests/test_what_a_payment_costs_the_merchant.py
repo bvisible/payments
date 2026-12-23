@@ -157,6 +157,14 @@ class TestALinkedTerminalTellsItsFeeAfterTheTill(TheFeeOfAPayment):
 		self.payrexx_delivers(on_a_terminal())
 		self.assertEqual([self.fee_of(i).provider_fee_known for i in (earlier, dearer)], [0, 0])
 
+	def test_a_card_refused_just_before_gives_no_fee_to_the_payment_that_followed(self):
+		intent = self.on_the_terminal()
+		for ended in ("declined", "cancelled", "expired"):
+			self.payrexx_delivers(on_a_terminal(status=ended, fee=99))
+		self.assertEqual(self.fee_of(intent).provider_fee_known, 0)
+		self.payrexx_delivers(on_a_terminal())
+		self.assertEqual(self.fee_of(intent).provider_fee, 17)
+
 	def test_the_deliveries_already_kept_are_read_back_by_the_patch(self):
 		from payments.patches.v15_17.keep_the_fees_payrexx_already_told import execute
 
