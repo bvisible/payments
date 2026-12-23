@@ -4828,3 +4828,75 @@ msgstr "Cette adresse e-mail n'est pas complète."
 #: payments/public/js/wallee_account.js
 msgid "This IBAN does not exist: a character is wrong."
 msgstr "Cet IBAN n'existe pas : un caractère est faux."
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:143
+msgid "Fee (smallest unit)"
+msgstr "Frais (en centimes)"
+
+#. Label of a Data field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:153
+msgid "Fee Currency"
+msgstr "Devise des frais"
+
+#. Label of a Float field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:43
+msgid "Fee in Percent"
+msgstr "Frais, en %"
+
+#. Label of a Check field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:136
+msgid "Fee Known"
+msgstr "Frais connus"
+
+#. Label of a Datetime field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:160
+msgid "Fee Read At"
+msgstr "Frais lus le"
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:168
+msgid "Fee Reads"
+msgstr "Lectures des frais"
+
+#. Label of a Currency field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:52
+msgid "Fixed Fee per Payment"
+msgstr "Frais fixes par paiement"
+
+#. Name of a DocType
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:62
+msgid "Payment Fee Rate"
+msgstr "Taux de frais de paiement"
+
+#. Label of a Section Break field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:130
+msgid "Provider Fee"
+msgstr "Frais du prestataire"
+
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:17
+#, python-format
+msgid "The fee must be less than 100% of the payment."
+msgstr "Les frais doivent être inférieurs à 100 % du paiement."
+
+#. Description of the 'Fee Known' (Check) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:138
+msgid "The provider gave the fee of this payment. Unticked: it did not, or not yet."
+msgstr "Le prestataire a donné les frais de ce paiement. Case décochée : il ne les a pas donnés, ou pas encore."
+
+#. Description of the 'Fixed Fee per Payment' (Currency) field in DocType
+#. 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:48
+msgid "What it keeps on top of the percentage, for each payment"
+msgstr "Ce qu’il garde en plus du pourcentage, pour chaque paiement."
+
+#. Description of the 'Fee in Percent' (Float) field in DocType 'Payment Fee
+#. Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:39
+msgid "What the provider keeps of each payment, in percent. It is only used where the provider does not give the fee itself."
+msgstr "Ce que le prestataire garde sur chaque paiement, en %. Il n’est utilisé que lorsque le prestataire ne donne pas lui-même les frais."
+
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:28
+#, python-brace-format
+msgid "{0} already has a fee rate in {1}: change that one."
+msgstr "{0} a déjà un taux de frais en {1} : modifiez celui-là."

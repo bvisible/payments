@@ -207,3 +207,11 @@ class PaymentDriverBase(ABC):
 	@abstractmethod
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify and parse a webhook event, returning what the API layer must do."""
+
+	# //// Neoffice — the fee the provider keeps on a payment (payments/api/provider_fees.py). A driver that can ask for
+	# //// it says so; the others cost no request.
+	reads_fee: bool = False
+
+	def read_fee(self, provider_intent_id: str) -> tuple[int, str] | None:
+		"""(fee in the smallest unit, its currency) of a settled payment; None when the provider does not know it yet."""
+		return None

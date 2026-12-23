@@ -49,6 +49,7 @@ from payments.drivers.base import (
 from payments.drivers.wallee.provider import WalleeProvider
 from payments.drivers.wallee.terminal_driver import (
 	_extract_wallee_error,
+	_fee_of_a_transaction,
 	_state_value,
 	refundable_amount,
 	_TX_PASSTHROUGH,
@@ -410,6 +411,18 @@ class WalleeWebDriver(PaymentDriverBase):
 			error_code=None if state_value != "FAILED" else "refund_failed",
 			error_message=f"Refund {response.id} state={state_value}",
 			raw=response.to_dict() if hasattr(response, "to_dict") else {},
+		)
+
+	# //// Neoffice — see payments/api/provider_fees.py. Wallee sums the fees on the transaction when its processor settles
+	# //// it, days later or never: a transaction with no settled amount says nothing yet.
+	reads_fee = True
+
+	def read_fee(self, provider_intent_id: str) -> tuple[int, str] | None:
+		"""What Wallee says was kept on a settled transaction, in one request."""
+		return _fee_of_a_transaction(
+			self._services()[0].get_payment_transactions_id(
+				int(provider_intent_id), self._wallee_provider.space_id
+			)
 		)
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:

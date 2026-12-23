@@ -18,6 +18,13 @@
   "column_break_2",
   "device",
   "provider_intent_id",
+  "section_break_fee",
+  "provider_fee_known",
+  "provider_fee",
+  "column_break_fee",
+  "provider_fee_currency",
+  "provider_fee_read_at",
+  "provider_fee_reads",
   "section_break_ref",
   "reference_doctype",
   "reference_name",
@@ -117,6 +124,51 @@
    "description": "External transaction id (e.g. 'pi_xxx' from Stripe, transaction_id from TWINT)"
   },
   {
+   "collapsible": 1,
+   "fieldname": "section_break_fee",
+   "fieldtype": "Section Break",
+   "label": "Provider Fee"
+  },
+  {
+   "default": "0",
+   "fieldname": "provider_fee_known",
+   "fieldtype": "Check",
+   "label": "Fee Known",
+   "read_only": 1,
+   "description": "The provider gave the fee of this payment. Unticked: it did not, or not yet."
+  },
+  {
+   "fieldname": "provider_fee",
+   "fieldtype": "Int",
+   "label": "Fee (smallest unit)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_fee",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "provider_fee_currency",
+   "fieldtype": "Data",
+   "label": "Fee Currency",
+   "length": 3,
+   "read_only": 1
+  },
+  {
+   "fieldname": "provider_fee_read_at",
+   "fieldtype": "Datetime",
+   "label": "Fee Read At",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "provider_fee_reads",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Fee Reads",
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_ref",
    "fieldtype": "Section Break",
    "label": "Reference Document"
@@ -204,7 +256,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-05-13 17:50:00.000000",
+ "modified": "2026-12-23 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Payments",
  "name": "Payment Intent",
