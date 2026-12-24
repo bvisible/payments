@@ -228,6 +228,10 @@ scheduler_events["cron"]["*/5 * * * *"].append(
 	"payments.api.webhook_payrexx.poll_pending_payrexx_transactions"
 )
 
+# //// Neoffice — a hosted page stays open after a refused card: every hour, those pages are read again for a week, in case the
+# //// customer paid there with another card and the webhook never came. A read costs one request, and moves nothing else.
+scheduler_events["hourly_long"] = ["payments.api.webhook_payrexx.poll_refused_payrexx_pages"]
+
 # //// Neoffice — Stripe: the webhook is the only channel, and a delivery Stripe was answered « ok » for is never sent
 # //// again. A row its job never finished (a restart, a queue emptied) is queued again every five minutes, five times
 # //// at most, then reported (maintenance#2296, audit Q11). Idempotent.
@@ -240,7 +244,7 @@ scheduler_events["cron"]["*/10 * * * *"] = ["payments.api.wallee_account.follow_
 
 # //// Neoffice — the fee of a payment, for the providers that only give it when asked (Stripe, Wallee): each settled payment
 # //// that has none is asked for again at longer and longer intervals (payments/api/provider_fees.py).
-scheduler_events["hourly_long"] = ["payments.api.provider_fees.read_missing_fees"]
+scheduler_events["hourly_long"].append("payments.api.provider_fees.read_missing_fees")
 
 # TWINT: daily certificate-expiry check → reminder email in the 45 days before
 # the cert's notAfter (TWINT certs last ~3 years and expire silently).

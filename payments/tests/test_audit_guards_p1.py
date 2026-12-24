@@ -1097,7 +1097,7 @@ class TestPayrexxReturnPage(FrappeTestCase):
 		from payments.www.payrexx import success
 
 		driver = MagicMock()
-		driver.get_status.return_value = SimpleNamespace(status=status)
+		driver.get_status.return_value = SimpleNamespace(status=status, error_code=None)
 		with (
 			patch("payments.drivers.registry.resolve_driver", return_value=driver),
 			patch("time.sleep") as sleep,
