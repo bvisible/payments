@@ -4004,3 +4004,443 @@ msgid ""
 "Clearing account changed from {0} to {1}: each payment provider books to an "
 "account of its own."
 msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "0 setting"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "1 signature"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "A few days. You get a message at the end."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Application prepared"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Ask for a terminal"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Ask for another one"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "at Wallee, managed by Neoservice"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "at Wallee, with an identity document"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Being checked"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Both agreements must be read and accepted."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "by e-mail, to sign and follow the payments"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "by what you take in a year"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Card and TWINT, in the shop and online."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Check by Wallee"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "CHF 250'000 and more"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Company number (UID)"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Correct my application"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Counter, deliveries, markets… Neoservice picks the right model with you."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "E-mail"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "I accept this agreement"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "I already have a Wallee account"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "I have read it and I agree"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "IBAN the payouts go to"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "Keep an identity document at hand. The link is also in the e-mail sent to {0}."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Less than CHF 250'000"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice connected"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice opens it for you and sets up the rest. You only sign."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoffice sets itself up"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Neoservice could not hand over the access yet."
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Neoservice does not answer right now. Try again in a few minutes."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice does not answer right now: this is the last state we know."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice has your request."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Neoservice is working on a point of your file."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "No account at Wallee yet?"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Nothing to do."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "One step is left on your side."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Open my file"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Open my payment account"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Open the Wallee page"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Opening your file at Wallee…"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Payment accounts cannot be opened from this Neoffice yet."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Payment terminal"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "per payment"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Read the agreement"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Review and sign at Wallee"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Say how much you take by card in a year."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Say where you take payments: in the shop, online, or both."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Send my request"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Take card and TWINT payments, set up by Neoffice"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Taken by card in a year"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "The access of the person who signs"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "The access of {0}"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "The account of {0}"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "The application is empty."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "The person who signs"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "This Neoffice already takes payments with another Wallee account: nothing was changed."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "This payment account is closed."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "till, shop and accounting ready on their own"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "till, shop, accounting"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "To sign"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "To take cards at the counter."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Wallee checks your file. Nothing to do on your side."
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Wallee does not answer right now. Try again in a few minutes."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Where you take payments"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Write to Neoservice to open it again."
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "You can take card and TWINT payments"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "You can take payments."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is active: Neoffice is setting itself up."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is being opened at Wallee. This can take a minute…"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your account is being opened."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your agreement"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your file at Wallee"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your file is being filled at Wallee."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your file is filled: nothing to copy."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your payment account"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Your payment account is active: Neoffice set up the rest on its own."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Your rate"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Your request could not be sent."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} asked for: Neoservice orders it and comes back to you."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} from CHF 250'000 a year by card."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+#, python-brace-format
+msgid "{0} Neoffice tries again every ten minutes."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Card volume to choose"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "Agreements to accept"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "E-mail to correct"
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "IBAN to correct"
+msgstr ""
+
+#: payments/api/wallee_account.py
+msgid "Say how many terminals you need, from 1 to 20."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "This e-mail address is not complete."
+msgstr ""
+
+#: payments/public/js/wallee_account.js
+msgid "This IBAN does not exist: a character is wrong."
+msgstr ""
+
+#. Label of a Link field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:21
+msgid "Company"
+msgstr ""
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:143
+msgid "Fee (smallest unit)"
+msgstr ""
+
+#. Label of a Data field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:153
+msgid "Fee Currency"
+msgstr ""
+
+#. Label of a Check field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:136
+msgid "Fee Known"
+msgstr ""
+
+#. Label of a Datetime field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:160
+msgid "Fee Read At"
+msgstr ""
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:168
+msgid "Fee Reads"
+msgstr ""
+
+#. Label of a Float field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:43
+msgid "Fee in Percent"
+msgstr ""
+
+#. Label of a Currency field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:52
+msgid "Fixed Fee per Payment"
+msgstr ""
+
+#. Name of a DocType
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:62
+msgid "Payment Fee Rate"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:130
+msgid "Provider Fee"
+msgstr ""
+
+#. Name of a role
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:85
+msgid "Sales Manager"
+msgstr ""
+
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:17
+#, python-format
+msgid "The fee must be less than 100% of the payment."
+msgstr ""
+
+#. Description of the 'Fee Known' (Check) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:138
+msgid "The provider gave the fee of this payment. Unticked: it did not, or not yet."
+msgstr ""
+
+#. Description of the 'Fixed Fee per Payment' (Currency) field in DocType
+#. 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:48
+msgid "What it keeps on top of the percentage, for each payment"
+msgstr ""
+
+#. Description of the 'Fee in Percent' (Float) field in DocType 'Payment Fee
+#. Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:39
+msgid "What the provider keeps of each payment, in percent. It is only used where the provider does not give the fee itself."
+msgstr ""
+
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:28
+#, python-brace-format
+msgid "{0} already has a fee rate in {1}: change that one."
+msgstr ""
