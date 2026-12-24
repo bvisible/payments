@@ -755,6 +755,63 @@ def poll_pending_payrexx_transactions() -> None:
 	_retry_unfinalized_orders(cutoff)
 
 
+#: How long, and how many of them at a time, a hosted page whose card was refused is read again.
+_REFUSED_PAGE_DAYS = 7
+_REFUSED_PAGES_PER_RUN = 200
+#: An account of Payrexx does not answer: each read waits 30 seconds, and the other long jobs wait behind.
+_UNREAD_IN_A_ROW = 3
+
+
+# //// Neoffice — the hosted page stays open after a refused card, and the customer pays there with another one. The webhook
+# //// says it; when that delivery was lost nobody asked again, because the sweep above reads the open intents only: the
+# //// customer had paid and the shop never knew.
+def poll_refused_payrexx_pages() -> None:
+	"""Read again, every hour, the hosted pages whose last attempt was refused: a payment made there since is taken.
+
+	Only ``succeeded`` moves an intent. Any other answer leaves it ``failed``, where a late webhook is still accepted
+	(``canceled`` would refuse it). One read per page and per run, well under Payrexx's 600 requests per five minutes.
+	"""
+	now = frappe.utils.now_datetime()
+	since, until = (
+		frappe.utils.add_to_date(now, days=-_REFUSED_PAGE_DAYS),
+		frappe.utils.add_to_date(now, minutes=-5),
+	)
+	refused = frappe.get_all(
+		"Payment Intent",
+		filters={
+			"provider": ["like", "payrexx%"],
+			"channel": "payrexx_web",
+			"status": "failed",
+			"provider_intent_id": ["is", "set"],
+			"modified": ["between", [since, until]],
+		},
+		fields=["name", "provider", "channel", "provider_intent_id"],
+		order_by="modified desc",
+		limit_page_length=_REFUSED_PAGES_PER_RUN,
+	)
+	unread = {}
+	for row in refused:
+		if unread.get(row.provider, 0) == _UNREAD_IN_A_ROW:
+			continue
+		status = _gateway_status(row)
+		unread[row.provider] = 0 if status else unread.get(row.provider, 0) + 1
+		if status != "succeeded":
+			continue
+		try:
+			# Under lock: the webhook may be taking the same payment right now, and it is taken once.
+			intent = frappe.get_doc("Payment Intent", row.name, for_update=True)
+			intent.transition_to(
+				"succeeded",
+				event_source="poll",
+				payload_excerpt=f"payrexx {row.channel} {row.provider_intent_id}",
+				ignore_invalid=True,
+			)
+			frappe.db.commit()
+		except Exception:  # noqa: BLE001 - one bad row must not stop the sweep
+			frappe.db.rollback()
+			frappe.log_error("Payrexx refused page re-read failed", f"{row.name}: {frappe.get_traceback()}")
+
+
 def _retry_unfinalized_orders(cutoff) -> None:  # noqa: ANN001
 	"""Retry order creation for paid intents whose Sales Order never materialised.
 

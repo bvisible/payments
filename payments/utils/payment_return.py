@@ -76,7 +76,9 @@ def kind_of(context) -> str:
 		return "not_found"
 	if intent.status == "refunded":
 		return "refunded"
-	if status == "failed" or intent.status in ("failed", "canceled"):
+	# //// Neoffice — the refusal of a first card says nothing of the second, being authorised (payrexx/success.py).
+	refused = intent.status in ("failed", "canceled") and not context.get("second_card")
+	if status == "failed" or refused:
 		return "canceled" if intent.status == "canceled" else "failed"
 	if error:
 		return "error"

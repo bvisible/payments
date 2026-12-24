@@ -58,7 +58,9 @@ _READ_GAP_SECONDS = 2
 # //// Neoffice — 15 reloads three seconds apart: the same 45 s as the 5 slower ones it replaces.
 _MAX_PENDING_LOADS = 15
 
-_FINAL_STATES = ("succeeded", "failed", "canceled", "refunded")
+# //// Neoffice — `failed` is not one of them: the hosted page stays open after a refused card, and the customer who paid
+# //// there with another one was told « declined » until the webhook came.
+_FINAL_STATES = ("succeeded", "canceled", "refunded")
 
 
 def _debug(msg: str) -> None:
@@ -79,8 +81,8 @@ def _may_read_gateway(intent_name: str) -> bool:
 	return True
 
 
-def _refresh_status(intent_doc) -> None:
-	"""Read the gateway once and move the Payment Intent to what it says.
+def _refresh_status(intent_doc) -> str | None:
+	"""Read the gateway once and move the Payment Intent to what it says. Returns that answer, None without one.
 
 	The template refreshes itself a bounded number of times while pending, so a
 	slower settlement is still picked up, and the webhook remains the real backstop.
@@ -88,14 +90,24 @@ def _refresh_status(intent_doc) -> None:
 	from payments.drivers.registry import resolve_driver
 
 	if not intent_doc.provider_intent_id or intent_doc.status in _FINAL_STATES:
-		return
+		return None
 	if not _may_read_gateway(intent_doc.name):
-		return
+		# //// Neoffice — a page loaded twice in two seconds says the same thing twice.
+		return frappe.cache.get_value(f"payrexx_return_answer:{intent_doc.name}")
 
 	driver = resolve_driver(intent_doc.provider, intent_doc.channel)
 
 	try:
 		response = driver.get_status(intent_doc.provider_intent_id)
+		# //// Neoffice — a driver reports any error as `failed` with an error_code: a timeout told a customer who had paid
+		# //// that the card was declined. A read that failed is no answer (as in the sweep, maintenance#2721).
+		if response.error_code:
+			return None
+		answer = f"payrexx_return_answer:{intent_doc.name}"
+		frappe.cache.set_value(answer, response.status, expires_in_sec=_READ_GAP_SECONDS)
+		# //// Neoffice — after a refusal only the money moves the intent: an open page still waits, and says so.
+		if intent_doc.status == "failed" and response.status != "succeeded":
+			return response.status
 		if response.status and response.status != intent_doc.status:
 			intent_doc.transition_to(
 				response.status,
@@ -104,6 +116,7 @@ def _refresh_status(intent_doc) -> None:
 				ignore_invalid=True,
 			)
 			intent_doc.reload()
+		return response.status
 	except Exception as exc:  # noqa: BLE001 - never break the page, the next load reads again
 		_debug(f"sync error: {exc!r}")
 		# //// Neoffice — maintenance#2296: a move that failed half-way left its status written and in memory, and the
@@ -111,6 +124,7 @@ def _refresh_status(intent_doc) -> None:
 		# //// nothing was written before the move in this request.
 		frappe.db.rollback()
 		intent_doc.reload()
+		return None
 
 
 def get_context(context):  # noqa: ANN001
@@ -188,8 +202,14 @@ def _decide(context):  # noqa: ANN001
 		attempt = 0
 	context.attempt = attempt
 
-	_refresh_status(intent_doc)
+	answer = _refresh_status(intent_doc)
 	_debug(f"after refresh status={intent_doc.status} attempt={attempt}")
+	# //// Neoffice — a second card is being authorised right now, or Payrexx gave no answer: « declined » would send a
+	# //// customer who has paid to pay once more. The page waits.
+	second_card = intent_doc.status == "failed" and (
+		answer == "processing" or (answer is None and bool(intent_doc.provider_intent_id))
+	)
+	context.second_card = second_card
 
 	if intent_doc.status == "succeeded":
 		context.status = "success"
@@ -221,7 +241,7 @@ def _decide(context):  # noqa: ANN001
 			except Exception as exc:  # noqa: BLE001
 				_debug(f"handle_payment_success error: {exc!r}\n{frappe.get_traceback()}")
 				context.error = _("Error creating order. Please contact support.")
-	elif intent_doc.status in ("failed", "canceled"):
+	elif intent_doc.status in ("failed", "canceled") and not second_card:
 		context.status = "failed"
 		context.error = intent_doc.error_message or _("Payment was declined")
 	elif attempt >= _MAX_PENDING_LOADS:
