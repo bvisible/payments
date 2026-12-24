@@ -215,3 +215,9 @@ class PaymentDriverBase(ABC):
 	def read_fee(self, provider_intent_id: str) -> tuple[int, str] | None:
 		"""(fee in the smallest unit, its currency) of a settled payment; None when the provider does not know it yet."""
 		return None
+
+	# //// Neoffice — a refund whose answer never came (payments/api/intent.py, read_refund): the money may have left. A
+	# //// driver whose provider can be asked again overrides this; asking never sends anything.
+	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+		"""``refunded``, ``processing``, ``none`` (the provider sent nothing back), or None when it cannot say."""
+		return None

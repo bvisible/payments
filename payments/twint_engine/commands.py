@@ -22,8 +22,9 @@ COMMANDS = (
 	"health_check",
 )
 ENGINE_ONLY_COMMANDS = (
-	"system_status",
-)  # TWINT's CheckSystemStatus: no money, no order (proofs, diagnostics)
+	"system_status",  # TWINT's CheckSystemStatus: no money, no order (proofs, diagnostics)
+	"find_refund",  # reads a refund whose answer was lost, by the reference it was sent with: moves nothing
+)
 
 
 def execute(command: str, config: dict, params: dict | None = None, **client_options) -> dict:
@@ -118,6 +119,10 @@ def _cancel_payment(client: Client, params: dict) -> dict:
 	return {"success": True, **order}
 
 
+def _reversal_reference(order_id: str, amount: int) -> str:
+	return f"rev_{order_id}_{amount}"
+
+
 def _refund_payment(client: Client, params: dict) -> dict:
 	order_id = php_string(params.get("order_id"))
 	amount = php_int(params.get("amount"))
@@ -125,7 +130,7 @@ def _refund_payment(client: Client, params: dict) -> dict:
 	if order_id == "" or amount <= 0:
 		return {"success": False, "error": "order_id and amount required"}
 	reversal_reference = values.reference(
-		reference if reference != "" else f"rev_{order_id}_{amount}"
+		reference if reference != "" else _reversal_reference(order_id, amount)
 	)
 	reversal = client.reverse_order(reversal_reference, values.uuid(order_id), amount)
 	return {
@@ -133,6 +138,15 @@ def _refund_payment(client: Client, params: dict) -> dict:
 		"order_id": reversal["order_id"],
 		"reversal_status": reversal["order_status"],
 	}
+
+
+def _find_refund(client: Client, params: dict) -> dict:
+	order_id = php_string(params.get("order_id"))
+	amount = php_int(params.get("amount"))
+	if order_id == "" or amount <= 0:
+		return {"success": False, "error": "order_id and amount required"}
+	reference = values.reference(_reversal_reference(order_id, amount))
+	return {"success": True, "statuses": client.find_order_statuses(reference)}
 
 
 def _system_status(client: Client, params: dict) -> dict:
@@ -146,4 +160,5 @@ _HANDLERS = {
 	"cancel_payment": _cancel_payment,
 	"refund_payment": _refund_payment,
 	"system_status": _system_status,
+	"find_refund": _find_refund,
 }

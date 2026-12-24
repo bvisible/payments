@@ -1,7 +1,7 @@
-# //// Neoffice — added file (no upstream equivalent). The TWINT SDK's Client, for the six calls Neoffice makes
+# //// Neoffice — added file (no upstream equivalent). The TWINT SDK's Client, for the seven calls Neoffice makes
 # //// (maintenance#1721): enrol the cash register once per process (the SDK's own static cache; the hub's bridge,
-# //// one PHP process per call, enrolled before every call), then start, monitor, confirm, cancel or reverse an
-# //// order, and the system status.
+# //// one PHP process per call, enrolled before every call), then start, monitor, confirm, cancel, reverse or
+# //// find an order, and the system status.
 # Copyright (c) 2026, Neoffice and contributors
 # License: MIT. See LICENSE
 """The calls of TWINT's Merchant service, as the SDK makes them."""
@@ -108,6 +108,15 @@ class Client:
 			"MonitorOrder", messages.monitor_order(self.store_uuid, self.cash_register, order_uuid)
 		)
 		return messages.order_fields(answer, nested=True, pairing=True)
+
+	def find_order_statuses(self, reference: str) -> list[str]:
+		"""The status of every order the store sent with this reference. One asked twice is two orders, and either may have
+		gone through."""
+		answer = self._call("FindOrder", messages.find_order(self.store_uuid, reference))
+		orders = answer.each("Order")
+		if any(order.text("MerchantTransactionReference") != reference for order in orders):
+			raise values.SdkError("TWINT answered with another order")
+		return [values.literal(order.text("Status", "Status"), values.ORDER_STATUSES) for order in orders]
 
 	def confirm_order(self, order_uuid: str, rappen: int) -> dict:
 		self.enroll()

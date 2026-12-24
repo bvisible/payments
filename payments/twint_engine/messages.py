@@ -128,6 +128,15 @@ def monitor_order(store_uuid: str, cash_register: str, order_uuid: str) -> str:
 	)
 
 
+def find_order(store_uuid: str, reference: str) -> str:
+	"""Every order of the store that carries this reference of the merchant: MonitorOrder would show one, unnamed."""
+	return (
+		f"<ns2:FindOrderRequestElement><ns2:MerchantUuid>{_text(store_uuid)}</ns2:MerchantUuid>"
+		f"<ns2:MerchantTransactionReference>{_text(reference)}</ns2:MerchantTransactionReference>"
+		"</ns2:FindOrderRequestElement>"
+	)
+
+
 def confirm_order(store_uuid: str, cash_register: str, order_uuid: str, rappen: int) -> str:
 	return (
 		f"<ns2:ConfirmOrderRequestElement>{_merchant(store_uuid, cash_register)}"
@@ -158,6 +167,7 @@ class Answer:
 
 	def __init__(self, element, version: str):
 		self.element = element
+		self.version = version
 		self.ns = namespace(version, "merchant")
 		self.base = namespace(version, "base")
 
@@ -175,6 +185,9 @@ class Answer:
 		if node is None:
 			return None
 		return node.text or ""
+
+	def each(self, name: str) -> list[Answer]:
+		return [Answer(node, self.version) for node in self.element.findall(f"{{{self.ns}}}{name}")]
 
 	def int(self, *names: str):
 		raw = self.text(*names)

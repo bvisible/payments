@@ -136,6 +136,53 @@ class TwintEngineAgainstTheBridge(unittest.TestCase):
 			["EnrollCashRegister", "StartOrder", "StartOrder", "StartOrder"],
 		)
 
+	def find_refund(self, version, *orders, fault=None):
+		"""Asks what became of a refund of 19.95, TWINT showing these orders: (reference, status) each."""
+		suffix = version.replace(".", "_")
+		monitored = cases_module.stub_body(self.fake, suffix, cases_module.MONITOR_OK)
+		envelope, rest = monitored.split("<v81:MonitorOrderResponseElement>")
+		order = rest[rest.index("<v81:Order ") : rest.index("</v81:Order>") + len("</v81:Order>")]
+		uuid = "{{xPath request.body '//MonitorOrderRequestElement/OrderUuid/text()[1]'}}"
+		order = order.replace(uuid, cases_module.STORE).replace("{{now}}", "2026-12-24T09:00:00.000+01:00")
+		shown = "".join(
+			order.replace("111222", reference).replace(
+				cases_module.SUCCESS_STATUS, f'<v81:Status code="0">{status}</v81:Status>'
+			)
+			for reference, status in orders
+		)
+		tail = rest.split("</v81:MonitorOrderResponseElement>")[1]
+		answer = f"{envelope}<v81:FindOrderResponseElement>{shown}</v81:FindOrderResponseElement>{tail}"
+		self.assertEqual(schemas.problems(answer, suffix), [])
+		forced = ("fault", fault) if fault else ("raw", (200, "text/xml;charset=UTF-8", answer))
+		refund = {"order_id": cases_module.ORDER, "amount": 1995}
+		said, _requests = self.run_case(
+			cases_module.Case("found", "find_refund", refund, force=[("FindOrder", *forced)]), version
+		)
+		(request,) = self.fake.requests
+		self.assertEqual((request["operation"], request["soap_action"]), ("FindOrder", '"FindOrder"'))
+		self.assertEqual(schemas.problems(request["body"], suffix), [])
+		asked = body_of(request).xpath("//*[local-name()='MerchantTransactionReference']/text()")
+		self.assertEqual(asked, [f"rev_{cases_module.ORDER}_1995"])
+		return said.get("statuses") if said["success"] else said["success"]
+
+	def test_a_refund_whose_answer_was_lost_is_found_by_the_reference_it_was_sent_with(self):
+		mine = f"rev_{cases_module.ORDER}_1995"
+		refund = {"order_id": cases_module.ORDER, "amount": 1995}
+		for version in ("8.7", "10"):
+			with self.subTest(version):
+				self.run_case(cases_module.Case("sent", "refund_payment", refund), version)
+				named = body_of(self.fake.requests[-1])
+				self.assertEqual(
+					named.xpath("//*[local-name()='MerchantTransactionReference']/text()"), [mine]
+				)
+				self.assertEqual(self.find_refund(version, (mine, "SUCCESS")), ["SUCCESS"])
+				asked_twice = ((mine, "FAILURE"), (mine, "IN_PROGRESS"))
+				self.assertEqual(self.find_refund(version, *asked_twice), ["FAILURE", "IN_PROGRESS"])
+				self.assertEqual(self.find_refund(version), [])
+				self.assertIs(self.find_refund(version, (mine, "FAILURE"), ("rev_other", "SUCCESS")), False)
+				unknown = ("InvalidOrder", "1700", "INVALID_ORDER", "Order not found")
+				self.assertIs(self.find_refund(version, fault=unknown), False)
+
 	def test_a_server_whose_certificate_the_system_does_not_trust_is_refused(self):
 		case = cases_module.cases()[0]
 		cases_module.apply(case, self.fake, "8_7")
