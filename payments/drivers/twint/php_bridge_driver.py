@@ -310,7 +310,32 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 				error_message=(result or {}).get("error"),
 				raw=result or {},
 			)
+		# //// Neoffice — an answer is not a refund: TWINT names the state of the reversal in it, and this one gave
+		# //// nothing back. It was booked as paid out. The engine may have sent it twice (transport.post), so a failure
+		# //// here is not worded as a sure no: read_refund says what each one became.
+		if result.get("reversal_status") == "FAILURE":
+			return DriverResponse(
+				status="failed",
+				provider_intent_id=provider_intent_id,
+				error_code="twint_refund_failed",
+				error_message="TWINT answered FAILURE",
+				raw=result,
+			)
 		return DriverResponse(status="refunded", provider_intent_id=provider_intent_id, raw=result)
+
+	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+		"""See the base class: TWINT finds a refund by the reference it was sent with, asked again or not. One that went
+		through is enough; it never left only when TWINT shows it, and shows it failed each time."""
+		merchant_uuid = self._guess_merchant_uuid_from_intent(provider_intent_id)
+		if not merchant_uuid:
+			return None
+		order = {"order_id": provider_intent_id, "amount": int(amount)}
+		result = self._call_bridge("find_refund", merchant_uuid, order) or {}
+		found = result.get("statuses") or []
+		for status, said in (("SUCCESS", "refunded"), ("IN_PROGRESS", "processing"), ("FAILURE", "none")):
+			if status in found:
+				return said
+		return None
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		# TWINT has no webhooks of this kind. We expose this method so the base

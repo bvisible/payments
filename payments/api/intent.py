@@ -506,3 +506,31 @@ def refund_intent(intent_name: str, amount: int | None = None) -> dict[str, Any]
 	)
 	intent_doc.reload()
 	return _serialize_intent_for_client(intent_doc)
+
+
+# //// Neoffice — refund_intent refuses alike what the provider refused and what it never answered. Asking again would send
+# //// the money twice, and nothing asked the provider what became of it: TWINT has no webhook to say it later.
+def read_refund(intent_name: str, amount: int) -> str | None:
+	"""What the provider says of a refund of `amount` (smallest unit) whose answer was lost: ``refunded``, ``processing``,
+	``none`` (nothing left), or None when it cannot say. It sends nothing."""
+	intent_doc = frappe.get_doc("Payment Intent", intent_name)
+	if intent_doc.status == "refunded":
+		return "refunded"
+	if intent_doc.status != "succeeded" or not intent_doc.provider_intent_id:
+		return None
+	try:
+		driver = resolve_driver(intent_doc.provider, intent_doc.channel)
+		said = driver.read_refund(intent_doc.provider_intent_id, int(amount))
+	except Exception:
+		frappe.log_error(
+			"A refund could not be read at the provider", frappe.get_traceback(), defer_insert=True
+		)
+		return None
+	if said == "refunded":
+		intent_doc.transition_to(
+			"refunded",
+			event_source="poll",
+			payload_excerpt=f"{intent_doc.provider} refund -> found at the provider",
+			ignore_invalid=True,
+		)
+	return said

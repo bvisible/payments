@@ -245,6 +245,12 @@ class PayrexxWebDriver(PaymentDriverBase):
 			raw=refunded.raw,
 		)
 
+	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+		"""See the base class: what the gateway shows as given back."""
+		with self._client() as client:
+			gateway = client.gateway.retrieve(provider_intent_id)
+		return _what_went_back((gateway.raw or {}).get("invoices") or [], int(amount))
+
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify and parse a transaction webhook.
 
@@ -303,3 +309,24 @@ def _paid_transaction_id(client, gateway_id: str, reference: str | None) -> int 
 		if tx.reference_id == reference and str(tx.status) in REFUNDABLE_STATUSES
 	]
 	return max(found, key=lambda tx: tx.id or 0).id if found else None
+
+
+def _what_went_back(invoices: list, amount: int) -> str | None:
+	"""Payrexx leaves the paid transaction `confirmed` once it is given back: the refund is a transaction of its own,
+	negative, and the invoice counts it in `refundedAmount` (read on a real refund, 2026-11-12)."""
+	rows = [tx for invoice in invoices for tx in invoice.get("transactions") or []]
+	statuses = {str(tx.get("status")) for tx in rows}
+	if "refund_pending" in statuses:
+		return "processing"
+	refunds = [tx for tx in rows if int(tx.get("amount") or 0) < 0]
+	sent = [
+		-int(tx["amount"]) for tx in refunds if str(tx.get("status")) in ("refunded", "partially-refunded")
+	]
+	counted = sum(int(invoice.get("refundedAmount") or 0) for invoice in invoices)
+	if amount in (*sent, counted):
+		return "refunded"
+	# Another amount went back, or a refund stands in a state we do not know: a person looks there.
+	if refunds or counted:
+		return None
+	paid = [tx for tx in rows if str(tx.get("status")) == "confirmed"]
+	return "none" if paid and all(tx.get("refundable") is not False for tx in paid) else None

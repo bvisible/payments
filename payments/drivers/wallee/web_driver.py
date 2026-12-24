@@ -51,6 +51,7 @@ from payments.drivers.wallee.terminal_driver import (
 	_extract_wallee_error,
 	_fee_of_a_transaction,
 	_state_value,
+	refund_external_id,
 	refundable_amount,
 	_TX_PASSTHROUGH,
 	_TX_STATE_TO_STATUS,
@@ -382,7 +383,7 @@ class WalleeWebDriver(PaymentDriverBase):
 			refund_create = RefundCreate(
 				transaction=int(provider_intent_id),
 				amount=refund_amount,
-				external_id=f"pi_{provider_intent_id}_rf_{int(refund_amount * 100)}",
+				external_id=refund_external_id(provider_intent_id, refund_amount),
 				type="MERCHANT_INITIATED_ONLINE",
 			)
 			# //// Neoffice — the SDK this app pins (wallee>=6.4.0,<7) names the call `post_payment_refunds`: `refund` is no
@@ -412,6 +413,28 @@ class WalleeWebDriver(PaymentDriverBase):
 			error_message=f"Refund {response.id} state={state_value}",
 			raw=response.to_dict() if hasattr(response, "to_dict") else {},
 		)
+
+	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+		"""See the base class: the last refunds of the space, where Wallee keeps the name we gave this one. It never left
+		only when the list goes back to before the payment, and each refund in it since names another payment."""
+		from wallee.models.sorting_order import SortingOrder
+
+		transactions, refunds = self._services()
+		space = self._wallee_provider.space_id
+		last = refunds.get_payment_refunds(space, limit=100, order=SortingOrder.DESC, expand=["transaction"])
+		listed = last.data or []
+		asked = round(int(amount) / 100, 2)
+		name = refund_external_id(provider_intent_id, asked)
+		for refund in listed:
+			# Two amounts one rappen apart can share a name (refund_external_id truncates).
+			if refund.external_id == name and round(float(refund.amount), 2) == asked:
+				states = {"SUCCESSFUL": "refunded", "FAILED": "none"}
+				return states.get(_state_value(refund.state) or "", "processing")
+		payment = transactions.get_payment_transactions_id(int(provider_intent_id), space)
+		since = [refund for refund in listed if refund.created_on >= payment.created_on]
+		whole = last.has_more is False or len(since) < len(listed)
+		elsewhere = all(refund.transaction and refund.transaction.id != payment.id for refund in since)
+		return "none" if whole and elsewhere else None
 
 	# //// Neoffice — see payments/api/provider_fees.py. Wallee sums the fees on the transaction when its processor settles
 	# //// it, days later or never: a transaction with no settled amount says nothing yet.

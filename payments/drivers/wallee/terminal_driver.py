@@ -419,7 +419,7 @@ class WalleeTerminalDriver(PaymentDriverBase):
 			refund_create = RefundCreate(
 				transaction=int(provider_intent_id),
 				amount=refund_amount,
-				external_id=f"pi_{provider_intent_id}_rf_{int(refund_amount * 100)}",
+				external_id=refund_external_id(provider_intent_id, refund_amount),
 				type="MERCHANT_INITIATED_ONLINE",
 			)
 			# //// Neoffice — the SDK this app pins (wallee>=6.4.0,<7) names the call `post_payment_refunds`: `refund` is no
@@ -696,6 +696,12 @@ def refundable_amount(tx: Any) -> float:
 	"""What a Wallee transaction can be refunded for, in MAJOR units: what was captured, else what was authorized (0 when it says neither)."""
 	completed = float(getattr(tx, "completed_amount", None) or 0)
 	return completed or float(getattr(tx, "authorization_amount", None) or 0)
+
+
+# //// Neoffice — one name for one refund, in both drivers: Wallee answers a name it already has with that refund, and the
+# //// web driver finds by it a refund whose answer was lost (read_refund).
+def refund_external_id(provider_intent_id: str, refund_amount: float) -> str:
+	return f"pi_{provider_intent_id}_rf_{int(refund_amount * 100)}"
 
 
 # //// Neoffice — see read_fee; the web driver reads it too.
