@@ -38,6 +38,10 @@
 	.pr-line span:first-child { color: #525252; }
 	.pr-mail { width: 100%; max-width: 580px; margin-top: 16px; display: flex; gap: 12px; align-items: center; font-size: 14.5px; line-height: 1.45; color: #525252; text-align: left; }
 	.pr-mail svg { flex: 0 0 auto; }
+	.pr-next { width: 100%; max-width: 580px; margin-top: 16px; padding: 20px 26px; border: 1px solid #E5E5E5; border-radius: 16px; background: #fff; text-align: left; }
+	.pr-next b { display: block; font-size: 17px; }
+	.pr-next p { margin: 4px 0 14px; font-size: 15.5px; line-height: 1.45; color: #525252; }
+	.pr-next .btn { min-height: 48px; border-radius: 12px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; }
 	.pr-hold { margin-top: 20px; display: inline-flex; align-items: center; gap: 10px; background: #FDF3DC; color: #A16207; border-radius: 12px; padding: 10px 16px; font-size: 14.5px; font-weight: 600; }
 	.pr-hold b { font-variant-numeric: tabular-nums; font-size: 17px; }
 	.pr-note { margin-top: 18px; font-size: 14.5px; color: #737373; max-width: 480px; line-height: 1.45; }
@@ -52,7 +56,7 @@
 	.pr-slow { display: none; }
 	#pr-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1050; }
 	#pr-confetti span { position: fixed; display: block; will-change: transform, opacity; }
-	@media (max-width: 575px) { .pr-wrap { padding-top: 32px; } .pr-actions { flex-direction: column; width: 100%; } .pr-actions .btn { justify-content: center; } }
+	@media (max-width: 575px) { .pr-wrap { padding-top: 32px; } .pr-actions { flex-direction: column; width: 100%; } .pr-actions .btn { justify-content: center; } .pr-next .btn { width: 100%; } }
 </style>
 
 {% if v.celebrate %}<div id="pr-confetti" data-ref="{{ (v.reference)|e }}" aria-hidden="true"></div>{% endif %}
@@ -96,6 +100,13 @@
 		</div>
 		{% endif %}
 	</div>
+	{% if s.still_to_do and v.kind == "success" %}
+	<div class="pr-next">
+		<b>{{ (s.still_to_do.title)|e }}</b>
+		<p>{{ (s.still_to_do.text)|e }}</p>
+		<a href="{{ (s.still_to_do.url)|e }}" class="btn btn-primary">{{ (s.still_to_do.label)|e }}</a>
+	</div>
+	{% endif %}
 	{% if s.email and v.kind == "success" %}
 	<div class="pr-mail">
 		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#525252" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg>
@@ -130,7 +141,8 @@
 
 	{% if v.primary or v.secondary %}
 	<div class="pr-actions">
-		{% if v.primary %}<a href="{{ (v.primary.url)|e }}" class="btn btn-primary">{{ (v.primary.label)|e }}</a>{% endif %}
+		{#- One main button on the page: what is left to do before the day, when there is something -#}
+		{% if v.primary %}<a href="{{ (v.primary.url)|e }}" class="btn {{ 'btn-outline-secondary' if s and s.still_to_do and v.kind == 'success' else 'btn-primary' }}">{{ (v.primary.label)|e }}</a>{% endif %}
 		{% if v.secondary %}<a href="{{ (v.secondary.url)|e }}" class="btn btn-outline-secondary">{{ (v.secondary.label)|e }}</a>{% endif %}
 	</div>
 	{% endif %}

@@ -48,8 +48,9 @@ def summary_of(intent) -> dict | None:
 	Each function hooked on ``payment_return_summary`` gets the Payment Intent and answers a dict or None; the first dict wins.
 	The keys the page reads, all optional: ``title``, ``when``, ``steps`` (a list of ``{"time", "label", "person"}`` or
 	``{"pause"}``), ``paid``, ``rest``, ``email``, ``first_name``, ``cancelled`` (what was booked is gone), ``hold_seconds``
-	(how long it is still held), ``retry_url`` (where to pay again), ``events`` (for the calendar file). A hook that fails
-	never breaks the page.
+	(how long it is still held), ``retry_url`` (where to pay again), ``events`` (for the calendar file), ``still_to_do``
+	(``{"title", "text", "label", "url"}``: what is left to do before the day, a paper each participant signs for instance; the page
+	shows it once the payment has arrived, as its main button). A hook that fails never breaks the page.
 	"""
 	if not intent:
 		return None

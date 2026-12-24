@@ -273,6 +273,22 @@ class TestTheTemplate(FrappeTestCase):
 		self.assertNotIn("Down payment paid", page)
 		self.assertIn("CHF 28.50", page)
 
+	def test_what_is_left_to_do_before_the_day_is_the_one_main_button_once_paid(self):
+		todo = {
+			"title": "One thing left to do",
+			"text": "Each <participant> signs before coming.",
+			"label": "Sign the waiver",
+			"url": "/waiver?t=1",
+		}
+		html = drawn(compose(an_intent(), "success", summary={**SUMMARY, "still_to_do": todo}).view)
+		self.assertIn('<a href="/waiver?t=1" class="btn btn-primary">Sign the waiver</a>', html)
+		self.assertEqual(html.count('class="btn btn-primary"'), 1)
+		self.assertIn("Each &lt;participant&gt; signs", html)
+		self.assertNotIn(
+			"/waiver", drawn(compose(an_intent("processing"), "pending", summary={**SUMMARY, "still_to_do": todo}).view)
+		)
+		self.assertNotIn("pr-next\"", drawn(compose(an_intent(), "success", summary=dict(SUMMARY)).view))
+
 	def test_money_is_told_only_once_the_payment_has_arrived(self):
 		page = drawn(compose(an_intent("processing"), "pending", summary=SUMMARY).view)
 		self.assertIn("Full colour", page)
