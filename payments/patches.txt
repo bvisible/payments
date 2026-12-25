@@ -58,3 +58,6 @@ payments.patches.v15_16.give_each_payment_provider_its_own_clearing_account
 payments.patches.v15_16.put_back_the_clearing_accounts_that_went_missing
 # //// Neoffice — v15_17 (2026-12-23): the fee Payrexx gave in each webhook is read back onto its Payment Intent.
 payments.patches.v15_17.keep_the_fees_payrexx_already_told
+# //// Neoffice — v15_18 (2026-12-25): the shop's TWINT channel. v15_04 creates it only where `twint_integration` is
+# //// installed, so a site that never had that app could not bind TWINT to its shop.
+payments.patches.v15_18.provision_twint_web_channel
