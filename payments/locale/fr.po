@@ -4900,3 +4900,13 @@ msgstr "Ce que le prestataire garde sur chaque paiement, en %. Il n’est utili
 #, python-brace-format
 msgid "{0} already has a fee rate in {1}: change that one."
 msgstr "{0} a déjà un taux de frais en {1} : modifiez celui-là."
+
+#: payments/api/twint.py:343
+#, python-brace-format
+msgid "TWINT says this order is paid, with a reason Neoffice does not know ({0})."
+msgstr "TWINT indique que cette commande est payée, pour un motif que Neoffice ne connaît pas ({0})."
+
+#: payments/api/twint.py:217
+#, python-brace-format
+msgid "TWINT took less than asked for this order ({0}): the amount is to be settled."
+msgstr "TWINT a prélevé moins que demandé pour cette commande ({0}) : le montant reste à régler."
