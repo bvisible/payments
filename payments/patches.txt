@@ -61,3 +61,6 @@ payments.patches.v15_17.keep_the_fees_payrexx_already_told
 # //// Neoffice — v15_18 (2026-12-25): the shop's TWINT channel. v15_04 creates it only where `twint_integration` is
 # //// installed, so a site that never had that app could not bind TWINT to its shop.
 payments.patches.v15_18.provision_twint_web_channel
+# //// Neoffice — v15_18 (2026-12-25): the three DocTypes that keep the name the retired `wallee_integration` gave them had
+# //// each field twice where that app left its fields behind.
+payments.patches.v15_18.drop_the_wallee_fields_left_by_the_retired_app
