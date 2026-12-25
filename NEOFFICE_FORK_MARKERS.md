@@ -13,12 +13,39 @@ grep -rn "////" .          # every divergence that lives in code
 cat NEOFFICE_FORK_MARKERS.md   # everything that could not carry a comment
 ```
 
-Base of the divergence: **`5e4913f9793bd00928c1a1a962a7b3fd22f5003f`**, the tip of `frappe/payments@version-15` (tag `v15.0.1`)
-of 2026-11-17, merged on 2026-12-11 (7 commits; before it: `2e0d45a2b048`, 2026-11-05, merged on 2026-11-13).
+Base of the divergence: **`8eb79109b71ca1420edfd83977f560d4073f4c5c`**, the tip of `frappe/payments@version-15` of 2026-12-25
+(5 commits after the tag `v15.0.1`), merged on 2026-12-25; before it: `5e4913f9793b`, 2026-11-17, merged on 2026-12-11.
+Our `version-16` holds the same code on top of **`ab836837e5dd2ed41ddf09d9eb9d2155648f0798`**, the tip of
+`frappe/payments@version-16` of 2026-12-25 (4 commits after the tag `v16.0.2`), merged the same day.
 
 ---
 
 ## payments
+
+### The merge of upstream version-16 and version-15 (2026-12-25)
+
+4 commits on version-16, 5 on version-15, and every one of them is about upstream's own CI: which bot opens the release
+pull requests of the Frappe marketplace, which branch may send them (version-16 only from now on), and Python 3.11 for
+the version-15 tests. The merges themselves leave the folder `payments/` byte for byte as we had it on each branch: no
+DocType, no patch, no web method, nothing to migrate and no restart needed.
+
+- **version-16, one conflict**: `marketplace.yml`, which we removed on 2026-12-21 (`3e44b4e`) and upstream changed. It stays
+  removed: a push to our branch would ask for a release of this fork in `frappe/marketplace`. The workflow is also
+  disabled in the repository, but a setting does not survive a renamed file, so the contract below holds it.
+- **version-15, no conflict**: upstream removes `marketplace.yml` there itself, and so do we now.
+- **version-16, nine leftovers of upstream's version-15 line removed** in a commit of its own: the merge of 2026-12-21 had
+  kept what only that line holds, so our version-16 differed from upstream's for no reason of ours. Now as upstream's
+  version-16: `.pre-commit-config.yaml` and `stripe_settings.json` (byte for byte), no `MANIFEST.in`, no unused `pytz` import
+  nor second `api_path` in `paypal_settings.py`, one capture of an authorised Razorpay payment instead of two, no error log
+  for a Stripe checkout page opened without its parameters, one cache clear in `make_custom_fields`. `stripe_settings.json`
+  is the visible one: upstream's version-15 declares `section_break_5`, `header_img`, `column_break_7` and `redirect_url`
+  twice, and the form shows them twice. A migrate of Frappe 16 takes the clean definition. Our version-15 keeps upstream's.
+- Read and not taken, because upstream has not released it: `version-15-hotfix` and `version-16-hotfix` hold one change of
+  the product, the billing cycle of a subscription shown on the Stripe checkout page (`340cae3`, `35b52b8`).
+
+| Contract | Rule | Pattern | Why |
+| --- | --- | --- | --- |
+| `.github/workflows/*.yml` | absent | `uses:\s*frappe/marketplace/` | merge of 25.12.2026: a push to our fork never asks for a release in upstream's marketplace. |
 
 ### The merge of upstream version-15 v15.0.1 (2026-12-11)
 
