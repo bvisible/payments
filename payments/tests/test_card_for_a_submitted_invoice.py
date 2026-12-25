@@ -6,7 +6,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import flt, nowdate
+from frappe.utils import add_days, flt, getdate, nowdate
 
 from payments.api import intent as intent_api
 from payments.api.reconciliation import _payment_entry, reconcile_payment_intent
@@ -138,6 +138,25 @@ class TestACardForASubmittedInvoice(FrappeTestCase):
 		self.assertEqual(reconcile_payment_intent(intent.name)["action"], "skipped_already_reconciled")
 		self.assertEqual(_payment_entry(intent, self.si, self.mop.parent)["action"], "skipped_already_paid")
 		self.assertEqual(frappe.db.count("Payment Entry", {"reference_no": intent.provider_intent_id}), 1)
+
+	def test_a_running_discount_is_not_taken_off_what_the_card_was_charged(
+		self,
+	):  # role-check: ok the provider's webhook books the payment as the system, no person acts
+		whole = flt(self.si.outstanding_amount)
+		frappe.db.set_value(
+			"Payment Schedule",
+			{"parent": self.si.name},
+			{"discount_type": "Percentage", "discount": 2, "discount_date": add_days(nowdate(), 10)},
+		)
+		intent = self._paid_by_card(whole)
+		name = frappe.db.get_value(
+			"Payment Entry", {"reference_no": intent.provider_intent_id, "docstatus": 1}, "name"
+		)
+		self.assertTrue(name, f"the card was charged and nothing is booked. {_last_error()}")
+		entry = frappe.get_doc("Payment Entry", name)
+		self.assertEqual((flt(entry.paid_amount), entry.deductions), (whole, []))
+		self.assertEqual(getdate(entry.reference_date), getdate())
+		self.assertEqual(flt(frappe.db.get_value("Sales Invoice", self.si.name, "outstanding_amount")), 0)
 
 	def test_a_card_for_part_of_the_invoice_leaves_the_rest_to_pay(self):
 		before = flt(self.si.outstanding_amount)
