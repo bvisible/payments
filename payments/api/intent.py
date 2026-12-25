@@ -163,6 +163,9 @@ def create_intent(
 	}
 	for k, v in updates.items():
 		setattr(intent_doc, k, v)
+	# //// Neoffice — the driver notes on the intent the account it opened the payment on (TWINT). This save wrote the
+	# //// metadata of before over it, and the refund went to the provider's default account of the day.
+	intent_doc.metadata_json = frappe.db.get_value("Payment Intent", intent_doc.name, "metadata_json")
 	intent_doc.save(ignore_permissions=True)
 
 	# 5. Drive the FSM based on the driver's reported status.

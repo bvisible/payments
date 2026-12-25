@@ -54,7 +54,7 @@ def _resolve_twint_provider_name(provider: str | None = None) -> str:
 	return name
 
 
-def _resolve_merchant_uuid_for_provider(provider_name: str) -> str | None:
+def _resolve_merchant_uuid_for_provider(provider_name: str, company: str | None = None) -> str | None:
 	"""First Twint Bridge Settings record linked to the given Payment Provider.
 
 	Falls back to any enabled ``Twint Bridge Settings`` row when no explicit link
@@ -63,8 +63,16 @@ def _resolve_merchant_uuid_for_provider(provider_name: str) -> str | None:
 	# //// Neoffice — maintenance#2296: an enabled merchant only, and by name, not the one saved last: a save of
 	# //// another record sent the shop's next TWINT payments to that merchant, a disabled one included. Several
 	# //// left is a guess, said in the Error Log once an hour.
+	# //// Neoffice — on a site of several companies, the account of the request's company comes first, and one that says
+	# //// another company never takes it. With one company the order above stays: its shop keeps the account it has.
+	from payments.drivers.twint.merchant import find_merchant, find_only_company, is_another_companys
+
+	certain = None if find_only_company() else find_merchant(provider_name, "twint_web", company)
+	if certain:
+		return certain
 	for filters in ({"linked_payment_provider": provider_name, "enabled": 1}, {"enabled": 1}):
 		merchants = frappe.get_all("Twint Bridge Settings", filters=filters, order_by="name asc", pluck="name")
+		merchants = [name for name in merchants if not is_another_companys(name, company)]
 		if merchants:
 			if len(merchants) > 1:
 				from payments.api.webhook_common import log_once_an_hour
@@ -103,6 +111,7 @@ def create_web_transaction(
 	"""
 	from payments.api.intent import create_intent
 	from payments.api.intent_access import web_access_token
+	from payments.drivers.twint.merchant import find_company
 
 	# //// Neoffice — it opened a transaction on any request a guest named, at the provider a guest named,
 	# //// with no limit. The request must be the caller's, see web_checkout.py; an unknown name answers like
@@ -114,7 +123,8 @@ def create_web_transaction(
 		return {"status": "error", "message": refused, "payment_request_id": payment_request_id}
 
 	provider_name = _resolve_twint_provider_name(provider)
-	merchant_uuid = _resolve_merchant_uuid_for_provider(provider_name)
+	company = find_company("Payment Request", payment_request_id, {})
+	merchant_uuid = _resolve_merchant_uuid_for_provider(provider_name, company)
 	if not merchant_uuid:
 		return {
 			"status": "error",

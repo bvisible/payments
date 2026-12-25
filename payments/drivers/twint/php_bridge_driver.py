@@ -103,6 +103,12 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 
 	@classmethod
 	def from_docs(cls, provider_doc, channel_doc, binding_doc):  # noqa: ANN001
+		# //// Neoffice — the web bound by hand without a driver of its own came here, to the till's: the account was the
+		# //// provider's default whatever the company paid, and a page got no QR code to show.
+		if getattr(channel_doc, "name", None) == "twint_web":
+			from payments.drivers.twint.web_driver import TwintWebDriver
+
+			return TwintWebDriver.from_docs(provider_doc, channel_doc, binding_doc)
 		provider = TwintProvider(provider_doc)
 		channel = TwintQRBridgeChannel()
 		return cls(provider, channel, settings_doc=binding_doc)
