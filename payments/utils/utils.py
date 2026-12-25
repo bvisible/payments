@@ -220,8 +220,6 @@ def make_custom_fields():
 
 		create_custom_fields(custom_fields)
 
-		frappe.clear_cache(doctype="Web Form")
-
 
 def delete_custom_fields():
 	if not frappe.get_meta("Web Form").has_field("payments_tab"):

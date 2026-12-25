@@ -83,7 +83,6 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 import frappe
-import pytz
 from frappe import _
 from frappe.integrations.utils import create_request_log, make_post_request
 from frappe.model.document import Document
@@ -95,8 +94,6 @@ from frappe.utils.data import get_system_timezone
 # //// Neoffice — a guest callback: refused first when PayPal is not set up, so a junk token writes nothing.
 from payments.api.webhook_common import log_once_an_hour
 from payments.utils import create_payment_gateway
-
-api_path = "/api/method/payments.payment_gateways.doctype.paypal_settings.paypal_settings"
 
 # //// Neoffice — see ipn_handler.
 _IPN_CALLS_PER_MINUTE = 30
