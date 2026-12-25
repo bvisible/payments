@@ -67,7 +67,7 @@ class TwintBridgeSettings(Document):
 
 	def _ask_for_the_company(self):
 		"""On a site of several companies, an account that names none is surely nobody's (drivers/twint/merchant.py)."""
-		if self.enabled and not self.linked_company and frappe.db.count("Company") > 1:
+		if self.get("enabled") and not self.get("linked_company") and frappe.db.count("Company") > 1:
 			frappe.msgprint(
 				_(
 					"This site has several companies: say which one this TWINT account pays. Until then, neither the "
