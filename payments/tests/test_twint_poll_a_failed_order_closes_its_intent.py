@@ -55,11 +55,15 @@ class TestAFailedOrderClosesItsIntent(FrappeTestCase):
 		self.fake_cache = MagicMock()
 		self.fake_cache.get_value.side_effect = self.seen.get
 		self.fake_cache.set_value.side_effect = lambda key, value, **_kw: self.seen.__setitem__(key, value)
+		self.notes = []
 
 	def run_poll(self, intent: dict, monitor: dict):
 		driver = FakeDriver(monitor)
 		doc = MagicMock()
 		doc.transition_to.return_value = True
+		doc.add_comment.side_effect = lambda kind, text: self.notes.append((kind, text))
+		db = MagicMock()
+		db.exists.side_effect = lambda _doctype, wanted: self.noted(wanted)
 		stats = {"checked": 0, "skipped": 0, "errors": 0, "advanced": 0}
 		with (
 			patch("payments.drivers.registry.resolve_driver", return_value=driver),
@@ -67,9 +71,17 @@ class TestAFailedOrderClosesItsIntent(FrappeTestCase):
 			patch.object(twint_api.frappe, "log_error") as log_error,
 			patch.object(twint_api, "_publish_intent_update") as publish,
 			patch.object(twint_api.frappe, "cache", self.fake_cache),
+			patch.object(twint_api.frappe, "db", db),
+			patch.object(twint_api, "_", lambda text: text),
 		):
 			twint_api._process_one_intent(intent, stats)
 		return driver, doc, stats, log_error, publish
+
+	def noted(self, wanted: dict) -> bool:
+		"""Whether the intent already carries a note like the one asked for, as the table of the comments answers."""
+		operator, pattern = wanted["content"]
+		self.assertEqual((operator, wanted["reference_name"]), ("like", "PI-TEST-3259"))
+		return any(kind == wanted["comment_type"] and pattern.strip("%") in text for kind, text in self.notes)
 
 	def test_the_map_of_the_driver_reads_a_refusal_of_the_bank_as_a_failure(self):
 		self.assertEqual(TwintPHPBridgeDriver._map_status(None, "ISSUER_ABORT"), "failed")
@@ -181,6 +193,48 @@ class TestAFailedOrderClosesItsIntent(FrappeTestCase):
 
 		first.assert_called_once()
 		second.assert_not_called()
+
+	def test_the_reason_nobody_mapped_stays_on_the_intent(self):
+		"""The Error Log is emptied after some days; the reason is what somebody comes to read (maintenance#3292)."""
+		self.run_poll(
+			_intent(1),
+			{"success": True, "order_status": "SUCCESS", "transaction_status": "A_REASON_OF_<b>NEXT</b>_YEAR"},
+		)
+
+		self.assertEqual(len(self.notes), 1)
+		kind, text = self.notes[0]
+		self.assertEqual(kind, "Info")
+		self.assertIn("SUCCESS / A_REASON_OF_&lt;B&gt;NEXT&lt;/B&gt;_YEAR", text)
+
+	def test_a_held_order_says_once_on_its_intent_what_twint_answered(self):
+		answer = {"success": True, "order_status": "SUCCESS", "transaction_status": "ORDER_PARTIAL_OK"}
+		self.run_poll(_intent(11), answer)
+		self.seen.clear()  # six hours later, the error line is written again
+		_driver, _doc, _stats, log_error, _publish = self.run_poll(_intent(400), answer)
+
+		log_error.assert_called_once()
+		self.assertEqual([text.count("SUCCESS / ORDER_PARTIAL_OK") for _kind, text in self.notes], [1])
+
+	def test_an_ordinary_payment_leaves_no_note(self):
+		self.run_poll(
+			_intent(1), {"success": True, "order_status": "SUCCESS", "transaction_status": "ORDER_OK"}
+		)
+		self.run_poll(
+			_intent(1), {"success": True, "order_status": "FAILURE", "transaction_status": "ISSUER_ABORT"}
+		)
+
+		self.assertEqual(self.notes, [])
+
+	def test_a_note_that_cannot_be_written_does_not_stop_the_payment(self):
+		with patch.object(twint_api, "escape_html", side_effect=ValueError("refused")):
+			_driver, doc, stats, log_error, publish = self.run_poll(
+				_intent(1),
+				{"success": True, "order_status": "SUCCESS", "transaction_status": "A_REASON_OF_NEXT_YEAR"},
+			)
+
+		self.assertEqual(doc.transition_to.call_args.args, ("succeeded",))
+		publish.assert_called_once()
+		self.assertEqual((stats["advanced"], log_error.call_count), (1, 2))
 
 	def test_a_pass_that_lost_the_race_to_another_pass_leaves_the_intent_to_it(self):
 		intent = _intent(1)

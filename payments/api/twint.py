@@ -42,7 +42,7 @@ from typing import Any
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import escape_html, now_datetime
 
 # //// Neoffice — see _publish_intent_update.
 from payments.api.webhook_common import publish_intent_update
@@ -181,6 +181,16 @@ def _ended_with(reason: str) -> dict[str, str]:
 	return {"error_code": ("twint_" + slug)[:100]} if slug else {}
 
 
+# //// Neoffice — what TWINT answered stays on the intent (maintenance#3292): the Error Log is emptied, the intent is not, and the reason nobody
+# //// knew is what somebody comes to read. TWINT's text is escaped; a comment that fails never stops a payment from being taken.
+def _note_what_twint_said(name: str, said: str, order_status: str, reason: str) -> None:
+	try:
+		answer = escape_html(f"{order_status[:40]} / {reason[:200]}")
+		frappe.get_doc("Payment Intent", name).add_comment("Info", said.format(answer))
+	except Exception as exc:  # noqa: BLE001
+		frappe.log_error("TWINT: the note on the intent was not written", f"intent={name}: {exc!r}")
+
+
 def _hold_a_paid_order(intent: dict[str, Any], result: dict[str, Any], stats: dict[str, int]) -> None:
 	"""An order TWINT calls SUCCESS but captured for less than asked: never cancelled (that would void money already
 	taken), never closed as paid for the full amount. One error line per six hours for a person to settle it."""
@@ -194,6 +204,20 @@ def _hold_a_paid_order(intent: dict[str, Any], result: dict[str, Any], stats: di
 		f"intent={intent['name']} order_id={intent.get('provider_intent_id')} "
 		f"status={result.get('order_status')} reason={str(result.get('transaction_status'))[:200]}",
 	)
+	# //// Neoffice — once on the intent, however long it is held: the error line comes back every six hours, the note does not
+	noted = {
+		"reference_doctype": "Payment Intent",
+		"reference_name": intent["name"],
+		"comment_type": "Info",
+		"content": ["like", f"%{_PARTIAL_REASON}%"],
+	}
+	if not frappe.db.exists("Comment", noted):
+		_note_what_twint_said(
+			intent["name"],
+			_("TWINT took less than asked for this order ({0}): the amount is to be settled."),
+			str(result.get("order_status") or ""),
+			str(result.get("transaction_status") or ""),
+		)
 
 
 def _process_one_intent(intent: dict[str, Any], stats: dict[str, int]) -> None:
@@ -313,6 +337,12 @@ def _process_one_intent(intent: dict[str, Any], stats: dict[str, int]) -> None:
 		frappe.log_error(
 			"TWINT paid an order with a reason this code does not know",
 			f"intent={intent['name']} order_id={intent.get('provider_intent_id')} reason={reason[:200]}",
+		)
+		_note_what_twint_said(
+			intent["name"],
+			_("TWINT says this order is paid, with a reason Neoffice does not know ({0})."),
+			order_status,
+			reason,
 		)
 
 	stats["advanced"] += 1
