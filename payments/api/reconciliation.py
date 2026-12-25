@@ -315,11 +315,15 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 			"Sales Invoice",
 			si.name,
 			party_amount=major_amount,
-			reference_date=nowdate(),
+			# //// Neoffice — past any early payment discount: the card was charged `major_amount`, ERPNext took the
+			# //// discount off what is written, or refused the entry of a company without a discount account
+			# //// (neoffice-maintenance#3945). The entry's own reference date is today's, below.
+			reference_date="9999-12-31",
 			reference_no=reference,
 			mode_of_payment=mop,
 			paid_to=paid_to,
 		)
+		pe.reference_date = nowdate()
 		pe.flags.ignore_permissions = True
 		pe.insert()
 		pe.submit()
