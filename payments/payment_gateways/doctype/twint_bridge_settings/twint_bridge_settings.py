@@ -63,6 +63,19 @@ class TwintBridgeSettings(Document):
 		# //// alone does not say whose certificate a call is about. The stored password is read HERE, before
 		# //// the save writes the new one to __Auth, because on_update would already read the new one.
 		self._stored_p12_password = "" if self.is_new() else self._read_stored_password()
+		self._ask_for_the_company()
+
+	def _ask_for_the_company(self):
+		"""On a site of several companies, an account that names none is surely nobody's (drivers/twint/merchant.py)."""
+		if self.enabled and not self.linked_company and frappe.db.count("Company") > 1:
+			frappe.msgprint(
+				_(
+					"This site has several companies: say which one this TWINT account pays. Until then, neither the "
+					"bookings nor Commera offer TWINT."
+				),
+				indicator="orange",
+				alert=True,
+			)
 
 	def on_update(self):
 		# A freshly attached certificate triggers a push to neoservice. After a

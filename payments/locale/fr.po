@@ -4910,3 +4910,13 @@ msgstr "TWINT indique que cette commande est payée, pour un motif que Neoffice 
 #, python-brace-format
 msgid "TWINT took less than asked for this order ({0}): the amount is to be settled."
 msgstr "TWINT a prélevé moins que demandé pour cette commande ({0}) : le montant reste à régler."
+
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:98
+msgid "This site has several companies: say which one this TWINT account pays. Until then, neither the bookings nor Commera offer TWINT."
+msgstr "Ce site regroupe plusieurs sociétés : indiquez celle qui reçoit l'argent encaissé par ce compte TWINT. Tant que ce n'est pas fait, ni les réservations ni Commera ne proposent TWINT."
+
+#. Description of the 'Linked Company' (Link) field in DocType 'Twint Bridge
+#. Settings'
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json
+msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
+msgstr "La société qui reçoit l'argent encaissé par ce compte TWINT. Nécessaire sur un site à plusieurs sociétés : les réservations et Commera ne proposent alors TWINT que pour celle-ci."

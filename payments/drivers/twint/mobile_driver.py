@@ -18,7 +18,7 @@ a webshop order, and reports, fees and the shop's own settlement hook
 
 from __future__ import annotations
 
-from payments.drivers.base import PaymentChannelBase
+from payments.drivers.base import IntentRequest, PaymentChannelBase
 from payments.drivers.twint.web_driver import TwintProvider, TwintWebDriver
 
 CHANNEL = "twint_mobile"
@@ -46,3 +46,7 @@ class TwintMobileDriver(TwintWebDriver):
 	@classmethod
 	def from_docs(cls, provider_doc, channel_doc, binding_doc):  # noqa: ANN001
 		return cls(TwintProvider(provider_doc), TwintMobileChannel(), settings_doc=binding_doc)
+
+	def _merchant_to_pay(self, request: IntentRequest) -> str | None:
+		"""Asked by the staff, on the account set for the phone, as at the till."""
+		return self._resolve_merchant_uuid(request.metadata)

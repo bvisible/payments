@@ -135,12 +135,13 @@
    "fieldname": "linked_company",
    "fieldtype": "Link",
    "label": "Linked Company",
-   "options": "Company"
+   "options": "Company",
+   "description": "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-19 22:40:00.000000",
+ "modified": "2026-12-25 16:10:00.000000",
  "modified_by": "Administrator",
  "module": "Payment Gateways",
  "name": "Twint Bridge Settings",

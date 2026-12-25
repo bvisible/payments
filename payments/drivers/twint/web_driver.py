@@ -95,6 +95,17 @@ class TwintWebDriver(TwintPHPBridgeDriver):
 		channel = TwintWebChannel()
 		return cls(provider, channel, settings_doc=binding_doc)
 
+	def _merchant_to_pay(self, request: IntentRequest) -> str | None:
+		"""The account of the company that is paid (drivers/twint/merchant.py), never the default of the provider."""
+		from payments.drivers.twint import merchant
+
+		metadata = request.metadata or {}
+		company = merchant.find_company(request.reference_doctype, request.reference_name, metadata)
+		named = (metadata.get("twint_merchant_uuid") or "").strip()
+		if named:
+			return None if merchant.is_another_companys(named, company) else named
+		return merchant.find_merchant(self._twint_provider.provider_doc.name, self.code, company)
+
 	# ------------------------------------------------------------------------
 	# Driver contract
 	# ------------------------------------------------------------------------
@@ -111,12 +122,12 @@ class TwintWebDriver(TwintPHPBridgeDriver):
 		(enqueued here) plus the existing per-minute
 		:func:`poll_pending_twint_transactions` as a safety net.
 		"""
-		merchant_uuid = self._resolve_merchant_uuid(request.metadata)
+		merchant_uuid = self._merchant_to_pay(request)
 		if not merchant_uuid:
 			return DriverResponse(
 				status="failed",
 				error_code="no_merchant_uuid",
-				error_message="No TWINT merchant_uuid resolved (metadata, binding, or provider default missing)",
+				error_message="No TWINT account is surely the one of the company to pay",
 			)
 
 		result = self._call_bridge(

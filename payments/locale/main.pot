@@ -4444,3 +4444,13 @@ msgstr ""
 #, python-brace-format
 msgid "{0} already has a fee rate in {1}: change that one."
 msgstr ""
+
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:98
+msgid "This site has several companies: say which one this TWINT account pays. Until then, neither the bookings nor Commera offer TWINT."
+msgstr ""
+
+#. Description of the 'Linked Company' (Link) field in DocType 'Twint Bridge
+#. Settings'
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json
+msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
+msgstr ""
