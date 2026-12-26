@@ -50,15 +50,13 @@ def _wallee_refund(refund_id: int = 777, state: str = "SUCCESSFUL"):
 	return Refund(id=refund_id, state=RefundState(state))
 
 
-def _wallee_error(status: int, reason: str, message: str, code: str):
-	"""A real `wallee.exceptions.ApiException`, whose text carries `message='…'` and `code='…'` as the SDK's does."""
+def _wallee_error(status: int, reason: str, message: str, code: str | None = None):
+	"""What the SDK raises on a refusal of Wallee's: the answer as it came (`body`, its JSON) and the SDK's reading of it (`data`)."""
 	from wallee.exceptions import ApiException
+	from wallee.models import RestApiErrorResponse
 
-	return ApiException(
-		status=status,
-		reason=reason,
-		body=f"ClientError(id='1', message='{message}', code='{code}')",
-	)
+	body = json.dumps({"id": "1", "message": message, "code": code})
+	return ApiException(status=status, reason=reason, body=body, data=RestApiErrorResponse.from_json(body))
 
 
 def _ensure_fixtures() -> None:
@@ -327,7 +325,34 @@ class TestWalleeTerminalDriver(FrappeTestCase):
 			(message, code), ("[HTTP 404] The requested resource does not exist.", "resource_missing")
 		)
 
-		# an error the SDK words in another way is kept, cut short, and has no code
+	def test_a_sentence_of_wallees_with_an_apostrophe_or_a_quote_is_told_whole(self):
+		"""26.12.2026, a refund refused for real: the accountant read « The payment connector » and nothing of the reason."""
+		from payments.drivers.wallee.terminal_driver import _extract_wallee_error
+
+		for sentence in (
+			"The payment connector 'Invoice' does not support online refunds.",
+			'The payment connector "Invoice" does not support online refunds.',
+			"The refund's amount is over what the 'Invoice' payment has left.",
+		):
+			with self.subTest(sentence=sentence):
+				refusal = _wallee_error(422, "Unprocessable Entity", sentence)
+				self.assertEqual(_extract_wallee_error(refusal), (f"[HTTP 422] {sentence}", None))
+
+	def test_an_answer_that_is_not_wallees_own_is_kept_cut_short_without_a_code(self):
+		from wallee.exceptions import ApiException
+
+		from payments.drivers.wallee.terminal_driver import _extract_wallee_error
+
+		for body in ("<html>Bad gateway</html>", '{"message": null}', "[]", None):
+			with self.subTest(body=body):
+				message, code = _extract_wallee_error(
+					ApiException(status=502, reason="Bad Gateway", body=body)
+				)
+				self.assertTrue(message.startswith("[HTTP 502] "))
+				self.assertIn("Bad Gateway", message)
+				self.assertIsNone(code)
+
+		# an error that is not the SDK's
 		message, code = _extract_wallee_error(RuntimeError("x" * 500))
 		self.assertEqual(len(message), 200)
 		self.assertIsNone(code)

@@ -664,27 +664,23 @@ class WalleeTerminalDriver(PaymentDriverBase):
 # ----------------------------------------------------------------------------
 
 
-_WALLEE_MESSAGE_RE = __import__("re").compile(r"message=['\"]([^'\"]+)['\"]")
-_WALLEE_CODE_RE = __import__("re").compile(r"\bcode=['\"]?([\w_\-]+)['\"]?")
-
-
+# //// Neoffice — the sentence was cut out of the exception's text by a pattern that stopped at the first apostrophe: a refund
+# //// Wallee refused read « The payment connector », without its reason (26.12.2026). The SDK keeps Wallee's answer whole, as
+# //// JSON, in `body`: it is read there, and the text of the exception only serves an answer that is not Wallee's own.
 def _extract_wallee_error(exc: Exception) -> tuple[str, str | None]:
-	"""Pull the user-facing ``message=...`` and ``code=...`` out of a Wallee
-	SDK exception. Falls back to a truncated str(exc) when the format does not
-	match.
-	"""
+	"""Wallee's own sentence, whole, and its code, out of an SDK exception; the first 200 characters of any other error."""
 	raw = str(exc)
-	msg_match = _WALLEE_MESSAGE_RE.search(raw)
-	code_match = _WALLEE_CODE_RE.search(raw)
-	message = msg_match.group(1) if msg_match else raw[:200]
-	code = code_match.group(1) if (code_match and code_match.group(1) not in ("None", "")) else None
+	try:
+		answer = json.loads(getattr(exc, "body", None) or "{}")
+	except (TypeError, ValueError):
+		answer = None
+	answer = answer if isinstance(answer, dict) else {}
+	message = answer.get("message") or raw[:200]
 	# Tag the HTTP status if present in the prefix "(NNN)\nReason:"
-	import re as _re
-
-	status_match = _re.match(r"\((\d{3})\)", raw)
+	status_match = re.match(r"\((\d{3})\)", raw)
 	if status_match:
 		message = f"[HTTP {status_match.group(1)}] {message}"
-	return message, code
+	return message, answer.get("code") or None
 
 
 # //// Neoffice — a full refund read `tx.authorized_amount`, which the Wallee SDK's `Transaction` does not have (it says
