@@ -4454,3 +4454,18 @@ msgstr ""
 #: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json
 msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
 msgstr ""
+
+#: payments/api/intent.py:530
+msgid "This payment does not hold what is asked back any more"
+msgstr ""
+
+#. Label of the refunded_amount (Int) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json
+msgid "Refunded (smallest unit)"
+msgstr ""
+
+#. Description of the 'Refunded (smallest unit)' (Int) field in DocType
+#. 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json
+msgid "What went back to the customer of this payment, in one or several refunds. 0 on a refunded payment: how much went back is not known here."
+msgstr ""

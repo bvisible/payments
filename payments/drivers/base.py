@@ -201,8 +201,12 @@ class PaymentDriverBase(ABC):
 		"""Cancel an in-flight intent."""
 
 	@abstractmethod
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
-		"""Refund a settled intent. ``amount=None`` means full refund."""
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
+		"""Refund a settled intent. ``amount=None`` means full refund.
+
+		``already``: what went back of this payment before (smallest unit), for a payment given back in several parts
+		(payments/api/intent.py, refund_intent). A driver that names its refunds puts it in the name of the following
+		ones: two equal parts are two refunds."""
 
 	@abstractmethod
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
@@ -218,6 +222,6 @@ class PaymentDriverBase(ABC):
 
 	# //// Neoffice — a refund whose answer never came (payments/api/intent.py, read_refund): the money may have left. A
 	# //// driver whose provider can be asked again overrides this; asking never sends anything.
-	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
 		"""``refunded``, ``processing``, ``none`` (the provider sent nothing back), or None when it cannot say."""
 		return None

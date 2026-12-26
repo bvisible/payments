@@ -87,11 +87,11 @@ class MockDriver(PaymentDriverBase):
 			raw={"canceled": True},
 		)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		return DriverResponse(
 			status="refunded",
 			provider_intent_id=provider_intent_id,
-			raw={"refunded": True, "amount": amount},
+			raw={"refunded": True, "amount": amount, "already": already},
 		)
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:

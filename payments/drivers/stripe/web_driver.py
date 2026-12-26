@@ -65,7 +65,9 @@ class StripeWebDriver(PaymentDriverBase):
 	def cancel_intent(self, provider_intent_id: str) -> DriverResponse:  # pragma: no cover
 		return self._raise()
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:  # pragma: no cover
+	def refund(  # pragma: no cover
+		self, provider_intent_id: str, amount: int | None = None, already: int = 0
+	) -> DriverResponse:
 		return self._raise()
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:  # pragma: no cover

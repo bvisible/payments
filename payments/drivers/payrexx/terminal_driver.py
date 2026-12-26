@@ -486,7 +486,7 @@ class PayrexxTerminalDriver(PaymentDriverBase):
 			payment = client.ecr.get_payment(serial, payment_id)
 		return payment, saw_payment
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Return money for a terminal payment, preferring a void, falling back to refund.
 
 		Payrexx offers two gestures that are not interchangeable, and their limits were

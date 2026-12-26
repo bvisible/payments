@@ -386,7 +386,7 @@ class WalleeTerminalDriver(PaymentDriverBase):
 			" take a card, or was paid meanwhile, so the intent must not be marked canceled"
 		)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Refund the Wallee transaction. ``amount=None`` → full refund.
 
 		Wallee ``RefundCreate.amount`` is in MAJOR units (decimal). If amount is
@@ -419,7 +419,7 @@ class WalleeTerminalDriver(PaymentDriverBase):
 			refund_create = RefundCreate(
 				transaction=int(provider_intent_id),
 				amount=refund_amount,
-				external_id=refund_external_id(provider_intent_id, refund_amount),
+				external_id=refund_external_id(provider_intent_id, refund_amount, already),
 				type="MERCHANT_INITIATED_ONLINE",
 			)
 			# //// Neoffice — the SDK this app pins (wallee>=6.4.0,<7) names the call `post_payment_refunds`: `refund` is no
@@ -697,8 +697,11 @@ def refundable_amount(tx: Any) -> float:
 
 # //// Neoffice — one name for one refund, in both drivers: Wallee answers a name it already has with that refund, and the
 # //// web driver finds by it a refund whose answer was lost (read_refund).
-def refund_external_id(provider_intent_id: str, refund_amount: float) -> str:
-	return f"pi_{provider_intent_id}_rf_{int(refund_amount * 100)}"
+# //// `already` (what went back before, smallest unit) is in the name of the following refunds only: with the amount alone,
+# //// the second of two equal parts was answered with the first one, and nothing left.
+def refund_external_id(provider_intent_id: str, refund_amount: float, already: int = 0) -> str:
+	name = f"pi_{provider_intent_id}_rf_{int(refund_amount * 100)}"
+	return f"{name}_{already}" if already else name
 
 
 # //// Neoffice — see read_fee; the web driver reads it too.

@@ -85,6 +85,11 @@ _STATUS_BUCKETS: list[tuple[str, str]] = [
 ]
 
 
+def _after(already: int) -> dict:
+	"""What went back of the payment before this refund, told only when something did: it is then in the reference of the refund."""
+	return {"already": int(already)} if already else {}
+
+
 class TwintQRBridgeChannel(PaymentChannelBase):
 	code = "qr_bridge"
 	capabilities = {
@@ -287,7 +292,7 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 			)
 		return DriverResponse(status="canceled", provider_intent_id=provider_intent_id, raw=result)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		# //// Neoffice — no amount is the whole payment (base class), and TWINT has to be told how much that is. It was
 		# //// refused here: what a booking gives back by itself, paid twice or too late, never went back.
 		if amount is None:
@@ -311,7 +316,7 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 		result = self._call_bridge(
 			"refund_payment",
 			merchant_uuid,
-			{"order_id": provider_intent_id, "amount": int(amount)},
+			{"order_id": provider_intent_id, "amount": int(amount), **_after(already)},
 		)
 		if not (result or {}).get("success"):
 			return DriverResponse(
@@ -334,13 +339,13 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 			)
 		return DriverResponse(status="refunded", provider_intent_id=provider_intent_id, raw=result)
 
-	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
 		"""See the base class: TWINT finds a refund by the reference it was sent with, asked again or not. One that went
 		through is enough; it never left only when TWINT shows it, and shows it failed each time."""
 		merchant_uuid = self._guess_merchant_uuid_from_intent(provider_intent_id)
 		if not merchant_uuid:
 			return None
-		order = {"order_id": provider_intent_id, "amount": int(amount)}
+		order = {"order_id": provider_intent_id, "amount": int(amount), **_after(already)}
 		result = self._call_bridge("find_refund", merchant_uuid, order) or {}
 		found = result.get("statuses") or []
 		for status, said in (("SUCCESS", "refunded"), ("IN_PROGRESS", "processing"), ("FAILURE", "none")):

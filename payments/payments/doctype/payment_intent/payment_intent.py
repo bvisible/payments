@@ -53,6 +53,8 @@ FEE_FIELDS = (
 	"provider_fee_read_at",
 	"provider_fee_reads",
 )
+# //// Neoffice — what is written on its own column, and that the save of another process must not put back
+OWN_COLUMNS = (*FEE_FIELDS, "refunded_amount")
 
 
 class PaymentIntent(Document):
@@ -69,8 +71,9 @@ class PaymentIntent(Document):
 	def before_save(self):
 		# //// Neoffice — the fee is written on its columns alone, by payments/api/provider_fees.py, sometimes between the
 		# //// moment another process read this payment and the moment it saves it: that save would put the old value back.
+		# //// The same for what went back of it (gave_back).
 		if not self.is_new():
-			self.update(frappe.db.get_value(self.doctype, self.name, FEE_FIELDS, as_dict=True) or {})
+			self.update(frappe.db.get_value(self.doctype, self.name, OWN_COLUMNS, as_dict=True) or {})
 
 	def validate(self):
 		self._validate_amount()
@@ -177,19 +180,7 @@ class PaymentIntent(Document):
 			self.completed_at = now_datetime()
 		self.save(ignore_permissions=True)
 
-		# Log the FSM event. Imported lazily to avoid circular at module load time.
-		event = frappe.get_doc(
-			{
-				"doctype": "Payment Event",
-				"intent": self.name,
-				"from_status": current,
-				"to_status": new_status,
-				"event_source": event_source,
-				"webhook_event_log": webhook_event_log,
-				"payload_excerpt": (payload_excerpt or "")[:140],
-			}
-		)
-		event.insert(ignore_permissions=True)
+		self._log_event(current, new_status, event_source, payload_excerpt, webhook_event_log)
 		# //// Neoffice — maintenance#2296: a settled payment is committed once the move is whole (its status, its
 		# //// booking, its Payment Event). The doc_event of reconciliation committed it from inside the save, before
 		# //// this event was written, so a failure here left a succeeded intent with no event. The commit stays (a
@@ -197,6 +188,45 @@ class PaymentIntent(Document):
 		if new_status == "succeeded":
 			frappe.db.commit()
 		return True
+
+	# //// Neoffice — a payment can go back in several parts: one sheet, paid once, whose bookings are cancelled one after the
+	# //// other. The status is « refunded » from the first part on, and said nothing of the rest: the second cancellation
+	# //// announced its amount and asked for nothing (26.12.2026). `refunded_amount` says how much went back; a payment given
+	# //// back before this column existed, or from the provider's own page, keeps 0: how much went back is not known here.
+	def gave_back(self, amount: int, *, event_source: str, payload_excerpt: str, **details) -> None:
+		"""`amount` (smallest unit) went back at the provider: added to `refunded_amount`, the payment « refunded »."""
+		self.db_set("refunded_amount", (self.refunded_amount or 0) + int(amount), update_modified=False)
+		if self.status == "refunded":
+			self._log_event("refunded", "refunded", event_source, payload_excerpt)
+			return
+		self.transition_to(
+			"refunded",
+			event_source=event_source,
+			payload_excerpt=payload_excerpt,
+			ignore_invalid=True,
+			**details,
+		)
+
+	def _log_event(
+		self,
+		from_status: str,
+		to_status: str,
+		event_source: str,
+		payload_excerpt: str | None = None,
+		webhook_event_log: str | None = None,
+	) -> None:
+		"""One row of `Payment Event`, the history of this payment."""
+		frappe.get_doc(
+			{
+				"doctype": "Payment Event",
+				"intent": self.name,
+				"from_status": from_status,
+				"to_status": to_status,
+				"event_source": event_source,
+				"webhook_event_log": webhook_event_log,
+				"payload_excerpt": (payload_excerpt or "")[:140],
+			}
+		).insert(ignore_permissions=True)
 
 	def get_metadata(self) -> dict:
 		"""Return parsed metadata dict."""

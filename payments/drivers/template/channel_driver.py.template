@@ -53,9 +53,9 @@ class TemplateDriver(PaymentDriverBase):
 		# Idempotent. If the PSP says "already canceled", treat as success.
 		raise NotImplementedError
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		# amount=None means full refund. Add an idempotency key e.g.
-		# `rf_{provider_intent_id}_{amount or 'full'}`.
+		# `rf_{provider_intent_id}_{amount or 'full'}`, and `already` (what went back before) in the key of a next part.
 		raise NotImplementedError
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:

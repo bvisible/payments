@@ -240,7 +240,7 @@ class PayrexxTapToPayDriver(PaymentDriverBase):
 			raw=transaction.raw,
 		)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Refund over REST — a Tap to Pay transaction is an ordinary transaction.
 
 		Note the asymmetry with the SDK: the app offers both ``Void`` and ``Refund``,

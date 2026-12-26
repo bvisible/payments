@@ -213,7 +213,7 @@ class PayrexxWebDriver(PaymentDriverBase):
 
 		return DriverResponse(status="canceled", provider_intent_id=provider_intent_id)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Refund the transaction behind this gateway.
 
 		The gateway id is not the transaction id: a refund targets the transaction
@@ -245,11 +245,11 @@ class PayrexxWebDriver(PaymentDriverBase):
 			raw=refunded.raw,
 		)
 
-	def read_refund(self, provider_intent_id: str, amount: int) -> str | None:
+	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
 		"""See the base class: what the gateway shows as given back."""
 		with self._client() as client:
 			gateway = client.gateway.retrieve(provider_intent_id)
-		return _what_went_back((gateway.raw or {}).get("invoices") or [], int(amount))
+		return _what_went_back((gateway.raw or {}).get("invoices") or [], int(amount), already)
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify and parse a transaction webhook.
@@ -296,7 +296,13 @@ def _paid_transaction_id(client, gateway_id: str, reference: str | None) -> int 
 		]
 	except Exception:  # noqa: BLE001 - a gateway that is gone leaves the account's list to ask
 		rows = []
-	paid = [tx for tx in rows if tx.get("id") and str(tx.get("status")) in REFUNDABLE_STATUSES]
+	# A refund is a transaction of its own, negative, newer than the payment: a partial one stands « partially-refunded »,
+	# and the next part would be asked of the refund instead of the payment
+	paid = [
+		tx
+		for tx in rows
+		if tx.get("id") and str(tx.get("status")) in REFUNDABLE_STATUSES and int(tx.get("amount") or 0) >= 0
+	]
 	if paid:
 		return max(paid, key=lambda tx: int(tx["id"]))["id"]
 	if not reference:
@@ -306,14 +312,17 @@ def _paid_transaction_id(client, gateway_id: str, reference: str | None) -> int 
 	found = [
 		tx
 		for tx in client.transaction.list(order_by_time="DESC", limit=NEWEST_PAGE)
-		if tx.reference_id == reference and str(tx.status) in REFUNDABLE_STATUSES
+		if tx.reference_id == reference
+		and str(tx.status) in REFUNDABLE_STATUSES
+		and int(getattr(tx, "amount", None) or 0) >= 0
 	]
 	return max(found, key=lambda tx: tx.id or 0).id if found else None
 
 
-def _what_went_back(invoices: list, amount: int) -> str | None:
+def _what_went_back(invoices: list, amount: int, already: int = 0) -> str | None:
 	"""Payrexx leaves the paid transaction `confirmed` once it is given back: the refund is a transaction of its own,
-	negative, and the invoice counts it in `refundedAmount` (read on a real refund, 2026-11-12)."""
+	negative, and the invoice counts it in `refundedAmount` (read on a real refund, 2026-11-12). Payrexx keeps no name of
+	ours on a refund: of a payment given back in parts, the next one is read on the whole that went back."""
 	rows = [tx for invoice in invoices for tx in invoice.get("transactions") or []]
 	statuses = {str(tx.get("status")) for tx in rows}
 	if "refund_pending" in statuses:
@@ -323,6 +332,10 @@ def _what_went_back(invoices: list, amount: int) -> str | None:
 		-int(tx["amount"]) for tx in refunds if str(tx.get("status")) in ("refunded", "partially-refunded")
 	]
 	counted = sum(int(invoice.get("refundedAmount") or 0) for invoice in invoices)
+	if already:
+		if max(sum(sent), counted) == already + amount:
+			return "refunded"
+		return "none" if sum(sent) == counted == already and len(sent) == len(refunds) else None
 	if amount in (*sent, counted):
 		return "refunded"
 	# Another amount went back, or a refund stands in a state we do not know: a person looks there.

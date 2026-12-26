@@ -27,7 +27,7 @@ def build(driver_class):
 
 
 class TestWhatPayrexxShows(FrappeTestCase):
-	def read(self, *transactions, counted=0, amount=560):
+	def read(self, *transactions, counted=0, amount=560, already=0):
 		first = {"refundedAmount": 0, "transactions": [DECLINED]}
 		client = MagicMock()
 		client.__enter__.return_value = client
@@ -35,7 +35,7 @@ class TestWhatPayrexxShows(FrappeTestCase):
 			raw={"invoices": [first, {"refundedAmount": counted, "transactions": list(transactions)}]}
 		)
 		with patch.object(PayrexxWebDriver, "_client", return_value=client):
-			said = build(PayrexxWebDriver).read_refund("38897841", amount)
+			said = build(PayrexxWebDriver).read_refund("38897841", amount, already)
 		client.transaction.refund.assert_not_called()
 		return said
 
@@ -58,6 +58,15 @@ class TestWhatPayrexxShows(FrappeTestCase):
 		part = {**REFUND, "amount": -200, "status": "partially-refunded"}
 		self.assertEqual(self.read(PAID, part, counted=200, amount=200), "refunded")
 
+	def test_the_next_part_is_read_on_the_whole_that_went_back(self):
+		"""Payrexx keeps no name of ours on a refund: two parts of 200 are told apart by what they come to."""
+		part = {**REFUND, "amount": -200, "status": "partially-refunded"}
+		again, after = {**part, "id": 4}, {"amount": 200, "already": 200}
+		self.assertEqual(self.read(PAID, part, counted=200, **after), "none")
+		self.assertEqual(self.read(PAID, part, again, counted=400, **after), "refunded")
+		self.assertIsNone(self.read(PAID, part, counted=300, **after))
+		self.assertIsNone(self.read(PAID, {**part, "status": "error"}, counted=200, **after))
+
 
 class TestWhatWalleeShows(FrappeTestCase):
 	NAME = "pi_4711_rf_560"
@@ -69,7 +78,7 @@ class TestWhatWalleeShows(FrappeTestCase):
 		made.transaction = SimpleNamespace(id=of) if of else None
 		return made
 
-	def read(self, *listed, more=False, amount=560):
+	def read(self, *listed, more=False, amount=560, already=0):
 		"""What is said of a refund of payment 4711, made on the 10th."""
 		transactions, refunds = MagicMock(), MagicMock()
 		payment = SimpleNamespace(id=4711, created_on=datetime(2026, 12, 10))
@@ -78,7 +87,7 @@ class TestWhatWalleeShows(FrappeTestCase):
 		with patch.object(WalleeWebDriver, "_services", return_value=(transactions, refunds)):
 			driver = build(WalleeWebDriver)
 			with patch.object(WalleeWebDriver, "_wallee_provider", SimpleNamespace(space_id=1)):
-				said = driver.read_refund("4711", amount)
+				said = driver.read_refund("4711", amount, already)
 		refunds.post_payment_refunds.assert_not_called()
 		asked = refunds.get_payment_refunds.call_args.kwargs
 		self.assertEqual((asked["order"].value, asked["expand"]), ("DESC", ["transaction"]))
@@ -119,6 +128,17 @@ class TestWhatWalleeShows(FrappeTestCase):
 	def test_another_refund_of_the_payment_is_left_to_a_person(self):
 		self.assertIsNone(self.read(self.refund("pi_4711_rf_200", of=4711)))
 		self.assertIsNone(self.read(self.refund(None, of=4711)))
+
+	def test_the_next_part_is_not_the_first_one_of_the_same_amount(self):
+		first, second = self.refund(self.NAME, of=4711), self.refund(f"{self.NAME}_560", of=4711)
+		self.assertEqual(self.read(first, already=560), "none")
+		self.assertEqual(self.read(second, first, already=560), "refunded")
+
+	def test_parts_that_do_not_add_up_are_left_to_a_person(self):
+		first, waiting = self.refund(self.NAME, of=4711), self.refund("by hand", of=4711, state="PENDING")
+		self.assertIsNone(self.read(first, already=300))
+		self.assertIsNone(self.read(first, waiting, already=560))
+		self.assertIsNone(self.read(already=560))
 
 	def test_a_refund_that_does_not_name_its_payment_may_be_this_one(self):
 		self.assertIsNone(self.read(self.refund("made-in-the-portal", of=None)))

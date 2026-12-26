@@ -119,7 +119,11 @@ def _cancel_payment(client: Client, params: dict) -> dict:
 	return {"success": True, **order}
 
 
-def _reversal_reference(order_id: str, amount: int) -> str:
+def _reversal_reference(order_id: str, amount: int, already: int = 0) -> str:
+	# The following refunds of an order carry what went back before them: TWINT answers a reference it already has with that
+	# reversal, so the second of two equal parts would have sent nothing. 50 characters at most: the order's dashes go.
+	if already:
+		return f"rev_{order_id.replace('-', '')}_{amount}_{already}"
 	return f"rev_{order_id}_{amount}"
 
 
@@ -129,8 +133,9 @@ def _refund_payment(client: Client, params: dict) -> dict:
 	reference = php_string(params.get("merchant_reference"))
 	if order_id == "" or amount <= 0:
 		return {"success": False, "error": "order_id and amount required"}
+	already = php_int(params.get("already"))
 	reversal_reference = values.reference(
-		reference if reference != "" else _reversal_reference(order_id, amount)
+		reference if reference != "" else _reversal_reference(order_id, amount, already)
 	)
 	reversal = client.reverse_order(reversal_reference, values.uuid(order_id), amount)
 	return {
@@ -145,7 +150,7 @@ def _find_refund(client: Client, params: dict) -> dict:
 	amount = php_int(params.get("amount"))
 	if order_id == "" or amount <= 0:
 		return {"success": False, "error": "order_id and amount required"}
-	reference = values.reference(_reversal_reference(order_id, amount))
+	reference = values.reference(_reversal_reference(order_id, amount, php_int(params.get("already"))))
 	return {"success": True, "statuses": client.find_order_statuses(reference)}
 
 
