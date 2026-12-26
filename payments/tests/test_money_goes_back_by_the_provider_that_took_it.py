@@ -57,11 +57,19 @@ class TestAPartAfterTheOther(GivenBack):
 		self.assertEqual(self.back(1500, provider=PROVIDER), [("p-1", 1000, REFUNDED)])
 		self.assertEqual(self.gateway.gave_back("p-other"), 0)
 
-	def test_what_was_never_settled_or_is_closed_without_its_amount_holds_nothing(self):
+	def test_what_was_never_settled_holds_nothing(self):
 		self.paid(status="canceled")
-		self.paid(10, "p-2", status="refunded")
+		self.assertEqual((self.left(), self.back(500), self.gateway.asked), ([], [], []))
+
+	def test_what_was_closed_at_the_provider_is_looked_for_there_and_asked_of_nobody(self):
+		"""Somebody gave the money back from the provider's own page: nobody wrote how much, and it may be all of it."""
+		self.paid(10, "p-closed", status="refunded")
 		self.assertEqual(self.left(), [(None, 0)])
-		self.assertEqual((self.back(500), self.gateway.asked), ([], []))
+		self.assertEqual(self.back(500), [("p-closed", 500, UNKNOWN)])
+		# What another payment still holds is asked for; the rest is said as unknown, never as money that is still here
+		self.paid(4, "p-open")
+		self.assertEqual(self.back(500), [("p-open", 400, REFUNDED), ("p-closed", 100, UNKNOWN)])
+		self.assertEqual((self.gateway.asked, self.gateway.gave_back("p-closed")), ([4], 0))
 
 	def test_a_whole_payment_is_asked_whole(self):
 		payment = self.paid()

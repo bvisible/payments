@@ -54,7 +54,8 @@ def give_back_from(
 	other, each for no more than it still holds. The answer is one ``{payment, amount, said}`` per payment asked, ``said``
 	and ``purpose`` as in ``give_back``. What they come to may be less than ``amount``: the payments hold no more.
 
-	What a provider refuses is asked of the next payment; what it may have sent is asked of nobody else.
+	What a provider refuses is asked of the next payment; what it may have sent is asked of nobody else. What is left when a
+	payment was closed without its amount is ``unknown`` too, and asked of nobody: it is to be looked for at the provider.
 	"""
 
 	def paid():
@@ -70,6 +71,11 @@ def give_back_from(
 			said = give_back(payment.name, part, purpose)
 			parts.append(frappe._dict(payment=payment, amount=part, said=said))
 			left -= 0 if said == NONE else part
+	# A payment closed from the provider's own page may be this money, gone back already: said as holding nothing, it was
+	# given back a second time by hand (26.12.2026)
+	closed = [payment for payment in paid() if payment.already is None]
+	if left > 0 and closed:
+		parts.append(frappe._dict(payment=closed[0], amount=left, said=UNKNOWN))
 	return parts
 
 
