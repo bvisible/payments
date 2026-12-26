@@ -4920,3 +4920,18 @@ msgstr "Ce site regroupe plusieurs sociétés : indiquez celle qui reçoit l'ar
 #: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json
 msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
 msgstr "La société qui reçoit l'argent encaissé par ce compte TWINT. Nécessaire sur un site à plusieurs sociétés : les réservations et Commera ne proposent alors TWINT que pour celle-ci."
+
+#. Label of the refunded_amount (Int) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json
+msgid "Refunded (smallest unit)"
+msgstr "Remboursé (unité minimale)"
+
+#: payments/api/intent.py:530
+msgid "This payment does not hold what is asked back any more"
+msgstr "Ce paiement ne couvre plus le remboursement demandé."
+
+#. Description of the 'Refunded (smallest unit)' (Int) field in DocType
+#. 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json
+msgid "What went back to the customer of this payment, in one or several refunds. 0 on a refunded payment: how much went back is not known here."
+msgstr "Ce qui a été rendu au client de ce paiement, en un ou plusieurs remboursements. 0 sur un paiement remboursé : le montant rendu n'est pas connu ici."

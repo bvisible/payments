@@ -463,13 +463,20 @@ def _refund_amount(amount) -> int | None:
 	return value
 
 
-def refund_intent(intent_name: str, amount: int | None = None) -> dict[str, Any]:
-	"""Refund a settled Payment Intent. ``amount=None`` means full refund."""
+def refund_intent(intent_name: str, amount: int | None = None, already: int = 0) -> dict[str, Any]:
+	"""Refund a settled Payment Intent. ``amount=None`` means full refund.
+
+	``already``: what the caller read as gone back of this payment before (``refunded_amount``), to give back a further
+	part of it. Without it a payment is refunded once, as it always was: a till that sends its refund again is refused.
+	"""
 	# //// Neoffice — maintenance#2296: under lock, before the provider is asked. Two refunds of one intent (a second
 	# //// tab or till, a resend of the till) each read it « succeeded » and each asked the provider, which keys no
 	# //// Payrexx refund: a partial amount went back twice. The second now waits for the first and finds it refunded.
 	intent_doc = frappe.get_doc("Payment Intent", intent_name, for_update=True)
-	if intent_doc.status != "succeeded":
+	amount = _refund_amount(amount)
+	if already:
+		_refuse_unless_that_much_is_left(intent_doc, amount, already)
+	elif intent_doc.status != "succeeded":
 		frappe.throw(
 			_("Can only refund a Payment Intent in status 'succeeded' (current: {0})").format(
 				intent_doc.status
@@ -479,7 +486,7 @@ def refund_intent(intent_name: str, amount: int | None = None) -> dict[str, Any]
 		frappe.throw(_("Payment Intent has no provider_intent_id; cannot refund"))
 
 	driver = resolve_driver(intent_doc.provider, intent_doc.channel)
-	response = driver.refund(intent_doc.provider_intent_id, amount=_refund_amount(amount))
+	response = driver.refund(intent_doc.provider_intent_id, amount=amount, **_after(already))
 
 	# Only record a refund the provider actually performed. Transitioning on the call
 	# merely returning would mark money as returned that never left — and a customer
@@ -499,41 +506,62 @@ def refund_intent(intent_name: str, amount: int | None = None) -> dict[str, Any]
 			)
 		)
 
-	intent_doc.transition_to(
-		"refunded",
+	intent_doc.gave_back(
+		amount or intent_doc.amount,
 		event_source="api",
 		error_code=response.error_code,
 		error_message=response.error_message,
 		payload_excerpt=f"{intent_doc.provider} refund -> {response.status}",
-		ignore_invalid=True,
 	)
 	intent_doc.reload()
 	return _serialize_intent_for_client(intent_doc)
 
 
+# //// Neoffice — one payment can settle several things given back one after the other (a sheet of bookings, each cancelled
+# //// on its day). The first refund closed the payment, and nothing more could go back by the provider.
+def _refuse_unless_that_much_is_left(intent_doc, amount: int | None, already: int) -> None:
+	"""A further part of a payment: refused unless it went back as far as the caller believes, and holds what is asked.
+
+	Two requests that read the same `already` cannot both pass: the second waits for the lock and finds another figure."""
+	if not amount:
+		frappe.throw(_("A refund amount must be greater than zero"))
+	went = intent_doc.refunded_amount or 0
+	if intent_doc.status != "refunded" or went != already or went + amount > intent_doc.amount:
+		frappe.throw(_("This payment does not hold what is asked back any more"))
+
+
+def _after(already: int) -> dict:
+	return {"already": already} if already else {}
+
+
 # //// Neoffice — refund_intent refuses alike what the provider refused and what it never answered. Asking again would send
 # //// the money twice, and nothing asked the provider what became of it: TWINT has no webhook to say it later.
-def read_refund(intent_name: str, amount: int) -> str | None:
+def read_refund(intent_name: str, amount: int, already: int = 0) -> str | None:
 	"""What the provider says of a refund of `amount` (smallest unit) whose answer was lost: ``refunded``, ``processing``,
-	``none`` (nothing left), or None when it cannot say. It sends nothing."""
+	``none`` (nothing left), or None when it cannot say. It sends nothing. ``already``: as `refund_intent`, for a further
+	part of a payment."""
 	intent_doc = frappe.get_doc("Payment Intent", intent_name)
-	if intent_doc.status == "refunded":
+	if already:
+		if intent_doc.status != "refunded" or (intent_doc.refunded_amount or 0) != already:
+			return None
+	elif intent_doc.status == "refunded":
 		return "refunded"
-	if intent_doc.status != "succeeded" or not intent_doc.provider_intent_id:
+	elif intent_doc.status != "succeeded":
+		return None
+	if not intent_doc.provider_intent_id:
 		return None
 	try:
 		driver = resolve_driver(intent_doc.provider, intent_doc.channel)
-		said = driver.read_refund(intent_doc.provider_intent_id, int(amount))
+		said = driver.read_refund(intent_doc.provider_intent_id, int(amount), **_after(already))
 	except Exception:
 		frappe.log_error(
 			"A refund could not be read at the provider", frappe.get_traceback(), defer_insert=True
 		)
 		return None
 	if said == "refunded":
-		intent_doc.transition_to(
-			"refunded",
+		intent_doc.gave_back(
+			int(amount),
 			event_source="poll",
 			payload_excerpt=f"{intent_doc.provider} refund -> found at the provider",
-			ignore_invalid=True,
 		)
 	return said

@@ -280,7 +280,7 @@ class StripeTerminalDriver(PaymentDriverBase):
 			)
 		return DriverResponse(status="canceled", provider_intent_id=provider_intent_id)
 
-	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Refund the PaymentIntent (online — Suisse Visa/MC/Amex, no card-present)."""
 		kwargs: dict[str, Any] = {"payment_intent": provider_intent_id}
 		if amount is not None:
@@ -288,7 +288,7 @@ class StripeTerminalDriver(PaymentDriverBase):
 		try:
 			refund = self._stripe.Refund.create(
 				api_key=self._api_key,
-				idempotency_key=f"rf_{provider_intent_id}_{amount or 'full'}",
+				idempotency_key=f"rf_{provider_intent_id}_{amount or 'full'}" + (f"_{already}" if already else ""),
 				**kwargs,
 			)
 		except self._stripe.error.StripeError as exc:
