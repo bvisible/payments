@@ -426,11 +426,12 @@ class WalleeTerminalDriver(PaymentDriverBase):
 			# //// method of its RefundsService, and every refund of a Wallee payment failed on it (maintenance#2520).
 			response = refunds.post_payment_refunds(self._wallee_provider.space_id, refund_create)
 		except Exception as exc:  # noqa: BLE001
+			friendly_msg, error_code = _extract_wallee_error(exc)
 			return DriverResponse(
 				status="failed",
 				provider_intent_id=provider_intent_id,
-				error_code="wallee_refund_failed",
-				error_message=str(exc),
+				error_code=error_code or "wallee_refund_failed",
+				error_message=friendly_msg,
 				raw={"exception": repr(exc)},
 			)
 

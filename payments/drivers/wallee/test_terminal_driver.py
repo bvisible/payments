@@ -31,6 +31,8 @@ from payments.drivers.wallee.terminal_driver import WalleeTerminalDriver
 
 PROVIDER_NAME = "wallee_test_unit"
 CHANNEL_CODE = "terminal"
+# Wallee's own words for a refund it refused (trial space, 26.12.2026).
+NO_REFUND = "The payment connector 'Invoice' does not support online refunds."
 
 
 # //// Neoffice — the mocks are the SDK's own models now (08.11.2026). They were SimpleNamespace objects shaped by the driver's code, with
@@ -330,7 +332,7 @@ class TestWalleeTerminalDriver(FrappeTestCase):
 		from payments.drivers.wallee.terminal_driver import _extract_wallee_error
 
 		for sentence in (
-			"The payment connector 'Invoice' does not support online refunds.",
+			NO_REFUND,
 			'The payment connector "Invoice" does not support online refunds.',
 			"The refund's amount is over what the 'Invoice' payment has left.",
 		):
@@ -500,6 +502,17 @@ class TestWalleeTerminalDriver(FrappeTestCase):
 			result = driver.refund("12345", amount=500)
 		self.assertEqual(result.status, "processing")
 
+	def test_a_refused_refund_tells_wallees_reason_and_nothing_else(self):
+		"""26.12.2026: the accountant read the whole HTTP answer, from its status to its identifiers."""
+		refunds = _a_refunds_service()
+		refunds.post_payment_refunds.side_effect = _wallee_error(422, "Unprocessable Entity", NO_REFUND)
+		with _patch_services(refunds_mock=refunds):
+			result = _build_driver().refund("12345", amount=500)
+		self.assertEqual(
+			(result.status, result.error_code, result.error_message),
+			("failed", "wallee_refund_failed", f"[HTTP 422] {NO_REFUND}"),
+		)
+
 	# --------- handle_webhook ---------
 
 	def test_webhook_signature_mismatch(self):
@@ -604,6 +617,18 @@ class TestWalleeWebDriverRefund(FrappeTestCase):
 
 		self.assertEqual(result.status, "refunded")
 		self.assertEqual(refunds.post_payment_refunds.call_args.args[1].amount, 12.0)
+
+	def test_a_refused_refund_tells_wallees_reason_and_nothing_else(self):
+		from payments.drivers.wallee.web_driver import WalleeWebDriver
+
+		refunds = _a_refunds_service()
+		refunds.post_payment_refunds.side_effect = _wallee_error(422, "Unprocessable Entity", NO_REFUND)
+		with patch.object(WalleeWebDriver, "_services", return_value=(MagicMock(), refunds)):
+			result = self._driver().refund("12345", amount=500)
+		self.assertEqual(
+			(result.status, result.error_code, result.error_message),
+			("failed", "wallee_refund_failed", f"[HTTP 422] {NO_REFUND}"),
+		)
 
 	def test_a_full_refund_of_an_authorized_transaction_gives_back_what_was_authorized(self):
 		result, refunds = self._refund_with(_wallee_tx(state="COMPLETED", authorization_amount=9.5))
