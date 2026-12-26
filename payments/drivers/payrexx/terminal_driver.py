@@ -72,11 +72,13 @@ from payments.drivers.base import (
 	WebhookResult,
 )
 from payments.drivers.payrexx._common import (
+	NEWEST_PAGE,
+	REFUNDABLE_STATUSES,
 	build_client,
 	error_response,
 	find_by_reference,
+	in_utc,
 	map_status,
-	newest_transactions,
 )
 from payments.drivers.payrexx.provider import PayrexxProvider
 
@@ -515,12 +517,7 @@ class PayrexxTerminalDriver(PaymentDriverBase):
 				raw={"simulated": True, "amount": amount},
 			)
 
-		intent = frappe.db.get_value(
-			"Payment Intent",
-			{"provider_intent_id": provider_intent_id},
-			["name", "amount", "creation", "device"],
-			as_dict=True,
-		)
+		intent = self._intent_of(provider_intent_id)
 		is_full = amount is None or (intent and amount >= (intent.amount or 0))
 		# Three months is what Payrexx guarantees; 89 days keeps a day of slack rather
 		# than racing the boundary on the last afternoon.
@@ -590,6 +587,37 @@ class PayrexxTerminalDriver(PaymentDriverBase):
 			raw=refunded.raw,
 		)
 
+	# //// Neoffice — the till's return asks for the reason of a refusal (payments/api/refunds.py).
+	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
+		"""See the base class. On a terminal, a refund is a transaction of its own that names nothing: not the payment, not
+		us. It never left when this terminal gave nothing of that amount back since the payment; one that did may be ours,
+		and it is when the payment, of which we know nothing went back, can no longer be refunded."""
+		if str(provider_intent_id).startswith("sim_"):
+			return "none"
+		intent = self._intent_of(provider_intent_id)
+		if not intent:
+			return None
+		with self._client() as client:
+			since = client.transaction.list(
+				datetime_utc_greater_than=in_utc(intent.creation), order_by_time="DESC", limit=NEWEST_PAGE
+			)
+			serial = self._serial(intent.device)
+			paid = None if already else self._locate_transaction(client, intent, provider_intent_id)
+		if len(since) >= NEWEST_PAGE:
+			return None
+		if not [t for t in since if t.amount == -int(amount) and t.pos_serial_number in (serial, None)]:
+			return "none"
+		return "processing" if paid and not paid.refundable else None
+
+	@staticmethod
+	def _intent_of(provider_intent_id: str):  # noqa: ANN205
+		return frappe.db.get_value(
+			"Payment Intent",
+			{"provider_intent_id": provider_intent_id},
+			["name", "amount", "creation", "device"],
+			as_dict=True,
+		)
+
 	def _locate_transaction(self, client, intent, provider_intent_id):  # noqa: ANN001, ANN202
 		"""Find the Payrexx transaction behind a terminal payment.
 
@@ -600,28 +628,34 @@ class PayrexxTerminalDriver(PaymentDriverBase):
 		what Payrexx support wrote two days earlier.
 
 		So the transaction is matched on what *is* present: the terminal's serial and
-		the amount, taking the most recent. That is sound in practice — one device,
-		one amount, within the lifetime of a single intent — but it is a heuristic,
-		and it is why the reference question is worth pressing with Payrexx.
+		the amount, and when it was taken.
 		"""
 		# //// Neoffice — both reads are of the account's NEWEST transactions (maintenance#2579): the library's
 		# //// find_by_reference and an unsorted list(limit=50) read its oldest page, so a payment made after the
 		# //// account's first transactions was never found and its refund failed.
-		if intent:
-			by_reference = find_by_reference(client, intent["name"])
-			if by_reference:
-				return max(by_reference, key=lambda t: t.id or 0)
-
-		serial = self._serial(intent.get("device") if intent else None)
-		amount = (intent or {}).get("amount")
-		candidates = [
-			t
-			for t in newest_transactions(client, limit=50)
-			if t.pos_serial_number == serial and (amount is None or t.amount == amount)
-		]
-		if not candidates:
+		if not intent:
 			return None
-		return max(candidates, key=lambda t: t.id or 0)
+		by_reference = find_by_reference(client, intent["name"])
+		if by_reference:
+			return max(by_reference, key=lambda t: t.id or 0)
+
+		# //// Neoffice — the first one paid on this terminal for this amount since the payment was started. It took the
+		# //// most recent of that amount: an article brought back the next day was refunded to the last customer who had
+		# //// paid as much there (26.12.2026).
+		serial = self._serial(intent.get("device"))
+		since = client.transaction.list(
+			datetime_utc_greater_than=in_utc(intent["creation"]), order_by_time="ASC", limit=NEWEST_PAGE
+		)
+		return next(
+			(
+				t
+				for t in since
+				if t.pos_serial_number == serial
+				and t.amount == intent["amount"]
+				and str(t.status) in REFUNDABLE_STATUSES
+			),
+			None,
+		)
 
 	def handle_webhook(self, payload: bytes, headers: dict[str, str]) -> WebhookResult:
 		"""Verify and parse a transaction webhook. Shared with the web driver."""

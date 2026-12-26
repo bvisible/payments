@@ -21,10 +21,13 @@ translates between Payrexx's vocabulary and our unified FSM.
 from __future__ import annotations
 
 import re
+from datetime import timezone
 from typing import TYPE_CHECKING, Any
+from zoneinfo import ZoneInfo
 
 import frappe
 from frappe import _
+from frappe.utils.data import get_system_timezone
 
 if TYPE_CHECKING:  # pragma: no cover
 	from payrexx import PayrexxClient
@@ -120,6 +123,16 @@ def map_status(payrexx_status: str | None) -> str | None:
 
 #: How deep a lookup looks into the account's transactions, newest first.
 NEWEST_PAGE = 100
+
+
+#: A transaction Payrexx still holds money for: what a refund can target.
+REFUNDABLE_STATUSES = ("confirmed", "partially-refunded")
+
+
+def in_utc(moment) -> str:  # noqa: ANN001
+	"""A time of the site, as the list of transactions is filtered by it."""
+	zone = ZoneInfo(get_system_timezone())
+	return moment.replace(tzinfo=zone).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 # //// Neoffice — maintenance#2579: the account's transactions are read newest first, never by the library's default.

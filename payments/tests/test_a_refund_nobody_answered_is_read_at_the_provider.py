@@ -12,7 +12,9 @@ from frappe.tests.utils import FrappeTestCase
 from payments.api import intent as intent_api
 from payments.drivers.mock_driver import MockDriver
 from payments.drivers.payrexx.web_driver import PayrexxWebDriver
+from payments.drivers.stripe.terminal_driver import StripeTerminalDriver
 from payments.drivers.twint.web_driver import TwintWebDriver
+from payments.drivers.wallee.terminal_driver import WalleeTerminalDriver
 from payments.drivers.wallee.web_driver import WalleeWebDriver
 from payments.tests.test_intent_api import _ensure_mock_setup
 
@@ -70,6 +72,11 @@ class TestWhatPayrexxShows(FrappeTestCase):
 
 class TestWhatWalleeShows(FrappeTestCase):
 	NAME = "pi_4711_rf_560"
+	DRIVER = WalleeWebDriver
+
+	def services(self, transactions, refunds):
+		"""What the driver speaks to Wallee through: payments first, refunds last."""
+		return (transactions, refunds)
 
 	def refund(self, name, day=20, of=9, state="SUCCESSFUL", amount=5.6):
 		made = SimpleNamespace(
@@ -84,9 +91,9 @@ class TestWhatWalleeShows(FrappeTestCase):
 		payment = SimpleNamespace(id=4711, created_on=datetime(2026, 12, 10))
 		transactions.get_payment_transactions_id.return_value = payment
 		refunds.get_payment_refunds.return_value = SimpleNamespace(data=list(listed), has_more=more)
-		with patch.object(WalleeWebDriver, "_services", return_value=(transactions, refunds)):
-			driver = build(WalleeWebDriver)
-			with patch.object(WalleeWebDriver, "_wallee_provider", SimpleNamespace(space_id=1)):
+		with patch.object(self.DRIVER, "_services", return_value=self.services(transactions, refunds)):
+			driver = build(self.DRIVER)
+			with patch.object(self.DRIVER, "_wallee_provider", SimpleNamespace(space_id=1)):
 				said = driver.read_refund("4711", amount, already)
 		refunds.post_payment_refunds.assert_not_called()
 		asked = refunds.get_payment_refunds.call_args.kwargs
@@ -106,9 +113,9 @@ class TestWhatWalleeShows(FrappeTestCase):
 
 	def test_the_name_is_the_one_the_refund_was_sent_with(self):
 		sent = MagicMock()
-		with patch.object(WalleeWebDriver, "_services", return_value=(MagicMock(), sent)):
-			driver = build(WalleeWebDriver)
-			with patch.object(WalleeWebDriver, "_wallee_provider", SimpleNamespace(space_id=1)):
+		with patch.object(self.DRIVER, "_services", return_value=self.services(MagicMock(), sent)):
+			driver = build(self.DRIVER)
+			with patch.object(self.DRIVER, "_wallee_provider", SimpleNamespace(space_id=1)):
 				driver.refund("4711", 115)
 		made = sent.post_payment_refunds.call_args.args[1]
 		found = self.refund(made.external_id, of=4711, amount=made.amount)
@@ -142,6 +149,45 @@ class TestWhatWalleeShows(FrappeTestCase):
 
 	def test_a_refund_that_does_not_name_its_payment_may_be_this_one(self):
 		self.assertIsNone(self.read(self.refund("made-in-the-portal", of=None)))
+
+
+class TestWhatWalleeShowsOfATerminal(TestWhatWalleeShows):
+	"""A terminal's transaction is one of the space like any other: the till reads its refund the same way."""
+
+	DRIVER = WalleeTerminalDriver
+
+	def services(self, transactions, refunds):
+		return (transactions, MagicMock(), refunds)
+
+
+class TestWhatStripeShows(FrappeTestCase):
+	def read(self, *listed, amount=560, already=0, more=False):
+		stripe = MagicMock()
+		stripe.Refund.list.return_value = SimpleNamespace(
+			data=[SimpleNamespace(amount=cents, status=status) for cents, status in listed], has_more=more
+		)
+		with (
+			patch.object(StripeTerminalDriver, "_stripe", stripe),
+			patch.object(StripeTerminalDriver, "_api_key", "zz"),
+		):
+			said = build(StripeTerminalDriver).read_refund("pi_zz", amount, already)
+		self.assertEqual(stripe.Refund.list.call_args.kwargs["payment_intent"], "pi_zz")
+		stripe.Refund.create.assert_not_called()
+		return said
+
+	def test_a_refund_is_read_on_what_went_back(self):
+		self.assertEqual(self.read(), "none")
+		self.assertEqual(self.read((560, "succeeded")), "refunded")
+		self.assertEqual(self.read((560, "failed"), (560, "canceled")), "none")
+		self.assertEqual(self.read((560, "pending")), "processing")
+
+	def test_the_next_part_is_not_the_first_one_of_the_same_amount(self):
+		self.assertEqual(self.read((560, "succeeded"), already=560), "none")
+		self.assertEqual(self.read((560, "succeeded"), (560, "succeeded"), already=560), "refunded")
+
+	def test_what_does_not_add_up_is_left_to_a_person(self):
+		self.assertIsNone(self.read((200, "succeeded")))
+		self.assertIsNone(self.read((560, "succeeded"), more=True))
 
 
 class TestWhatTwintShows(FrappeTestCase):

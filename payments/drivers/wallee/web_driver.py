@@ -52,6 +52,7 @@ from payments.drivers.wallee.terminal_driver import (
 	_fee_of_a_transaction,
 	_state_value,
 	refund_external_id,
+	refund_shown,
 	refundable_amount,
 	_TX_PASSTHROUGH,
 	_TX_STATE_TO_STATUS,
@@ -415,31 +416,11 @@ class WalleeWebDriver(PaymentDriverBase):
 		)
 
 	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
-		"""See the base class: the last refunds of the space, where Wallee keeps the name we gave this one. It never left
-		only when the list goes back to before the payment, and each refund in it since names another payment, or makes
-		up with the others what we know went back of this one."""
-		from wallee.models.sorting_order import SortingOrder
-
+		"""See the base class, and refund_shown."""
 		transactions, refunds = self._services()
-		space = self._wallee_provider.space_id
-		last = refunds.get_payment_refunds(space, limit=100, order=SortingOrder.DESC, expand=["transaction"])
-		listed = last.data or []
-		asked = round(int(amount) / 100, 2)
-		name = refund_external_id(provider_intent_id, asked, already)
-		for refund in listed:
-			# Two amounts one rappen apart can share a name (refund_external_id truncates).
-			if refund.external_id == name and round(float(refund.amount), 2) == asked:
-				states = {"SUCCESSFUL": "refunded", "FAILED": "none"}
-				return states.get(_state_value(refund.state) or "", "processing")
-		payment = transactions.get_payment_transactions_id(int(provider_intent_id), space)
-		since = [refund for refund in listed if refund.created_on >= payment.created_on]
-		whole = last.has_more is False or len(since) < len(listed)
-		if not whole or not all(refund.transaction for refund in since):
-			return None
-		of_it = [refund for refund in since if refund.transaction.id == payment.id]
-		went = [refund for refund in of_it if _state_value(refund.state) == "SUCCESSFUL"]
-		known = len(went) == len(of_it) and round(sum(float(refund.amount) for refund in went) * 100) == already
-		return "none" if known else None
+		return refund_shown(
+			transactions, refunds, self._wallee_provider.space_id, provider_intent_id, amount, already
+		)
 
 	# //// Neoffice — see payments/api/provider_fees.py. Wallee sums the fees on the transaction when its processor settles
 	# //// it, days later or never: a transaction with no settled amount says nothing yet.

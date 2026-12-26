@@ -305,6 +305,20 @@ class StripeTerminalDriver(PaymentDriverBase):
 			raw=refund.to_dict() if hasattr(refund, "to_dict") else dict(refund),
 		)
 
+	# //// Neoffice — a refund whose answer was lost, or that Stripe refused, was never known for sure at the till.
+	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
+		"""See the base class: Stripe lists the refunds of a payment, and they are read on what they come to."""
+		listed = self._stripe.Refund.list(
+			payment_intent=provider_intent_id, limit=100, api_key=self._api_key
+		)
+		if listed.has_more:
+			return None
+		states = {str(refund.status) for refund in listed.data}
+		if states & {"pending", "requires_action"}:
+			return "processing"
+		went = sum(int(refund.amount) for refund in listed.data if str(refund.status) == "succeeded")
+		return {already + int(amount): "refunded", already: "none"}.get(went)
+
 	# //// Neoffice — see payments/api/provider_fees.py. Stripe writes the fee on the balance transaction of the charge, in
 	# //// the currency it settles in, once the payment is captured.
 	reads_fee = True
