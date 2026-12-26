@@ -50,7 +50,7 @@ from payments.drivers.base import (
 	PaymentDriverBase,
 	WebhookResult,
 )
-from payments.drivers.payrexx._common import build_client, error_response, map_status
+from payments.drivers.payrexx._common import REFUNDABLE_STATUSES, build_client, error_response, map_status
 from payments.drivers.payrexx.provider import PayrexxProvider
 
 
@@ -262,9 +262,6 @@ class PayrexxWebDriver(PaymentDriverBase):
 
 		return parse_delivery(payload, headers, signing_key=self._payrexx_provider.webhook_signing_key)
 
-
-#: A transaction Payrexx still holds money for: what a refund can target.
-REFUNDABLE_STATUSES = ("confirmed", "partially-refunded")
 
 #: How deep the fallback looks into the account's transactions, newest first.
 NEWEST_PAGE = 100

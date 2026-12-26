@@ -482,15 +482,17 @@ class TestPayrexxTerminalDriver(FrappeTestCase):
 # ---------------------------------------------------------------------------------------------- maintenance#2579
 class _Account:
 	"""A Payrexx account's transactions as the API serves them: unsorted, its OLDEST page; ``orderByTime=DESC``,
-	its newest. ``find_by_reference`` is the library's own, which filters the unsorted list."""
+	its newest; ``filterDatetimeUtcGreaterThan``, those taken since. ``find_by_reference`` is the library's own, which
+	filters the unsorted list."""
 
 	PAGE = 10
 
 	def __init__(self, rows):
 		self.rows = rows  # oldest first
 
-	def list(self, *, limit=None, order_by_time=None, **_filters):
-		rows = list(reversed(self.rows)) if order_by_time == "DESC" else list(self.rows)
+	def list(self, *, limit=None, order_by_time=None, datetime_utc_greater_than="", **_filters):
+		rows = [tx for tx in self.rows if tx.time > datetime_utc_greater_than]
+		rows = list(reversed(rows)) if order_by_time == "DESC" else rows
 		return rows[: limit or self.PAGE]
 
 	def find_by_reference(self, reference_id):
@@ -508,6 +510,7 @@ def _an_account_with(newest):
 			pos_serial_number="SN-OTHER",
 			amount=700,
 			status="confirmed",
+			time="2026-11-01 08:00:00",
 		)
 		for n in range(120)
 	]
@@ -534,27 +537,71 @@ class TestAPayrexxLookupReadsTheNewestTransactions(FrappeTestCase):
 			),
 		)
 
-	def _paid(self, reference):
+	def _paid(self, reference="", id=5000, minute=5, amount=1500, status="confirmed", refundable=True):
+		"""A payment taken `minute` minutes after the one looked for was started."""
 		from types import SimpleNamespace
 
 		return SimpleNamespace(
-			id=5000, reference_id=reference, pos_serial_number=SERIAL, amount=1500, status="confirmed"
+			id=id,
+			reference_id=reference,
+			pos_serial_number=SERIAL,
+			amount=amount,
+			status=status,
+			refundable=refundable,
+			time=f"2026-11-12 09:{30 + minute}:00",
 		)
 
-	def test_the_terminal_finds_its_payment_by_reference(self):
-		client = _an_account_with(self._paid("PI-TERM-NEW"))
-		intent = {"name": "PI-TERM-NEW", "device": _device_name(), "amount": 1500}
-		found = self.terminal._locate_transaction(client, intent, "pay_unit_new")
-		self.assertIsNotNone(found)
-		self.assertEqual(found.id, 5000)
+	def _started(self):
+		"""The payment looked for: started at 9:30 UTC."""
+		from frappe.utils import convert_utc_to_system_timezone, get_datetime
 
-	def test_the_terminal_finds_its_payment_by_serial_and_amount(self):
-		# a POS-Terminal delivery carries no reference: the serial and the amount are what is left
-		client = _an_account_with(self._paid(""))
-		intent = {"name": "PI-TERM-NEW", "device": _device_name(), "amount": 1500}
-		found = self.terminal._locate_transaction(client, intent, "pay_unit_new")
-		self.assertIsNotNone(found)
-		self.assertEqual(found.id, 5000)
+		at = convert_utc_to_system_timezone(get_datetime("2026-11-12 09:30:00")).replace(tzinfo=None)
+		return frappe._dict(name="PI-TERM-NEW", device=_device_name(), amount=1500, creation=at)
+
+	def _located(self, *taken):
+		client = _an_account_with(taken[0])
+		client.transaction.rows += taken[1:]
+		found = self.terminal._locate_transaction(client, self._started(), "pay_unit_new")
+		return found and found.id
+
+	def test_the_terminal_finds_its_payment_by_reference(self):
+		self.assertEqual(self._located(self._paid("PI-TERM-NEW")), 5000)
+
+	def test_the_terminal_finds_its_payment_by_serial_amount_and_time(self):
+		# a POS-Terminal delivery carries no reference: the serial, the amount and the time are what is left
+		self.assertEqual(self._located(self._paid()), 5000)
+
+	def test_the_next_customer_of_the_same_amount_is_not_the_one_refunded(self):
+		before, after = self._paid(id=4999, minute=-10), self._paid(id=5001, minute=20)
+		self.assertEqual(self._located(before, self._paid(), after), 5000)
+		self.assertIsNone(self._located(before), "an earlier payment is somebody else's")
+
+	def test_a_refused_card_and_a_refund_are_no_payment(self):
+		declined = self._paid(id=4998, minute=1, status="declined")
+		back = self._paid(id=5002, minute=9, amount=-1500, status="refunded")
+		self.assertEqual(self._located(declined, self._paid(), back), 5000)
+
+	def test_what_the_terminal_shows_of_a_refund(self):
+		"""Its refunds name no payment. The absence of any of that amount says that nothing left; a payment that can no longer
+		be refunded, that one of them is its own: it is not asked a second time."""
+		part = self._paid(id=5002, minute=9, amount=-500, status="refunded")
+		cases = (
+			([self._paid()], "none"),
+			([self._paid(refundable=False)], "none"),
+			([self._paid(), part], None),
+			([self._paid(refundable=False), part], "processing"),
+		)
+		for rows, said in cases:
+			client = _an_account_with(rows[0])
+			client.transaction.rows += rows[1:]
+			client.__enter__.return_value = client
+			with (
+				self.subTest(said=said, refundable=rows[0].refundable),
+				patch.object(PayrexxTerminalDriver, "_client", return_value=client),
+				patch.object(PayrexxTerminalDriver, "_intent_of", return_value=self._started()),
+			):
+				self.assertEqual(self.terminal.read_refund("pay_unit_new", 500), said)
+				self.assertEqual(self.terminal.read_refund("pay_unit_new", 400), "none")
 
 	def test_tap_to_pay_finds_its_payment_by_reference(self):
 		from payments.drivers.payrexx.tap_to_pay_driver import PayrexxTapToPayDriver
