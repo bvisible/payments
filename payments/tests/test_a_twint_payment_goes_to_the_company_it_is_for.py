@@ -32,7 +32,7 @@ class TestATwintPaymentGoesToTheCompanyItIsFor(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		# Other accounts are switched off below: nothing of this may stay on the site.
 		self.enterContext(patch.object(frappe.db, "commit"))
-		self.asked = []
+		self.asked, self.sent = [], []
 		self.enterContext(patch.object(TwintPHPBridgeDriver, "_call_bridge", self.answer))
 		self.enterContext(patch.object(frappe, "enqueue"))
 		frappe.db.set_value(ACCOUNT, {"enabled": 1}, "enabled", 0)
@@ -47,6 +47,7 @@ class TestATwintPaymentGoesToTheCompanyItIsFor(FrappeTestCase):
 
 	def answer(self, command, merchant_uuid, params):
 		self.asked.append((command, merchant_uuid))
+		self.sent.append(params)
 		return {
 			"success": True,
 			"order_id": frappe.generate_hash(),
@@ -144,6 +145,18 @@ class TestATwintPaymentGoesToTheCompanyItIsFor(FrappeTestCase):
 			intent_api.refund_intent(intent, 500)
 
 		self.assertEqual(self.asked, [("register_payment", "zz-shop"), ("refund_payment", "zz-shop")])
+
+	def test_a_refund_with_no_amount_gives_the_whole_payment_back(self):
+		"""What a booking paid twice or too late asks for, by itself: TWINT alone refused it."""
+		intent = self.pay(SHOP)["intent_name"]
+		frappe.db.set_value("Payment Intent", intent, "status", "succeeded")
+
+		with as_role("Guest"):
+			self.assertEqual(intent_api.refund_intent(intent)["status"], "refunded")
+
+		order = frappe.db.get_value("Payment Intent", intent, "provider_intent_id")
+		self.assertEqual(self.asked[1:], [("refund_payment", "zz-shop")])
+		self.assertEqual(self.sent[1:], [{"order_id": order, "amount": 1500}])
 
 	def test_the_web_bound_without_a_driver_of_its_own_pays_the_company_too(self):
 		"""Bound by hand: the driver of the till took it, on the default account of the provider."""

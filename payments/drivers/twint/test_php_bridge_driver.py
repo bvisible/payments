@@ -221,7 +221,7 @@ class TestTwintPHPBridgeDriver(FrappeTestCase):
 			frappe.delete_doc("Payment Event", ev, force=True, ignore_permissions=True)
 		frappe.delete_doc("Payment Intent", intent_doc.name, force=True, ignore_permissions=True)
 
-	def test_refund_requires_amount(self):
+	def test_a_refund_with_no_amount_of_an_order_no_intent_knows_is_refused(self):
 		driver = _build_driver()
 		result = driver.refund("order_xyz", amount=None)
 		self.assertEqual(result.status, "failed")
