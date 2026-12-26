@@ -288,7 +288,12 @@ class TwintPHPBridgeDriver(PaymentDriverBase):
 		return DriverResponse(status="canceled", provider_intent_id=provider_intent_id, raw=result)
 
 	def refund(self, provider_intent_id: str, amount: int | None = None) -> DriverResponse:
+		# //// Neoffice — no amount is the whole payment (base class), and TWINT has to be told how much that is. It was
+		# //// refused here: what a booking gives back by itself, paid twice or too late, never went back.
 		if amount is None:
+			paid = {"provider_intent_id": provider_intent_id}
+			amount = frappe.db.get_value("Payment Intent", paid, "amount")
+		if not amount:
 			return DriverResponse(
 				status="failed",
 				provider_intent_id=provider_intent_id,
