@@ -322,7 +322,6 @@ def sync_stripe_readers_status() -> dict[str, Any]:
 	``Reader.status`` flips to ``offline`` if Stripe hasn't seen the device for
 	~2 minutes, and that ``last_seen_at`` is in milliseconds.
 	"""
-	import stripe
 	from datetime import datetime, timezone
 
 	stats = {"providers": 0, "devices_checked": 0, "devices_updated": 0, "errors": 0}
@@ -356,6 +355,10 @@ def sync_stripe_readers_status() -> dict[str, Any]:
 		for dev in devices:
 			if not dev["provider_device_id"]:
 				continue
+			# Here, and not at the top: the background worker keeps what its jobs load, and Stripe's library
+			# was 50 MB of it on every site, with no reader to ask about.
+			import stripe
+
 			try:
 				reader = stripe.terminal.Reader.retrieve(
 					dev["provider_device_id"], api_key=stripe_provider.secret_key
