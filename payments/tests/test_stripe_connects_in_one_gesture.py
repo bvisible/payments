@@ -15,6 +15,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from payments.api import payment_settings, stripe_setup
 from payments.drivers.stripe.provider import StripeProvider
+from payments.payment_gateways.doctype.stripe_settings import stripe_settings
 from payments.setup import provider_setup
 from payments.tests.a_bank_account import ensure_a_bank_account
 
@@ -27,11 +28,18 @@ class StripeAccount:
 
 	def __init__(self, *keys):
 		self.keys, self.endpoints, self.asked = set(keys), [], 0
+		self.publishable = {PK}
 
 	def balance(self, api_key):
 		self.asked += 1
 		if api_key not in self.keys:
 			raise stripe.error.AuthenticationError("Invalid API Key provided")
+
+	def token_of_nothing(self, api_key):
+		"""What Stripe answers a token asked for nothing: a key it knows is told what is missing."""
+		if api_key not in self.publishable:
+			raise stripe.error.AuthenticationError("Invalid API Key provided")
+		raise stripe.error.InvalidRequestError("You must supply either a card, customer...", None)
 
 	def add_endpoint(self, url, **_kwargs):
 		number = len(self.endpoints) + 1
@@ -46,6 +54,7 @@ class StripeAccount:
 	def answering(self):
 		with (
 			patch("stripe.Balance.retrieve", self.balance),
+			patch("stripe.Token.create", self.token_of_nothing),
 			patch("stripe.WebhookEndpoint.list", lambda **_: SimpleNamespace(data=list(self.endpoints))),
 			patch("stripe.WebhookEndpoint.create", self.add_endpoint),
 			patch("stripe.WebhookEndpoint.delete", self.remove_endpoint),
@@ -109,6 +118,24 @@ class TestStripeConnects(FrappeTestCase):
 		self.assertIn("refused", answer["error"])
 		provider = StripeProvider(frappe.get_doc("Payment Provider", "stripe"))
 		self.assertEqual(provider.secret_key, SK)
+
+	def test_a_publishable_key_cut_in_the_pasting_is_refused_too(self):
+		"""It has the right form, and goes with the secret one: only Stripe tells. Kept, no page of payment could draw a card any more."""
+		self.connect(PK, SK)
+		answer = self.connect(PK[:-2], SK)
+		self.assertFalse(answer["ok"])
+		self.assertIn("publishable", answer["error"])
+		name = frappe.db.get_value("Stripe Settings", {}, "name")
+		self.assertEqual(frappe.db.get_value("Stripe Settings", name, "publishable_key"), PK)
+
+	def test_the_form_of_the_settings_refuses_it_as_the_page_does(self):
+		settings = frappe.new_doc("Stripe Settings")
+		settings.update({"gateway_name": "_T form", "publishable_key": PK, "secret_key": SK})
+		with patch(f"{stripe_settings.__name__}.make_get_request", return_value={}):
+			settings.validate_stripe_credentails()
+			settings.publishable_key = PK[:-2]
+			with self.assertRaisesRegex(frappe.ValidationError, "publishable"):
+				settings.validate_stripe_credentails()
 
 	def test_two_keys_that_do_not_go_together_are_refused_before_stripe_is_asked(self):
 		for publishable, secret in (

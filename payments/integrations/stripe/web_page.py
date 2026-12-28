@@ -55,6 +55,10 @@ def is_released(intent, summary: dict | None = None) -> bool:
 		summary = summary_of(intent) or {}
 	if summary.get("cancelled") or summary.get("settled"):
 		return True
+	if intent.reference_doctype == "Payment Request":
+		from payments.integrations.stripe.payment_link import is_closed
+
+		return is_closed(intent.reference_name, intent.amount, intent.currency)
 	if intent.reference_doctype != "Sales Invoice":
 		return False
 	invoice = frappe.db.get_value(
@@ -116,11 +120,12 @@ def read_for_the_page(intent) -> str | None:
 
 def read_open_payments() -> None:
 	"""Scheduler, every five minutes: the payments left open are read again. Those with nothing left to pay are closed, and those
-	nobody finished in a day.
+	nobody finished in a day. What a payment that arrived was for is then recorded, when nothing recorded it yet.
 
 	The charge of a kept card is read too, and stays open: no place is held behind it, and its owner may still pay it herself."""
 	from payments.api.intent import cancel_intent
 	from payments.api.kept_cards import read_charge
+	from payments.integrations.stripe.conclusion import conclude_the_paid_ones
 
 	now = frappe.utils.now_datetime()
 	for row in _left_open(now):
@@ -140,6 +145,7 @@ def read_open_payments() -> None:
 		# Read just now, whatever was answered: the next pass begins with the others
 		frappe.db.set_value("Payment Intent", row.name, "modified", now, update_modified=False)
 		frappe.db.commit()
+	conclude_the_paid_ones()
 
 
 def _left_open(now) -> list:

@@ -66,9 +66,8 @@ def assert_payment_complete(payment_intent: str) -> dict[str, Any]:
 def assert_recent_sales_order(minutes: int = 10) -> dict[str, Any]:
 	"""Return the most recent submitted Sales Order for the test customer.
 
-	Works for ALL PSPs — Stripe webshop goes through the upstream
-	``stripe_checkout.make_payment`` which does NOT create a unified Payment
-	Intent, so an SO-based assertion is the common denominator.
+	Works for every way to pay, the invoice included, which opens no Payment
+	Intent: the order is what they have in common.
 
 	Returns ``{ok, sales_order, so_status, grand_total, payment_request,
 	pr_status}``.

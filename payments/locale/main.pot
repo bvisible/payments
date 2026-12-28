@@ -5312,3 +5312,81 @@ msgstr ""
 msgid ""
 "Another Stripe account is already in use here: paste the two keys to use"
 msgstr ""
+
+#: payments/integrations/stripe/payment_link.py:99
+#: payments/integrations/stripe/payment_link.py:112
+msgid "A part of this has been paid: ask for a new payment link."
+msgstr ""
+
+#: payments/integrations/stripe/api.py:43
+#: payments/integrations/stripe/payment_link.py:170
+msgid "Card payment is not available right now."
+msgstr ""
+
+#: payments/utils/payment_return.py:291
+msgid "Choose other dates"
+msgstr ""
+
+#: payments/utils/payment_return.py:222
+msgid "Something in the way? Reply to the confirmation email."
+msgstr ""
+
+#: payments/api/stripe_setup.py:176
+msgid "Stripe refused the publishable key"
+msgstr ""
+
+#: payments/integrations/stripe/payment_link.py:41
+msgid "Stripe takes one payment at a time here: a subscription cannot be asked by its link."
+msgstr ""
+
+#: payments/utils/payment_return.py:282
+msgid "The time to pay ran out and what you had chosen was given back."
+msgstr ""
+
+#: payments/utils/payment_return.py:166
+msgid "There is nothing to pay here"
+msgstr ""
+
+#: payments/utils/payment_return.py:281
+msgid "These dates are no longer held"
+msgstr ""
+
+#: payments/integrations/stripe/payment_link.py:95
+#: payments/integrations/stripe/payment_link.py:110
+msgid "This has already been paid."
+msgstr ""
+
+#: payments/integrations/stripe/payment_link.py:64
+#: payments/integrations/stripe/payment_link.py:67
+msgid "This payment link is not valid."
+msgstr ""
+
+#: payments/utils/payment_return.py:214
+msgid "Your booking is confirmed"
+msgstr ""
+
+#: payments/www/stripe/pay.html:22
+#: payments/templates/includes/payment_return.html:133
+msgid "Your booking is held for another"
+msgstr ""
+
+#: payments/utils/payment_return.py:186
+msgid "Your booking is made: only its payment is left."
+msgstr ""
+
+#: payments/utils/payment_return.py:188
+msgid "Your booking is not confirmed yet."
+msgstr ""
+
+#: payments/integrations/stripe/payment_link.py:125
+msgid "This order has been invoiced: what is left to pay is on its invoice."
+msgstr ""
+
+#: payments/integrations/stripe/conclusion.py:112
+msgid "The amount asked for changed while you were paying."
+msgstr ""
+
+#: payments/integrations/stripe/conclusion.py:160
+#, python-brace-format
+msgid "{0} arrived by card for {1}, which does not ask for it any more: give it back or book it by hand."
+msgstr ""

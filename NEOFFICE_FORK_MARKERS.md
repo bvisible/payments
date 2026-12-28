@@ -46,6 +46,18 @@ DocType, no patch, no web method, nothing to migrate and no restart needed.
 | Contract | Rule | Pattern | Why |
 | --- | --- | --- | --- |
 | `.github/workflows/*.yml` | absent | `uses:\s*frappe/marketplace/` | merge of 25.12.2026: a push to our fork never asks for a release in upstream's marketplace. |
+| `payments/templates/pages/stripe_checkout.py` | absent | `make_payment\|checkout_html` | 28.12.2026: `/stripe_checkout` charges nothing itself, it opens our page. |
+
+### One path for a payment by Stripe (2026-12-28)
+
+`/stripe/pay` (`www/stripe/`) takes every payment by Stripe online; what upstream charged from the browser's token is gone:
+
+- **removed**: `payments/payment_gateways/stripe_integration.py` (subscriptions sold by a payment link: no request ever asked for
+  one, and it could no longer end) and `payments/templates/includes/stripe_checkout.js`. A merge that brings them back has a
+  « modify / delete » conflict: keep them deleted.
+- **rewritten**: `templates/pages/stripe_checkout.py` and `.html` are a door to our page, since the links already sent name them;
+  `stripe_settings.py` answers our page (`get_payment_url`) and makes no charge (`create_request` is gone).
+- The billing cycle upstream shows on its page has no place in ours, which takes no subscription.
 
 ### The merge of upstream version-15 v15.0.1 (2026-12-11)
 
@@ -102,11 +114,11 @@ Checked by intersecting our added paths with `upstream/version-15`.
 
 Where the conflicts will really be is in the files we **edit**: `razorpay_settings.py`
 (51 upstream commits since the base), `paypal_settings.py` (17),
-`templates/pages/stripe_checkout.py` (13), `stripe_settings.py` (10),
+`templates/pages/stripe_checkout.py` (13, rewritten here on 2026-12-28), `stripe_settings.py` (10),
 `braintree_settings.py` (9), `paytm_settings.py` (8), `pyproject.toml` (6),
 `mpesa_settings.py` (5), then `stripe_checkout.html` (2) and one each for
 `stripe_checkout.css`, `hooks.py`, `.gitignore`. Upstream has not touched
-`payments/patches.txt` or `templates/includes/stripe_checkout.js`.
+`payments/patches.txt`, nor `templates/includes/stripe_checkout.js`, which we removed.
 
 ### New DocTypes — the Provider × Channel × Driver ontology (ADR-001, ADR-004)
 

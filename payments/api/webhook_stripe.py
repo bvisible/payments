@@ -301,3 +301,14 @@ def process_event(log_name: str) -> None:
 	log.status = "Processed"
 	log.processed_at = now_datetime()
 	log.save(ignore_permissions=True)
+
+	# //// Neoffice — what the payment was for (an order, a request, a course), once it is saved. What cannot be recorded now is
+	# //// tried again by the sweep and said in the Error Log: Stripe's event itself is worked.
+	if result.intent_name and result.target_status == "succeeded":
+		from payments.integrations.stripe.conclusion import NotConcluded, conclude
+
+		frappe.db.commit()
+		try:
+			conclude(result.intent_name)
+		except NotConcluded:
+			pass

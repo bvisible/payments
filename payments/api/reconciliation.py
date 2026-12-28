@@ -32,12 +32,13 @@ so callers don't need to know about it.
 from __future__ import annotations
 
 import json
-from contextlib import contextmanager
 from typing import Any
 
 import frappe
 from frappe import _
 from frappe.utils import flt, now_datetime, nowdate
+
+from payments.utils.acting_as import acting_as
 
 
 def reconcile_payment_intent(intent_name: str, commit: bool = True) -> dict[str, Any]:
@@ -210,36 +211,9 @@ def _reconcile_sales_invoice(intent, name: str, mode_of_payment: str | None) -> 
 	}
 
 
-@contextmanager
 def _system_rights():
-	"""Run the block as Administrator and hand the session back exactly as it was.
-
-	erpnext 15.124 (5289982059) removed the `ignore_permissions` argument of get_payment_entry: it now asks the SESSION
-	user for the right to create a Payment Entry. A card is reconciled in the session of whoever saves the succeeded
-	Payment Intent (a webhook, a portal customer's browser), and this runs in a doc_event that only logs what fails:
-	money captured by the provider would be left unbooked. The session is put back field by field, as the webshop's
-	`shop_rights` does: `frappe.set_user(user)` rewrites the live session in place (its sid becomes the user name).
-	"""
-	session = frappe.local.session
-	user = session.user
-	if user == "Administrator":
-		yield
-		return
-	saved = {"sid": session.sid, "data": session.data}
-	form_dict = frappe.local.form_dict
-	frappe.set_user("Administrator")
-	try:
-		yield
-	finally:
-		session.user = user
-		session.sid = saved["sid"]
-		session.data = saved["data"]
-		frappe.local.form_dict = form_dict
-		# what set_user rightly drops on a switch, dropped again on the way back
-		frappe.local.cache = {}
-		frappe.local.jenv = None
-		frappe.local.role_permissions = {}
-		frappe.local.new_doc_templates = {}
+	"""The name neoffice_theme and neoffice_activity ask for."""
+	return acting_as("Administrator")
 
 
 def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
@@ -308,9 +282,9 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 	major_amount = flt(intent.amount) / 100.0
 	# The mode of payment's account for the invoice's company (it says so when it has none), the provider's id as
 	# the reference: Neoffice's ERPNext takes both (get_payment_entry, its `//// Neoffice` arguments).
-	# //// Neoffice — with the rights of the system, whoever the session is (see _system_rights): upstream no longer
+	# //// Neoffice — with the rights of the system, whoever the session is (see payments/utils/acting_as.py): upstream no longer
 	# //// takes `ignore_permissions` and asks the session user for the right to create the entry.
-	with _system_rights():
+	with acting_as("Administrator"):
 		pe = get_payment_entry(
 			"Sales Invoice",
 			si.name,
@@ -381,7 +355,7 @@ def _put_back_the_clearing_accounts(company: str) -> list[dict]:
 	"""The company's clearing accounts that went missing, put back by the repair's own rule (never by hand)."""
 	from payments.setup import clearing_accounts
 
-	with _system_rights():
+	with acting_as("Administrator"):
 		return clearing_accounts.put_back(only=[company])
 
 

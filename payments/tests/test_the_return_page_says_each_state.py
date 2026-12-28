@@ -126,6 +126,25 @@ class TestTheViewOfEachState(FrappeTestCase):
 		self.assertEqual(query["payment_intent"], ["PI-2026-00000001"])
 		self.assertEqual(view["secondary"]["url"], "/")
 
+	def test_a_hire_is_a_booking_and_never_an_appointment(self):
+		hire = {**SUMMARY, "hire": True, "steps": [], "title": "Marquee, Bench", "rest": None}
+		gone = {"cancelled": True, "hire": True, "title": "Marquee, Bench", "retry_url": "/book-online"}
+		paid = compose(an_intent(), "success", summary=hire)
+		self.assertEqual(paid.view["title"], "Your booking is confirmed")
+		pages = [
+			paid,
+			compose(an_intent("canceled"), "failed", summary=hire),
+			compose(an_intent("canceled"), "failed", summary={**hire, "confirmed": True}),
+			compose(an_intent("canceled"), "failed", summary={**hire, "hold_seconds": 600}),
+			compose(an_intent("canceled"), "failed", summary=gone),
+		]
+		for context in pages:
+			said = drawn(context.view).split("<script")[0]
+			with self.subTest(title=context.view["title"]):
+				for word in ("ppointment", "Your time", "time slot", "another time", "salon"):
+					self.assertNotIn(word, said)
+		self.assertEqual(pages[-1].view["primary"], {"label": "Choose other dates", "url": "/book-online"})
+
 	def test_the_calendar_button_carries_the_token_the_page_was_opened_with(self):
 		with patch.object(frappe, "form_dict", frappe._dict(access_token="abc123")):
 			view = compose(an_intent(), "success", summary=SUMMARY).view

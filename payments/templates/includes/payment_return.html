@@ -130,7 +130,7 @@
 	{% endif %}
 
 	{% if v.hold_seconds and v.hold_seconds > 0 %}
-	<div class="pr-hold" id="pr-hold" data-seconds="{{ (v.hold_seconds)|e }}"><span>{{ _("Your time is held for another") }}</span><b id="pr-hold-time">--:--</b></div>
+	<div class="pr-hold" id="pr-hold" data-seconds="{{ (v.hold_seconds)|e }}"><span>{{ _("Your booking is held for another") if v.summary and v.summary.hire else _("Your time is held for another") }}</span><b id="pr-hold-time">--:--</b></div>
 	{% endif %}
 
 	{% if v.note %}<div class="pr-note" id="pr-note">{{ (v.note)|e }}</div>{% endif %}
@@ -187,7 +187,8 @@
 	var hold = document.getElementById("pr-hold");
 	if (hold) {
 		var left = parseInt(hold.getAttribute("data-seconds"), 10), out = document.getElementById("pr-hold-time");
-		var draw = function () { var m = Math.floor(left / 60), sec = left % 60; out.textContent = (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec; };
+		var two = function (n) { return (n < 10 ? "0" : "") + n; };
+		var draw = function () { var h = Math.floor(left / 3600); out.textContent = (h ? h + ":" : "") + two(Math.floor(left / 60) % 60) + ":" + two(left % 60); };
 		draw();
 		var timer = setInterval(function () { left -= 1; if (left <= 0) { clearInterval(timer); window.location.reload(); } else draw(); }, 1000);
 	}

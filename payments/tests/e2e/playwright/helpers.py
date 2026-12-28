@@ -311,21 +311,18 @@ def click_pay(page: Page) -> None:
 # ---------------------------------------------------------------------------
 
 
-def fill_stripe_card(page: Page, card: str = "4242 4242 4242 4242", exp: str = "12 / 30", cvc: str = "123") -> None:
-	"""Fill the Stripe Elements iframe with a test card."""
-	frame = page.frame_locator("iframe[name^='__privateStripeFrame']").first
-	frame.locator("input[name='cardnumber']").fill(card)
-	frame.locator("input[name='exp-date']").fill(exp)
+def pay_on_our_stripe_page(
+	page: Page, card: str = "4242 4242 4242 4242", exp: str = "12 / 30", cvc: str = "123"
+) -> None:
+	"""On /stripe/pay, where the tile of the checkout leads: type a test card in Stripe's fields, and pay."""
+	page.wait_for_url("**/stripe/pay?**", timeout=45_000)
+	button = page.locator("#npay-submit")
+	expect(button).to_be_enabled(timeout=45_000)  # it opens once Stripe has drawn its fields
+	frame = page.frame_locator("#npay-element iframe").first
+	frame.locator("input[name='number']").fill(card)
+	frame.locator("input[name='expiry']").fill(exp)
 	frame.locator("input[name='cvc']").fill(cvc)
-	postal = frame.locator("input[name='postal']")
-	if postal.count() > 0:
-		postal.fill("1003")
-
-
-def stripe_iframe_visible(page: Page) -> bool:
-	"""True if the Stripe Elements iframe is rendered + visible."""
-	frames = page.locator("iframe[name^='__privateStripeFrame']")
-	return frames.count() > 0 and frames.first.is_visible()
+	button.click()
 
 
 def fill_wallee_redirect_card(

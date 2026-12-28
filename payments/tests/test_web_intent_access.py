@@ -83,7 +83,8 @@ class TestAGuestTouchesOnlyTheWebIntentItCreated(FrappeTestCase):
 		return frappe.db.get_value("Payment Intent", name, "status")
 
 	def test_without_its_token_a_guest_can_neither_read_nor_cancel_an_intent(self):
-		for token in (None, "", "0" * 40, web_access_token(self.someone_elses)):
+		# « jeton-abîmé »: a link garbled on its way answered an error page (500), the comparison raised (28.12.2026)
+		for token in (None, "", "0" * 40, "jeton-abîmé", web_access_token(self.someone_elses)):
 			with self.subTest(token=token):
 				with self.assertRaises(frappe.PermissionError):
 					twint_web.get_intent_state(self.mine, access_token=token)

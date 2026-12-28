@@ -22,7 +22,7 @@
 
 L'app `payments` (fork v15 de `frappe/payments`) est étendue pour devenir le **hub unifié** des intégrations de paiement Neoffice :
 
-- **Stripe Web checkout** (existant, conservé)
+- **Stripe Web checkout** (notre page `/stripe/pay` depuis le 2026-12-28, une seule pour tout ce qui se paie en ligne)
 - **Stripe Terminal server-driven** (nouveau, Phase 2)
 - **TWINT Merchant** via PHP Bridge centralisé sur `neoservice.neoffice.me` (nouveau, Phase 4)
 - **Futurs PSP** (Worldline, Saferpay, Adyen, PostFinance Pay) : ajoutables en ~1 semaine via le pattern Driver
@@ -117,8 +117,7 @@ payments/  (CWD courant, fork frappe/payments v15)
 │       ├── webhook_stripe.py               # NEW — pattern raw body + sig + dedup + RQ
 │       └── terminal.py                     # Phase 2 — Stripe Terminal API
 ├── payment_gateways/                       # legacy (Stripe Web, PayPal, Razorpay, …)
-│   ├── doctype/{x}_settings/               # inchangé
-│   └── stripe_integration.py
+│   └── doctype/{x}_settings/
 ├── drivers/                                # NEW (Phase 1)
 │   ├── base.py                              # ABCs : ProviderBase, ChannelBase, DriverBase
 │   ├── registry.py                          # DriverRegistry
@@ -126,7 +125,7 @@ payments/  (CWD courant, fork frappe/payments v15)
 │   ├── stripe/
 │   │   ├── provider.py                      # Phase 2
 │   │   ├── terminal_driver.py               # Phase 2
-│   │   └── web_driver.py                    # Phase 2 (wrap legacy)
+│   │   └── web_driver.py                    # notre page de paiement (www/stripe), 2026-12-28
 │   └── twint/
 │       ├── provider.py                      # Phase 4
 │       └── php_bridge_driver.py             # Phase 4

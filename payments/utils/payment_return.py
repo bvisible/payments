@@ -50,7 +50,8 @@ def summary_of(intent) -> dict | None:
 	``{"pause"}``), ``paid``, ``rest``, ``email``, ``first_name``, ``cancelled`` (what was booked is gone), ``hold_seconds``
 	(how long it is still held), ``retry_url`` (where to pay again), ``events`` (for the calendar file), ``still_to_do``
 	(``{"title", "text", "label", "url"}``: what is left to do before the day, a paper each participant signs for instance; the page
-	shows it once the payment has arrived, as its main button). A hook that fails never breaks the page.
+	shows it once the payment has arrived, as its main button), ``hire`` (articles hired over some days: the page speaks of a booking
+	and of its dates, not of an appointment). A hook that fails never breaks the page.
 	"""
 	if not intent:
 		return None
@@ -102,12 +103,19 @@ def calendar_url(intent) -> str:
 
 
 def present(
-	context, *, reload_url: str | None = None, check_url: str | None = None, detail: str | None = None
+	context,
+	*,
+	reload_url: str | None = None,
+	check_url: str | None = None,
+	detail: str | None = None,
+	retry_url: str | None = None,
+	continue_url: str | None = None,
 ) -> None:
 	"""Turn what a return page's controller decided into ``context.view`` and the page title.
 
 	`reload_url`: where a page that is waiting reloads itself (None: the same address). `check_url`: where « check now » goes.
-	`detail`: what the gateway said, when it said something.
+	`detail`: what the gateway said, when it said something. `retry_url` and `continue_url`: where to pay again and where to go once
+	paid, for a payment that is neither the shop's nor an appointment.
 	"""
 	intent = context.get("intent")
 	kind = kind_of(context)
@@ -141,11 +149,25 @@ def present(
 		else None,
 		"detail": detail or (context.get("error") if kind in ("failed", "error") else None),
 	}
-	view.update(_words(kind, intent, summary, amount, check_url))
+	view.update(_words(kind, intent, summary, amount, check_url, retry_url, continue_url))
 	context.view = view
 	context.title = view["title"]
 	# The page opens on its own composition: the site's title band above it would print the title twice, and the breadcrumb would show
 	# a customer « Wallee » (the band honours `show_page_header`, as the 404 does; frappe's breadcrumb, `no_breadcrumbs`).
+	context.show_page_header = False
+	context.no_breadcrumbs = 1
+
+
+def refuse(context, why: str) -> None:
+	"""The view of a payment link that opens no payment: why, and nothing to press but the way back."""
+	context.view = {
+		"kind": "not_found",
+		"tone": TONES["not_found"],
+		"title": _("There is nothing to pay here"),
+		"text": why,
+		"primary": {"label": _("Back to the site"), "url": "/"},
+	}
+	context.title = context.view["title"]
 	context.show_page_header = False
 	context.no_breadcrumbs = 1
 
@@ -159,24 +181,37 @@ def _appointment_now(summary: dict | None) -> str:
 	"""
 	if not summary:
 		return ""
+	if summary.get("hire"):
+		return " " + (
+			_("Your booking is made: only its payment is left.")
+			if summary.get("confirmed")
+			else _("Your booking is not confirmed yet.")
+		)
 	if summary.get("confirmed"):
 		return " " + _("Your appointment is booked: only its payment is left.")
 	return " " + _("Your appointment is not confirmed yet.")
 
 
 def _words(
-	kind: str, intent, summary: dict | None, amount: str | None, check_url: str | None
+	kind: str,
+	intent,
+	summary: dict | None,
+	amount: str | None,
+	check_url: str | None,
+	retry_url: str | None = None,
+	continue_url: str | None = None,
 ) -> dict:
 	"""The title, the sentences and the actions of one state."""
 	back = {"label": _("Back to the site"), "url": "/"}
 	write = {"label": _("Write to us"), "url": "/contact"}
-	retry = (summary or {}).get("retry_url") or "/checkout"
+	retry = (summary or {}).get("retry_url") or retry_url or "/checkout"
+	hire = bool((summary or {}).get("hire"))
 
 	if kind == "success":
 		if summary:
 			first = summary.get("first_name")
 			words = {
-				"title": _("Your appointment is confirmed"),
+				"title": _("Your booking is confirmed") if hire else _("Your appointment is confirmed"),
 				"text": _("Thank you {0}, your payment has arrived.").format(first)
 				if first
 				else _("Thank you, your payment has arrived."),
@@ -184,7 +219,9 @@ def _words(
 				if summary.get("events")
 				else back,
 				"secondary": back if summary.get("events") else None,
-				"foot": _(
+				"foot": _("Something in the way? Reply to the confirmation email.")
+				if hire
+				else _(
 					"Something in the way? Reply to the confirmation email: the salon moves or cancels your appointment."
 				),
 			}
@@ -194,7 +231,7 @@ def _words(
 				"text": _("Thank you, your payment of {0} has arrived.").format(amount)
 				if amount
 				else _("Thank you, your payment has arrived."),
-				"primary": {"label": _("Continue"), "url": "/"},
+				"primary": {"label": _("Continue"), "url": continue_url or "/"},
 			}
 		return words
 
@@ -241,14 +278,19 @@ def _words(
 	if kind == "released":
 		given = intent is not None and intent.status == "refunded"
 		return {
-			"title": _("This time is no longer held"),
-			"text": _("The time to pay ran out and the time slot was given back."),
+			"title": _("These dates are no longer held") if hire else _("This time is no longer held"),
+			"text": _("The time to pay ran out and what you had chosen was given back.")
+			if hire
+			else _("The time to pay ran out and the time slot was given back."),
 			"note": _("Your payment has been given back to you.")
 			if given
 			else _(
 				"If your payment arrived after that, it is given back to you automatically: you receive an email."
 			),
-			"primary": {"label": _("Choose another time"), "url": (summary or {}).get("retry_url") or "/"},
+			"primary": {
+				"label": _("Choose other dates") if hire else _("Choose another time"),
+				"url": (summary or {}).get("retry_url") or "/",
+			},
 		}
 
 	if kind == "refunded":

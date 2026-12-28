@@ -1,5 +1,5 @@
 # //// Neoffice — added file (no upstream equivalent). Full checkout on Stripe: login → cart →
-# //// the 4-step checkout → card 4242 → Sales Order. Commits: 187b5c8 2026-05-20.
+# //// the 4-step checkout → our payment page → card 4242 → Sales Order. Commits: 187b5c8 2026-05-20.
 """Full checkout flow with Stripe — login → cart → checkout 4-step → 4242 → SO."""
 
 from __future__ import annotations
@@ -20,8 +20,7 @@ from helpers import (
 	complete_shipping_step,
 	select_payment_method,
 	click_pay,
-	fill_stripe_card,
-	stripe_iframe_visible,
+	pay_on_our_stripe_page,
 )
 
 
@@ -40,18 +39,13 @@ def test_checkout_stripe_4242(logged_in_page, paying_item, base_url, backend):
 	complete_shipping_step(page)
 	select_payment_method(page, "stripe")
 
-	# Visual assert : the Stripe Elements iframe must be rendered + visible.
-	assert stripe_iframe_visible(page), "Stripe Elements iframe not visible after selecting Stripe"
-
-	fill_stripe_card(page)
 	click_pay(page)
+	pay_on_our_stripe_page(page)
 
-	# Stripe needs ~8s to tokenize + 3DS + redirect.
+	# Stripe answers, our return page reads the payment and leads to the order.
 	page.wait_for_url("**/thank-you**", timeout=45_000)
 	assert "/thank-you" in page.url
 
-	# Backend assert — Stripe webshop uses the upstream make_payment which does
-	# NOT create a unified Payment Intent, so we assert on the Sales Order.
 	page.wait_for_timeout(2_000)
 	res = assert_recent_sales_order(backend, minutes=5)
 	assert res.get("ok"), f"Stripe checkout did not produce a submitted Sales Order: {res}"

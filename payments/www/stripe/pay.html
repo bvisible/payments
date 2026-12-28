@@ -1,5 +1,5 @@
 {#- //// Neoffice — added file (no upstream equivalent). The customer types her card here, in Stripe's fields, on our page.
-    //// Same look as /stripe_checkout, whose sheet it uses: the last step of a booking keeps the design of the steps before it.
+    //// The last step of a booking keeps the design of the steps before it (the sheet templates/pages/stripe_checkout.css).
     //// When the payment is not hers or not found, the shared return view says so. -#}
 {% extends "templates/web.html" %}
 
@@ -12,14 +12,14 @@
 	<div class="nb-card npay-card">
 		<span class="nb-eyebrow nb-eyebrow--muted">{{ _("Secure payment") }}</span>
 		{% if payee %}<h1 class="nb-title npay-house">{{ payee | e }}</h1>{% endif %}
-		{% if summary.title %}<p class="nb-muted npay-what">{{ summary.title | e }}{% if summary.when %}<br>{{ summary.when | e }}{% endif %}</p>{% endif %}
+		{% if summary.title %}<p class="nb-muted npay-what">{{ summary.title | e }}{% if summary.when %}<br>{{ summary.when | e }}{% endif %}</p>{% elif purpose %}<p class="nb-muted npay-what">{{ purpose | e }}</p>{% endif %}
 
 		<div class="npay-amount">
 			<span class="nb-eyebrow nb-eyebrow--muted">{{ _("Amount to pay") }}</span>
 			<span class="nb-amount">{{ amount | e }}</span>
 		</div>
 		{% if summary.hold_seconds %}
-		<p class="nb-muted npay-hold">{{ _("Your time is held for another") }} <b id="npay-hold" data-seconds="{{ summary.hold_seconds | e }}">--:--</b></p>
+		<p class="nb-muted npay-hold">{{ _("Your booking is held for another") if summary.hire else _("Your time is held for another") }} <b id="npay-hold" data-seconds="{{ summary.hold_seconds | e }}">--:--</b></p>
 		{% endif %}
 
 		{% if stripe %}
