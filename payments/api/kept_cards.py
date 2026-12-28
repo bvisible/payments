@@ -13,7 +13,8 @@ Four rules hold for every caller:
 - nobody is charged more than the amount of that text;
 - one purpose is charged once. Its payment is opened and written down before any money moves, then confirmed: a second click, or
   a click after an answer that was lost, finds that payment and can only confirm it again;
-- nothing here charges by itself: ``charge`` is called by somebody's gesture.
+- nothing here charges by itself: ``charge`` is called by somebody's gesture;
+- a card that is to go is asked back until the provider has let it go (``finish_removals``), and charged no more meanwhile.
 
 These are the functions the screens' own methods call, after they have checked who asks: none is an HTTP entry. ``ask``, ``read``,
 ``charge`` and ``remove`` commit what they have asked of the provider, whatever becomes of the request.
@@ -35,11 +36,33 @@ DOCTYPE = "Kept Card"
 PAID, REFUSED, UNKNOWN = "paid", "refused", "unknown"
 NO_ANSWER = "no_answer"
 _OPEN = ("requires_action", "processing")
+#: An agreement nobody gave a card for is closed after this long, and one pass of the sweeps takes so many cards.
+_ASKED_FOR_HOURS = 24
+_AT_A_TIME = 100
 
 
 def supports(provider: str, channel: str) -> bool:
 	"""Whether a card can be kept by this provider on this channel."""
 	return bool(resolve_driver(provider, channel).keeps_cards)
+
+
+def summary_of(name: str) -> dict:
+	"""What this card was asked for, as the app that asked says it (hook ``kept_card_summary``), `{}` when none does.
+
+	The page where the card is given reads ``payee``, ``title``, ``when``, ``lines`` (``{"label", "value"}``, what each case costs),
+	``text`` (the rule in one sentence), ``hold_seconds``, ``back_url``, ``cancelled`` (what it was for is gone) and ``next_url``:
+	where she goes once it is given."""
+	for method in frappe.get_hooks("kept_card_summary") or []:
+		try:
+			found = frappe.get_attr(method)(name)
+		except Exception:
+			frappe.log_error(
+				"Summary of a kept card failed", f"{name} hook={method}\n{frappe.get_traceback()}"
+			)
+			continue
+		if found:
+			return found
+	return {}
 
 
 def ask(
@@ -83,7 +106,7 @@ def ask(
 def read(name: str) -> str:
 	"""Ask the provider where this card is; its status here, « Asked », « Kept » or « Removed »."""
 	card = _locked(name)
-	if card.status == "Removed":
+	if card.status == "Removed" or card.removal_asked_on:
 		return card.status
 	try:
 		said = _driver(card.provider, card.channel).read_kept_card(card.provider_reference)
@@ -116,7 +139,7 @@ def charge(
 	intent = _payment_for(card, purpose)
 	if intent and intent.status in ("succeeded", "refunded"):
 		return _answer(intent)
-	if card.status != "Kept":
+	if card.status != "Kept" or card.removal_asked_on:
 		frappe.throw(_("This card is no longer kept: it cannot be charged."))
 	driver = _driver(card.provider, card.channel)
 	if intent and int(intent.amount) != int(amount):
@@ -159,15 +182,80 @@ def read_charge(intent_name: str) -> dict[str, Any]:
 	return _answer(intent)
 
 
-def remove(name: str) -> None:
-	"""Have the provider forget the card. What was accepted, and what was charged, stay written."""
+def remove(name: str) -> bool:
+	"""Have the provider forget the card, or close an agreement no card was given for; whether it is done.
+
+	It is written down before the provider is asked: one that does not answer is asked again by the scheduler until it does
+	(``finish_removals``). What was accepted, and what was charged, stay written."""
 	card = _locked(name)
 	if card.status == "Removed":
-		return
-	if card.provider_method_id:
-		_driver(card.provider, card.channel).forget_card(_method(card))
+		return True
+	if not card.removal_asked_on:
+		card.db_set("removal_asked_on", frappe.utils.now_datetime())
+		frappe.db.commit()
+		card = _locked(name)
+	try:
+		_forget(card)
+	except Exception:
+		frappe.log_error("A kept card could not be removed", f"{name}\n{frappe.get_traceback()}")
+		frappe.db.commit()
+		return False
 	_gone(card)
 	frappe.db.commit()
+	return True
+
+
+def finish_removals() -> None:
+	"""Scheduler, every five minutes: the cards asked back and not let go yet, the one asked about longest ago first."""
+	for name in _waiting({"removal_asked_on": ["is", "set"]}):
+		remove(name)
+		_seen(name)
+
+
+def read_asked() -> None:
+	"""Scheduler, every five minutes: the cards asked for and not given yet. The customer may have closed the page as she gave it;
+	an agreement left without a card for a day is closed."""
+	too_old = frappe.utils.add_to_date(None, hours=-_ASKED_FOR_HOURS)
+	for name in _waiting({"status": "Asked", "removal_asked_on": ["is", "not set"]}):
+		try:
+			if read(name) == "Asked" and frappe.db.get_value(DOCTYPE, name, "creation") < too_old:
+				remove(name)
+		except Exception:
+			# What an app does of a card that was given failed: said, and the next pass tries again
+			frappe.db.rollback()
+			frappe.log_error("A card asked for could not be followed", f"{name}\n{frappe.get_traceback()}")
+		_seen(name)
+
+
+def _waiting(filters: dict) -> list[str]:
+	before = frappe.utils.add_to_date(None, minutes=-5)
+	return frappe.get_all(
+		DOCTYPE,
+		filters={"status": ["!=", "Removed"], **filters, "modified": ["<", before]},
+		order_by="modified asc",
+		limit_page_length=_AT_A_TIME,
+		pluck="name",
+	)
+
+
+def _seen(name: str) -> None:
+	"""Asked about just now, whatever was answered: the next pass begins with the others."""
+	frappe.db.set_value(DOCTYPE, name, "modified", frappe.utils.now_datetime(), update_modified=False)
+	frappe.db.commit()
+
+
+def _forget(card) -> None:
+	"""The provider lets go of what it holds. An agreement that looks open here may have got its card a moment ago: it is read first."""
+	if not card.provider_reference:
+		return
+	driver = _driver(card.provider, card.channel)
+	method = _method(card)
+	if not method.method_id:
+		method = driver.read_kept_card(card.provider_reference)
+		if method.status == "asked":
+			return driver.close_card_request(card.provider_reference)
+	if method.method_id and method.status == "kept":
+		driver.forget_card(method)
 
 
 def _driver(provider: str, channel: str):

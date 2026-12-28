@@ -1,0 +1,44 @@
+{#- //// Neoffice — added file (no upstream equivalent). The customer gives the card that keeps her time, in Stripe's fields, on our page:
+    //// nothing is paid. The sheet and the script are those of /stripe/pay; what each case costs is said again above the fields. -#}
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+{% if view %}
+{% include "templates/includes/payment_return.html" %}
+{% else %}
+<style>{% include "templates/pages/stripe_checkout.css" %}{% include "payments/www/stripe/pay.css" %}</style>
+<div class="nb npay">
+	<div class="nb-card npay-card">
+		<span class="nb-eyebrow nb-eyebrow--muted">{{ _("Your card") }}</span>
+		{% if summary.payee %}<h1 class="nb-title npay-house">{{ summary.payee | e }}</h1>{% endif %}
+		{% if summary.title %}<p class="nb-muted npay-what">{{ summary.title | e }}{% if summary.when %}<br>{{ summary.when | e }}{% endif %}</p>{% endif %}
+
+		<div class="npay-rule">
+			<b>{{ _("Nothing is charged today.") }}</b>
+			{% for line in summary.lines or [] %}
+			<div class="npay-rule-line"><span>{{ line.label | e }}</span><b>{{ line.value | e }}</b></div>
+			{% endfor %}
+		</div>
+		{% if summary.hold_seconds %}
+		<p class="nb-muted npay-hold">{{ _("Your time is held for another") }} <b id="npay-hold" data-seconds="{{ summary.hold_seconds | e }}">--:--</b></p>
+		{% endif %}
+
+		{% if stripe %}
+		<form id="npay-form" class="npay-form" data-stripe="{{ stripe | tojson | forceescape }}">
+			<div id="npay-element" class="npay-element"></div>
+			<div id="npay-error" class="npay-outcome npay-outcome--bad" role="alert" hidden></div>
+			<button type="submit" class="nb-btn nb-btn--ink npay-submit" id="npay-submit" disabled>{{ _("Save my card") }}</button>
+			<p class="npay-note">{{ _("Your card is kept by Stripe. Its number never passes through our servers.") }}</p>
+		</form>
+		{% else %}
+		<div class="npay-outcome npay-outcome--bad" role="alert">{{ _("The page of the card cannot be opened right now. Nothing has been charged.") }}</div>
+		<a class="nb-btn nb-btn--ink npay-submit" href="">{{ _("Try again") }}</a>
+		{% endif %}
+		{% if summary.back_url %}<a class="npay-back" href="{{ summary.back_url | e }}">{{ _("Back to my booking") }}</a>{% endif %}
+	</div>
+</div>
+{% if stripe %}<script src="https://js.stripe.com/v3/"></script>{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block script %}{% if stripe %}<script>{% include "payments/www/stripe/pay.js" %}</script>{% endif %}{% endblock %}

@@ -241,6 +241,13 @@ scheduler_events["cron"]["*/5 * * * *"].append("payments.api.webhook_stripe.retr
 # //// as she paid on a site whose webhook does not arrive. Without one open, one query and no request.
 scheduler_events["cron"]["*/5 * * * *"].append("payments.integrations.stripe.web_page.read_open_payments")
 
+# //// Neoffice — the cards kept for a time that was booked (payments/api/kept_cards.py): one given as the page was closed is read, and
+# //// one asked back is asked again until its provider has let it go. Without any, two queries and no request.
+scheduler_events["cron"]["*/5 * * * *"] += [
+	"payments.api.kept_cards.read_asked",
+	"payments.api.kept_cards.finish_removals",
+]
+
 # //// Neoffice — the payment account opened from the ERP (payments/api/wallee_account.py): while Wallee examines it,
 # //// ask Neoservice's hub every ten minutes where it stands, and set the site up the day it is active. Without an
 # //// account on its way it reads one value and stops.

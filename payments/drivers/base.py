@@ -149,7 +149,7 @@ class PaymentProviderBase(ABC):
 	#: ``provider_name`` field of the corresponding ``Payment Provider`` record.
 	name: str = ""
 
-	def __init__(self, provider_doc) -> None:  # noqa: ANN001 (Document is dynamic)
+	def __init__(self, provider_doc) -> None:
 		self.provider_doc = provider_doc
 
 	@abstractmethod
@@ -201,7 +201,7 @@ class PaymentDriverBase(ABC):
 		self,
 		provider: PaymentProviderBase,
 		channel: PaymentChannelBase,
-		settings_doc=None,  # noqa: ANN001
+		settings_doc=None,
 	) -> None:
 		self.provider = provider
 		self.channel = channel
@@ -257,6 +257,10 @@ class PaymentDriverBase(ABC):
 
 	def read_kept_card(self, reference: str) -> KeptMethod:
 		"""What came of this agreement: the card given, or none yet."""
+		raise NotImplementedError(f"{self.code} does not keep cards")
+
+	def close_card_request(self, reference: str) -> None:
+		"""Take back an agreement no card was given for: its page keeps none from then on. Raises when it cannot be done."""
 		raise NotImplementedError(f"{self.code} does not keep cards")
 
 	def open_charge(self, request: IntentRequest, card: KeptMethod) -> DriverResponse:

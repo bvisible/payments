@@ -58,7 +58,7 @@ def summary_of(intent) -> dict | None:
 	for method in frappe.get_hooks("payment_return_summary") or []:
 		try:
 			found = frappe.get_attr(method)(intent.name)
-		except Exception:  # noqa: BLE001 - the page says less, it never fails
+		except Exception:
 			frappe.log_error(
 				"Payment return summary failed",
 				f"intent={intent.name} hook={method}\n{frappe.get_traceback()}",
@@ -158,12 +158,12 @@ def present(
 	context.no_breadcrumbs = 1
 
 
-def refuse(context, why: str) -> None:
+def refuse(context, why: str, title: str | None = None) -> None:
 	"""The view of a payment link that opens no payment: why, and nothing to press but the way back."""
 	context.view = {
 		"kind": "not_found",
 		"tone": TONES["not_found"],
-		"title": _("There is nothing to pay here"),
+		"title": title or _("There is nothing to pay here"),
 		"text": why,
 		"primary": {"label": _("Back to the site"), "url": "/"},
 	}
@@ -179,7 +179,8 @@ def _appointment_now(summary: dict | None) -> str:
 	confirmation already sent (maintenance#2981). An appointment paid online is now held until its money comes; one that stands
 	and has only its payment left (an invoice of the office paid by its link) is said booked.
 	"""
-	if not summary:
+	if not summary or summary.get("owed"):
+		# What is owed for an appointment that is over (a fee) says nothing of the appointment
 		return ""
 	if summary.get("hire"):
 		return " " + (
@@ -208,7 +209,7 @@ def _words(
 	hire = bool((summary or {}).get("hire"))
 
 	if kind == "success":
-		if summary:
+		if summary and not summary.get("owed"):
 			first = summary.get("first_name")
 			words = {
 				"title": _("Your booking is confirmed") if hire else _("Your appointment is confirmed"),

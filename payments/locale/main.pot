@@ -5453,3 +5453,69 @@ msgstr ""
 #, python-brace-format
 msgid "{0} or TWINT"
 msgstr ""
+
+#: payments/payments/doctype/kept_card/kept_card.json:189
+msgid "Removal asked on"
+msgstr ""
+
+#: payments/payments/doctype/kept_card/kept_card.json:186
+msgid "From then on nothing is charged. The provider is asked again every five minutes until it has let the card go."
+msgstr ""
+
+#: payments/www/stripe/card.html:12
+#: payments/www/stripe/card.py:46
+msgid "Your card"
+msgstr ""
+
+#: payments/www/stripe/card.html:17
+msgid "Nothing is charged today."
+msgstr ""
+
+#: payments/www/stripe/card.html:30
+msgid "Save my card"
+msgstr ""
+
+#: payments/www/stripe/card.html:31
+msgid "Your card is kept by Stripe. Its number never passes through our servers."
+msgstr ""
+
+#: payments/www/stripe/card.html:34
+#: payments/www/stripe/card.py:83
+msgid "The page of the card cannot be opened right now. Nothing has been charged."
+msgstr ""
+
+#: payments/www/stripe/card.html:37
+msgid "Back to my booking"
+msgstr ""
+
+#: payments/www/stripe/card.py:30
+msgid "This link only works in the browser where the card was asked for."
+msgstr ""
+
+#: payments/www/stripe/card.py:61
+msgid "Nothing was charged. You can close this page."
+msgstr ""
+
+#: payments/www/stripe/card.py:63
+msgid "Nothing was charged."
+msgstr ""
+
+#: payments/www/stripe/card.py:81
+msgid "One moment..."
+msgstr ""
+
+#: payments/www/stripe/card.py:82
+msgid "Your card was not accepted. Nothing has been charged."
+msgstr ""
+
+#: payments/www/stripe/card.py:31
+msgid "We cannot find this page"
+msgstr ""
+
+#: payments/www/stripe/card.py:61
+msgid "Your card is kept"
+msgstr ""
+
+#: payments/www/stripe/card.py:63
+msgid "No card is needed any more"
+msgstr ""

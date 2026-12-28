@@ -36,3 +36,25 @@
 	color: var(--nb-muted, #6b6156);
 	text-decoration: underline;
 }
+
+/* A card to keep (www/stripe/card.html): what each case costs, above the fields */
+.npay-rule {
+	padding: 0.9rem 1rem;
+	border: 1.5px solid var(--nb-ink, #141414);
+	border-radius: var(--nb-radius-sm, 10px);
+	text-align: left;
+}
+
+.npay-rule-line {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 0.55rem;
+	padding-top: 0.55rem;
+	border-top: 1px solid var(--nb-sand, #e8ddd0);
+}
+
+.npay-rule-line b {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}

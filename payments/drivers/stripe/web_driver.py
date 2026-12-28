@@ -169,17 +169,40 @@ class StripeWebDriver(StripeTerminalDriver):
 			answer.error_code = None
 		return answer
 
-	def for_the_page(self, provider_intent_id: str) -> dict[str, Any]:
+	def for_the_page(self, provider_intent_id: str, card_refused_for: str | None = None) -> dict[str, Any]:
 		"""What our page needs to draw Stripe's fields: ``status``, ``client_secret``, ``publishable_key``, and whether it takes
-		several ways of paying. Raises what Stripe raises. The secret is read when the page is, and kept nowhere."""
+		several ways of paying. Raises what Stripe raises. The secret is read when the page is, and kept nowhere.
+
+		``card_refused_for`` names the company whose charge of a kept card was refused: she pays that same payment here, and may do it
+		with TWINT where the house takes it, though the charge itself could only be by card."""
 		assert isinstance(self.provider, StripeProvider)
 		pi = self._stripe.PaymentIntent.retrieve(provider_intent_id, api_key=self._api_key)
+		if card_refused_for is not None:
+			pi = self._with_twint(pi, card_refused_for or None)
 		return {
 			"status": self._fsm_status(pi),
 			"client_secret": pi.client_secret,
 			"publishable_key": self.provider.publishable_key,
 			"several_ways": len(pi.payment_method_types) > 1,
 		}
+
+	def _with_twint(self, pi, company: str | None):
+		"""The same payment, TWINT added to it where the house takes it; as it was when Stripe says no."""
+		provider = self.provider.provider_doc.name
+		if (
+			twint.METHOD in pi.payment_method_types
+			or pi.status != "requires_payment_method"
+			or not twint.fits(pi.amount, pi.currency)
+			or not twint.is_taken(provider, company)
+		):
+			return pi
+		try:
+			return self._stripe.PaymentIntent.modify(
+				pi.id, api_key=self._api_key, payment_method_types=[*pi.payment_method_types, twint.METHOD]
+			)
+		except self._stripe.error.InvalidRequestError as exc:
+			twint.refused(provider, str(exc))
+			return pi
 
 	# ------------------------------------------------------------------------
 	# A card kept, and charged later
@@ -219,6 +242,13 @@ class StripeWebDriver(StripeTerminalDriver):
 			expiry_month=card.exp_month,
 			expiry_year=card.exp_year,
 		)
+
+	def close_card_request(self, reference: str) -> None:
+		try:
+			self._stripe.SetupIntent.cancel(reference, api_key=self._api_key)
+		except self._stripe.error.InvalidRequestError:
+			if self._stripe.SetupIntent.retrieve(reference, api_key=self._api_key).status != "canceled":
+				raise
 
 	def for_the_card_page(self, reference: str) -> dict[str, Any]:
 		"""What a page needs to draw Stripe's fields for a card to keep, as :meth:`for_the_page` for a payment."""

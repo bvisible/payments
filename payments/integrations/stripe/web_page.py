@@ -3,7 +3,7 @@
 # //// who may open which payment, and what its answer does to the Payment Intent.
 # Copyright (c) 2026, Neoffice and contributors
 # License: MIT. See LICENSE
-"""The pages of a payment by Stripe: their address, who may open them, and reading the payment again."""
+"""The pages of a payment by Stripe, and of a card to keep: their address, who may open them, and reading the payment again."""
 
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ import frappe
 from payments.drivers.stripe.web_driver import CHANNEL
 
 PAY_PAGE, RETURN_PAGE = "/stripe/pay", "/stripe/success"
+#: Where a card to keep is given (www/stripe/card.py)
+CARD_PAGE = "/stripe/card"
 
 #: The least time between two reads of one payment by its return page, just under the page's own reload.
 _READ_GAP_SECONDS = 2
@@ -45,6 +47,31 @@ def asked_for():
 	except frappe.PermissionError:
 		frappe.clear_messages()
 		return None
+
+
+def card_address(card: str, **more) -> str:
+	"""The address of the page where this card is given, with the token that opens it."""
+	query = {"card": card, "access_token": _card_token(card), **more}
+	return frappe.utils.get_url(f"{CARD_PAGE}?{urlencode(query)}")
+
+
+def card_asked_for() -> str | None:
+	"""The Kept Card the address names, or None: not one of these, or not this browser's."""
+	import hmac
+
+	card, token = frappe.form_dict.get("card"), frappe.form_dict.get("access_token")
+	if not (isinstance(card, str) and isinstance(token, str)):
+		return None
+	if not hmac.compare_digest(token.encode(), _card_token(card).encode()):
+		return None
+	return frappe.db.get_value("Kept Card", {"name": card, "channel": CHANNEL}, "name")
+
+
+def _card_token(card: str) -> str:
+	from payments.api.intent_access import web_access_token
+
+	# A payment and a card never open each other's page
+	return web_access_token(f"Kept Card {card}")
 
 
 def is_released(intent, summary: dict | None = None) -> bool:
