@@ -101,6 +101,8 @@
   };
   const fields = elements.create("payment", {
     layout: settings.several_ways ? lines : "tabs",
+    // Left to itself, Stripe puts TWINT above the card on one page and under it on the next
+    paymentMethodOrder: ["card", "twint"],
     wallets: { link: "never" },
   });
   if (settings.refused) say(settings.messages.failed);
