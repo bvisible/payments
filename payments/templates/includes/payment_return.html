@@ -82,7 +82,7 @@
 
 	{% if s and v.kind in ("success", "pending", "unconfirmed") %}
 	<div class="pr-card">
-		<div class="pr-head"><h2>{{ (s.title)|e }}</h2>{% if v.kind == "success" %}<span class="pr-pill"><i></i>{{ _("Confirmed") }}</span>{% endif %}</div>
+		<div class="pr-head"><h2>{{ (s.title)|e }}</h2>{# A fee paid after the fact confirms no appointment. -#}{% if v.kind == "success" and not s.owed %}<span class="pr-pill"><i></i>{{ _("Confirmed") }}</span>{% endif %}</div>
 		{% if s.when %}<div class="pr-when">{{ (s.when)|e }}</div>{% endif %}
 		{% for step in s.steps or [] %}
 		<div class="pr-step">
