@@ -10,7 +10,7 @@ from __future__ import annotations
 import frappe
 from frappe import _
 
-from payments.integrations.stripe.web_page import RETURN_PAGE, address, asked_for
+from payments.integrations.stripe.web_page import RETURN_PAGE, address, asked_for, is_released
 from payments.utils.payment_return import money, present, summary_of
 
 no_cache = 1
@@ -27,7 +27,7 @@ def get_context(context):
 
 	summary = summary_of(intent) or {}
 	closed = intent.status in ("succeeded", "canceled", "refunded") or not intent.provider_intent_id
-	if closed or summary.get("cancelled") or summary.get("settled"):
+	if closed or is_released(intent, summary):
 		_go_to_the_return_page(intent)
 
 	context.title = _("Payment")

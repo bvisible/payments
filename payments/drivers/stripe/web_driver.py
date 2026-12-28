@@ -39,6 +39,12 @@ CHANNEL = "stripe_web"
 #: and what is paid here is a place held for a few minutes.
 DEFAULT_METHODS = ("card",)
 
+#: The currencies Stripe does not count in hundredths. Every amount here is in hundredths: 1000 yen would be charged 100 000.
+#: https://docs.stripe.com/currencies#zero-decimal and #three-decimal
+NOT_IN_HUNDREDTHS = frozenset(
+	"BIF CLP DJF GNF JPY KMF KRW MGA PYG RWF UGX VND VUV XAF XOF XPF BHD JOD KWD OMR TND".split()
+)
+
 
 def _key(intent_name: str, body: dict[str, Any]) -> str:
 	"""The key under which Stripe answers the same request twice with one payment. It holds this site too: two sites on one
@@ -87,6 +93,12 @@ class StripeWebDriver(StripeTerminalDriver):
 				status="failed",
 				error_code="no_publishable_key",
 				error_message=f"Payment Provider {self.provider.provider_doc.name} has no publishable key: Stripe's fields cannot be drawn",
+			)
+		if request.currency.upper() in NOT_IN_HUNDREDTHS:
+			return DriverResponse(
+				status="failed",
+				error_code="currency_not_supported",
+				error_message=f"{request.currency} is not counted in hundredths: nothing is asked of Stripe",
 			)
 		body = {
 			"amount": int(request.amount),
@@ -189,6 +201,8 @@ class StripeWebDriver(StripeTerminalDriver):
 
 	def open_charge(self, request: IntentRequest, card: KeptMethod) -> DriverResponse:
 		"""See the base class: a PaymentIntent that names the card and is not confirmed."""
+		if request.currency.upper() in NOT_IN_HUNDREDTHS:
+			raise ValueError(f"{request.currency} is not counted in hundredths: nothing is asked of Stripe")
 		body = {
 			"amount": int(request.amount),
 			"currency": request.currency.lower(),

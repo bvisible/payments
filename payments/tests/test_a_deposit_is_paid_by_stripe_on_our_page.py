@@ -21,6 +21,7 @@ from payments.api import webhook_stripe
 from payments.api.intent import cancel_intent, create_intent
 from payments.api.intent_access import web_access_token
 from payments.api.refunds import give_back
+from payments.drivers.base import IntentRequest
 from payments.drivers.registry import resolve_driver
 from payments.integrations.stripe import web_page
 from payments.setup.payment_channels import provision_payment_channels
@@ -208,6 +209,13 @@ class TestThePaymentIsOpenedOnOurPage(_StripeOnlineCase):
 		self.assertEqual(frappe.db.get_value("Payment Intent", intent, "error_code"), "no_publishable_key")
 		self.assertEqual(self.stripe.asked, [])
 
+	def test_a_currency_stripe_does_not_count_in_hundredths_is_not_asked_for(self):
+		"""1000 yen are 100 000 here: Stripe would charge a hundred times the price."""
+		driver = resolve_driver(PROVIDER, CHANNEL)
+		answer = driver.create_intent(IntentRequest(intent_name="_T yen", amount=100000, currency="JPY"))
+		self.assertEqual((answer.status, answer.error_code), ("failed", "currency_not_supported"))
+		self.assertEqual(self.stripe.asked, [])
+
 	def test_the_binding_says_what_else_the_page_takes(self):
 		binding = frappe.db.get_value("Provider Channel Settings", {"provider": PROVIDER}, "name")
 		frappe.db.set_value(
@@ -332,6 +340,41 @@ class TestThePaymentsLeftOpen(_StripeOnlineCase):
 		intent = self.opened(minutes_ago=60)
 		web_page.read_open_payments()
 		self.assertEqual(self.status_of(intent), "requires_action")
+
+	def test_the_place_given_back_it_is_closed_at_stripe(self):
+		"""A tab left open would still take her card."""
+		intent = self.opened(minutes_ago=6)
+		with patch("payments.utils.payment_return.summary_of", return_value={"cancelled": True}):
+			web_page.read_open_payments()
+		self.assertEqual((self.status_of(intent), self.at_stripe(intent).status), ("canceled", "canceled"))
+
+	def test_an_invoice_paid_at_the_counter_is_not_paid_again(self):
+		invoice = frappe.get_doc(
+			{
+				"doctype": "Sales Invoice",
+				"name": "_T paid at the counter",
+				"docstatus": 1,
+				"outstanding_amount": 0,
+			}
+		)
+		invoice.db_insert()
+		self.addCleanup(frappe.db.commit)
+		self.addCleanup(frappe.db.delete, "Sales Invoice", {"name": invoice.name})
+		intent = self.opened(minutes_ago=6)
+		paid = {"reference_doctype": "Sales Invoice", "reference_name": invoice.name}
+		frappe.db.set_value("Payment Intent", intent, paid, update_modified=False)
+		self.assertEqual(self.visit("pay", intent), "/stripe/success")
+		web_page.read_open_payments()
+		self.assertEqual((self.status_of(intent), self.at_stripe(intent).status), ("canceled", "canceled"))
+
+	def test_each_has_its_turn_however_many_are_left_open(self):
+		old, _open, new = (self.opened(minutes_ago=minutes) for minutes in (90, 60, 30))
+		for intent in (old, new):
+			self.at_stripe(intent).status = "succeeded"
+		with patch.object(web_page, "_AT_A_TIME", 1):
+			for _pass in range(3):
+				web_page.read_open_payments()
+		self.assertEqual([self.status_of(intent) for intent in (old, new)], ["succeeded", "succeeded"])
 
 	def test_stripe_out_of_reach_changes_nothing(self):
 		intent = self.opened(minutes_ago=25 * 60)

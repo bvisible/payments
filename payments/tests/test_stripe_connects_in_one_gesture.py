@@ -138,6 +138,47 @@ class TestStripeConnects(FrappeTestCase):
 			(card,) = [p for p in payment_settings.get_overview()["providers"] if p["key"] == "stripe"]
 		self.assertEqual((card["mode"], card["route"]), ("test", "/app/stripe-setup-wizard"))
 
+	def a_reader_and_a_shop(self, reader_key: str, *shop_keys: str) -> None:
+		"""A card reader whose keys were written by hand, and the shop's own keys."""
+		frappe.get_doc(
+			{
+				"doctype": "Payment Provider",
+				"provider_name": "stripe",
+				"display_label": "Stripe",
+				"driver_class": "payments.drivers.stripe.terminal_driver.StripeTerminalDriver",
+				"mode": "test",
+				"enabled": 1,
+				"credentials_json": frappe.as_json({"secret_key": reader_key}),
+			}
+		).insert(ignore_permissions=True)
+		shop = frappe.get_doc({"doctype": "Stripe Settings", "gateway_name": "_T shop"})
+		shop.update({"publishable_key": shop_keys[0], "secret_key": shop_keys[1]})
+		shop.flags.laid_down_by_setup = True
+		shop.insert(ignore_permissions=True)
+
+	def reader_key(self) -> str:
+		return StripeProvider(frappe.get_doc("Payment Provider", "stripe")).secret_key
+
+	def test_the_shops_keys_never_take_the_place_of_a_readers_on_another_account(self):
+		"""The reader would stop, and nothing it took could go back any more."""
+		self.a_reader_and_a_shop(f"sk_test_{OTHER}sec", PK, SK)
+		answer = self.connect()
+		self.assertFalse(answer["ok"])
+		self.assertIn("Another Stripe account", answer["error"])
+		self.assertEqual(self.reader_key(), f"sk_test_{OTHER}sec")
+		self.assertTrue(self.connect(PK, SK)["ok"], "pasted, the two keys are what the merchant wants")
+		self.assertEqual(self.reader_key(), SK)
+
+	def test_a_reader_that_works_for_real_is_not_put_on_test_keys(self):
+		self.a_reader_and_a_shop(f"sk_live_{ACCOUNT}sec", PK, SK)
+		self.assertFalse(self.connect()["ok"])
+		self.assertEqual(self.reader_key(), f"sk_live_{ACCOUNT}sec")
+
+	def test_a_reader_on_the_shops_own_account_takes_its_keys(self):
+		self.a_reader_and_a_shop(f"sk_test_{ACCOUNT}another", PK, SK)
+		self.assertTrue(self.connect()["ok"])
+		self.assertEqual(self.reader_key(), SK)
+
 	def test_connecting_again_doubles_nothing(self):
 		self.connect(PK, SK)
 		self.connect(PK, "")

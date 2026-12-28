@@ -10,6 +10,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from payments.api import intent as intent_api
+from payments.api.refunds import give_back
 from payments.drivers.base import DriverResponse
 from payments.drivers.mock_driver import MockDriver
 from payments.drivers.payrexx.web_driver import _paid_transaction_id
@@ -107,6 +108,17 @@ class TestWhatIsLeft(FrappeTestCase):
 		read.assert_called_once()
 		self.assertEqual(read.call_args.kwargs, {"already": 400})
 		self.assertEqual(self.stands(), ("refunded", 500))
+
+	def test_a_lost_part_closed_by_the_providers_event_leaves_the_rest(self):
+		"""The answer of the first part is lost, then the event closes the payment without a word on how much went back."""
+		with (
+			patch.object(MockDriver, "refund", side_effect=ConnectionError),
+			patch.object(MockDriver, "read_refund", return_value=None),
+		):
+			self.assertEqual(give_back(self.intent, 400, "the first"), "unknown")
+		frappe.get_doc("Payment Intent", self.intent).transition_to("refunded", event_source="webhook")
+		self.assertEqual(give_back(self.intent, 600, "the second"), "refunded")
+		self.assertEqual(self.stands(), ("refunded", 1000))
 
 	def test_a_save_that_read_it_before_puts_nothing_back(self):
 		stale = frappe.get_doc("Payment Intent", self.intent)

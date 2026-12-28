@@ -105,6 +105,18 @@ def _what_is_wrong(publishable: str, secret: str) -> str | None:
 	return None
 
 
+def _another_account_works_here(provider, secret: str) -> str | None:
+	"""Why the shop's keys, which nobody pasted, may not take the place of the provider's own: a card reader set up by hand may work
+	on another Stripe account, or for real while the shop is on test keys. It would stop, and its payments could not go back."""
+	own = provider and provider.get_credentials()
+	if not own or own.get("stripe_settings") or own.get("secret_key") in (None, "", secret):
+		return None
+	same_account = _account_of(own["secret_key"]) and _account_of(own["secret_key"]) == _account_of(secret)
+	if same_account and _mode_of(own["secret_key"]) == _mode_of(secret):
+		return None
+	return _("Another Stripe account is already in use here: paste the two keys to use")
+
+
 def _what_stripe_refuses(secret: str) -> str | None:
 	import stripe
 
@@ -130,7 +142,11 @@ def connect(publishable_key: str | None = None, secret_key: str | None = None) -
 	settings = _settings(provider)
 	publishable = (publishable_key or "").strip() or (settings and settings.publishable_key) or ""
 	secret = (secret_key or "").strip() or _secret_of(settings)
-	problem = _what_is_wrong(publishable, secret) or _what_stripe_refuses(secret)
+	problem = (
+		_what_is_wrong(publishable, secret)
+		or (not (secret_key or "").strip() and _another_account_works_here(provider, secret))
+		or _what_stripe_refuses(secret)
+	)
 	if problem:
 		return {"ok": False, "error": _("{0}. Nothing was changed.").format(problem), **get_status()}
 

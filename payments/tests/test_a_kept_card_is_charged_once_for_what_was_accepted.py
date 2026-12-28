@@ -286,6 +286,18 @@ class TestAnAnswerIsLost(_KeptCardCase):
 		self.assertEqual(self.charge(card)["status"], kept_cards.PAID)
 		self.assertEqual((len(self.stripe.confirmed), len(self.stripe.payments)), (1, 1))
 
+	def test_a_payment_opened_long_ago_is_read_too(self):
+		"""Refused the day she did not come, charged again ten days later: the payment is the same one."""
+		card = self.card()
+		with patch("stripe.PaymentIntent.retrieve", side_effect=stripe.error.APIConnectionError("no answer")):
+			intent = self.charge(card, says="paid, answer lost")["intent"]
+		then = frappe.utils.add_to_date(None, days=-10)
+		frappe.db.set_value(
+			"Payment Intent", intent, {"creation": then, "modified": then}, update_modified=False
+		)
+		web_page.read_open_payments()
+		self.assertEqual(self.states(card), ["succeeded"])
+
 	def test_nothing_was_taken_the_sweep_says_so_and_leaves_her_the_page(self):
 		card = self.card()
 		answer = self.charge(card, says="lost")
