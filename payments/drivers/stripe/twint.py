@@ -119,14 +119,17 @@ def named_methods(provider: str) -> list[str]:
 	return list((binding.get_config() if binding else {}).get("payment_methods") or [])
 
 
-def choose(provider: str, on: bool) -> None:
-	"""Take TWINT on this page, or leave the card alone: the choice of the Payment settings."""
+def choose(provider: str, on: bool, company: str | None = None) -> None:
+	"""Take TWINT on this page, or leave the card alone: the choice of the Payment settings.
+
+	It is written where it would not come by itself: beside a way that stays offered, such as a tile « Payrexx » that shows every
+	means of its account."""
 	binding = _binding(provider)
 	if not binding:
 		return
 	config = binding.get_config()
 	named = [method for method in config.pop("payment_methods", None) or ["card"] if method != METHOD]
-	if on and named != ["card"]:
+	if on and (named != ["card"] or other_way(company)):
 		named.append(METHOD)
 	if not on or METHOD in named:
 		config["payment_methods"] = named
