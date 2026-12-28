@@ -53,7 +53,17 @@ def get_context(context):
 
 def _go_on(context, name: str) -> None:
 	"""Nothing is asked here any more: on to the page that says what came of it, read after the card was."""
-	address = kept_cards.summary_of(name).get("next_url")
+	summary = kept_cards.summary_of(name)
+	address = summary.get("next_url")
+	if summary.get("cancelled") and not summary.get("charged"):
+		# The time ran out while she typed, or she cancelled since: back at the first step without a word, she could not know which
+		refuse(
+			context,
+			_("Nothing was charged."),
+			title=_("This time is no longer held"),
+			primary={"label": _("Choose another time"), "url": address or "/"},
+		)
+		return
 	if address:
 		frappe.local.flags.redirect_location = address
 		raise frappe.Redirect

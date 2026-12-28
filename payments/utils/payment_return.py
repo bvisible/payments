@@ -158,14 +158,14 @@ def present(
 	context.no_breadcrumbs = 1
 
 
-def refuse(context, why: str, title: str | None = None) -> None:
-	"""The view of a payment link that opens no payment: why, and nothing to press but the way back."""
+def refuse(context, why: str, title: str | None = None, primary: dict | None = None) -> None:
+	"""The view of a payment link that opens no payment: why, and nothing to press but the way back (`primary`: `{label, url}`)."""
 	context.view = {
 		"kind": "not_found",
 		"tone": TONES["not_found"],
 		"title": title or _("There is nothing to pay here"),
 		"text": why,
-		"primary": {"label": _("Back to the site"), "url": "/"},
+		"primary": primary or {"label": _("Back to the site"), "url": "/"},
 	}
 	context.title = context.view["title"]
 	context.show_page_header = False
