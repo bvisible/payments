@@ -145,8 +145,20 @@ def _settle(intent_name: str, refund: dict[str, Any]) -> str:
 	said = intent_api.read_refund(intent_name, refund["amount"], **_after(refund["already"]))
 	if said not in (REFUNDED, NONE):
 		return UNKNOWN
+	if said == REFUNDED:
+		_count(intent_name, refund)
 	_keep(intent_name, None)
 	return said
+
+
+def _count(intent_name: str, refund: dict[str, Any]) -> None:
+	"""Write how much went back on a payment its provider's event has closed meanwhile: the event does not say it, and what is left
+	of the payment could not go back any more."""
+	payment = _locked(intent_name)
+	if payment.status == "refunded" and not payment.refunded_amount and not refund["already"]:
+		frappe.get_doc("Payment Intent", intent_name).gave_back(
+			refund["amount"], event_source="poll", payload_excerpt="refund -> closed by the provider's event"
+		)
 
 
 def _locked(intent_name: str):

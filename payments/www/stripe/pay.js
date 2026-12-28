@@ -67,6 +67,16 @@
 	fields.on("change", () => say(""));
 	fields.mount("#npay-element");
 
+	// This page may have been open for long: paid at the counter meanwhile, or the time given back, its own address leads elsewhere
+	const nothing_left_to_pay = async () => {
+		try {
+			const page_now = await fetch(window.location.href, { redirect: "manual", cache: "no-store" });
+			return page_now.type === "opaqueredirect";
+		} catch (e) {
+			return false;
+		}
+	};
+
 	form.addEventListener("submit", async (event) => {
 		event.preventDefault();
 		if (button.disabled) return;
@@ -74,11 +84,16 @@
 		set_busy(true);
 		let answer;
 		try {
-			answer = await stripe.confirmPayment({
-				elements,
-				confirmParams: { return_url: settings.return_url },
-				redirect: "if_required",
-			});
+			// The fields are read first, while the click still counts: a wallet opens its own window only from a click
+			answer = await elements.submit();
+			if (!answer.error) {
+				if (await nothing_left_to_pay()) return window.location.reload();
+				answer = await stripe.confirmPayment({
+					elements,
+					confirmParams: { return_url: settings.return_url },
+					redirect: "if_required",
+				});
+			}
 		} catch (e) {
 			answer = { error: {} };
 		}

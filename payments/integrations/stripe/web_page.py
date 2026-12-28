@@ -19,6 +19,8 @@ PAY_PAGE, RETURN_PAGE = "/stripe/pay", "/stripe/success"
 _READ_GAP_SECONDS = 2
 #: A payment nobody finished is closed after this long: its page would take the money of a place given back long ago.
 _OPEN_FOR_HOURS = 24
+#: How many payments one pass of the sweep reads; the next pass begins with the others.
+_AT_A_TIME = 100
 _OPEN = ("requires_action", "processing")
 
 
@@ -45,12 +47,22 @@ def asked_for():
 		return None
 
 
-def is_released(intent) -> bool:
-	"""What this payment was for is gone, or paid by another attempt: its page takes no more money."""
+def is_released(intent, summary: dict | None = None) -> bool:
+	"""What this payment was for is gone, or paid another way (at the till, by another attempt): its page takes no more money."""
 	from payments.utils.payment_return import summary_of
 
-	summary = summary_of(intent) or {}
-	return bool(summary.get("cancelled") or summary.get("settled"))
+	if summary is None:
+		summary = summary_of(intent) or {}
+	if summary.get("cancelled") or summary.get("settled"):
+		return True
+	if intent.reference_doctype != "Sales Invoice":
+		return False
+	invoice = frappe.db.get_value(
+		"Sales Invoice", intent.reference_name, ["docstatus", "outstanding_amount"], as_dict=True
+	)
+	return bool(
+		invoice and (invoice.docstatus == 2 or (invoice.docstatus == 1 and invoice.outstanding_amount <= 0))
+	)
 
 
 def read_again(intent, event_source: str) -> str | None:
@@ -62,11 +74,14 @@ def read_again(intent, event_source: str) -> str | None:
 		return None
 	if answer.status == "requires_action":
 		# Not paid. One that was being confirmed and came back refused is closed: while it is `processing`, the booking opens no
-		# other payment for the same place.
-		if intent.status == "processing":
+		# other payment for the same place. So is one that has nothing left to pay: a tab left open would still take a card.
+		reason = "refused_while_processing" if intent.status == "processing" else None
+		if not reason and not intent.kept_card and is_released(intent):
+			reason = "released"
+		if reason:
 			from payments.api.intent import cancel_intent
 
-			return cancel_intent(intent.name, reason="refused_while_processing")["status"]
+			return cancel_intent(intent.name, reason=reason)["status"]
 		return answer.status
 	if answer.status != intent.status:
 		# Under lock: the webhook may be taking the same payment right now
@@ -89,6 +104,8 @@ def read_for_the_page(intent) -> str | None:
 	frappe.cache.set_value(key, 1, expires_in_sec=_READ_GAP_SECONDS)
 	try:
 		said = read_again(intent, "redirect")
+		# A page is a GET, which Frappe rolls back: what was closed at Stripe is closed here too
+		frappe.db.commit()
 	except Exception:
 		frappe.db.rollback()
 		frappe.log_error("Stripe: a payment could not be read by its return page", frappe.get_traceback())
@@ -98,38 +115,47 @@ def read_for_the_page(intent) -> str | None:
 
 
 def read_open_payments() -> None:
-	"""Scheduler, every five minutes: the payments left open are read again, and those nobody finished in a day are closed.
+	"""Scheduler, every five minutes: the payments left open are read again. Those with nothing left to pay are closed, and those
+	nobody finished in a day.
 
 	The charge of a kept card is read too, and stays open: no place is held behind it, and its owner may still pay it herself."""
 	from payments.api.intent import cancel_intent
 	from payments.api.kept_cards import read_charge
 
 	now = frappe.utils.now_datetime()
-	for row in frappe.get_all(
-		"Payment Intent",
-		filters={
-			"channel": CHANNEL,
-			"status": ["in", _OPEN],
-			"provider_intent_id": ["is", "set"],
-			"creation": [">", frappe.utils.add_to_date(now, days=-7)],
-			"modified": ["<", frappe.utils.add_to_date(now, minutes=-5)],
-		},
-		fields=["name", "creation", "kept_card"],
-		order_by="creation desc",
-		limit_page_length=100,
-	):
+	for row in _left_open(now):
 		try:
 			if row.kept_card:
 				read_charge(row.name)
-				continue
-			intent = frappe.get_doc("Payment Intent", row.name)
-			said = read_again(intent, "poll")
-			too_old = row.creation < frappe.utils.add_to_date(now, hours=-_OPEN_FOR_HOURS)
-			if said == "requires_action" and too_old:
-				cancel_intent(row.name, reason="left_unpaid")
-			frappe.db.commit()
+			else:
+				said = read_again(frappe.get_doc("Payment Intent", row.name), "poll")
+				too_old = row.creation < frappe.utils.add_to_date(now, hours=-_OPEN_FOR_HOURS)
+				if said == "requires_action" and too_old:
+					cancel_intent(row.name, reason="left_unpaid")
 		except Exception:
 			frappe.db.rollback()
 			frappe.log_error(
 				"Stripe: an open payment could not be read", f"{row.name}\n{frappe.get_traceback()}"
 			)
+		# Read just now, whatever was answered: the next pass begins with the others
+		frappe.db.set_value("Payment Intent", row.name, "modified", now, update_modified=False)
+		frappe.db.commit()
+
+
+def _left_open(now) -> list:
+	"""The payments to read, the one read longest ago first: those of the week, and any charge nobody answered for."""
+	from payments.api.kept_cards import NO_ANSWER
+
+	return frappe.get_all(
+		"Payment Intent",
+		filters={
+			"channel": CHANNEL,
+			"status": ["in", _OPEN],
+			"provider_intent_id": ["is", "set"],
+			"modified": ["<", frappe.utils.add_to_date(now, minutes=-5)],
+		},
+		or_filters={"creation": [">", frappe.utils.add_to_date(now, days=-7)], "error_code": NO_ANSWER},
+		fields=["name", "creation", "kept_card"],
+		order_by="modified asc",
+		limit_page_length=_AT_A_TIME,
+	)
