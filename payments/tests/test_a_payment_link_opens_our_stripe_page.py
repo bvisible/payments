@@ -105,6 +105,9 @@ class _ALinkCase(_StripeOnlineCase):
 					"reference_name": self.invoice.name,
 				}
 			).insert()
+			# The flag, not the field, stops ERPNext from printing and mailing the request on submit
+			# (the print view needs a web request that a test run does not have).
+			request.flags.mute_email = True
 			request.submit()
 		frappe.db.commit()
 		return request
