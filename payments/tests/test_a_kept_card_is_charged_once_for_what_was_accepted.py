@@ -10,6 +10,7 @@ import inspect
 from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import frappe
 import stripe
@@ -71,6 +72,13 @@ class CardsAtStripe(StripeDouble):
 			raise stripe.error.APIConnectionError("no answer")
 		return self.agreements[name]
 
+	def close_agreement(self, name, **_kwargs):
+		if self.down:
+			raise stripe.error.APIConnectionError("no answer")
+		if self.agreements[name].status in ("succeeded", "canceled"):
+			raise stripe.error.InvalidRequestError("unexpected state", None)
+		self.agreements[name].status = "canceled"
+
 	def confirm(self, name, payment_method=None, off_session=None, **_kwargs):
 		payment = self.payments[name]
 		if payment.status == "succeeded":
@@ -104,6 +112,7 @@ class CardsAtStripe(StripeDouble):
 			patch("stripe.Customer.create", self.customer),
 			patch("stripe.SetupIntent.create", self.agreement),
 			patch("stripe.SetupIntent.retrieve", self.read_agreement),
+			patch("stripe.SetupIntent.cancel", self.close_agreement),
 			patch("stripe.PaymentIntent.confirm", self.confirm),
 			patch("stripe.PaymentMethod.detach", self.detach),
 			patch("stripe.PaymentMethod.retrieve", lambda name, **_: self.cards[name]),
@@ -145,6 +154,11 @@ class _KeptCardCase(_StripeOnlineCase):
 
 	def value(self, card, field):
 		return frappe.db.get_value("Kept Card", card, field)
+
+	def later(self, card, hours=0):
+		then = frappe.utils.add_to_date(None, hours=-hours, minutes=-6)
+		frappe.db.set_value("Kept Card", card, {"modified": then, "creation": then}, update_modified=False)
+		frappe.db.commit()
 
 	def charge(self, card, amount=10000, purpose="absence:B-1", says="paid"):
 		self.stripe.says = says
@@ -333,12 +347,167 @@ class TestACardIsRemoved(_KeptCardCase):
 		kept_cards.remove(card)
 		self.assertEqual(self.value(card, "status"), "Removed")
 
-	def test_a_provider_that_does_not_answer_still_has_it(self):
+	def test_a_provider_that_does_not_answer_is_asked_again_until_it_lets_go(self):
 		card = self.card()
+		method = self.value(card, "provider_method_id")
 		self.stripe.down = True
-		with self.assertRaises(stripe.error.APIConnectionError):
-			kept_cards.remove(card)
+		with as_role("sales_user"):
+			self.assertFalse(kept_cards.remove(card))
+		self.assertEqual(self.value(card, "status"), "Kept", "never said removed before it is")
+		self.assertTrue(self.stripe.cards[method].customer)
+		with self.assertRaises(frappe.ValidationError):
+			self.charge(card)
+		self.assertFalse(self.stripe.payments, "a card asked back is charged no more")
+
+		self.later(card)
+		kept_cards.finish_removals()
 		self.assertEqual(self.value(card, "status"), "Kept")
+		self.stripe.down = False
+		self.later(card)
+		kept_cards.finish_removals()
+		self.assertEqual(self.value(card, "status"), "Removed")
+		self.assertIsNone(self.stripe.cards[method].customer)
+
+	def test_asked_and_never_given_its_page_takes_none_any_more(self):
+		card = self.ask()
+		self.assertTrue(kept_cards.remove(card))
+		self.assertEqual(self.stripe.agreements[self.value(card, "provider_reference")].status, "canceled")
+		self.assertEqual(self.value(card, "status"), "Removed")
+
+	def test_given_at_the_very_moment_it_was_asked_back(self):
+		"""This site still reads « asked », and the provider has the card since a second."""
+		card = self.ask()
+		self.stripe.give(self.value(card, "provider_reference"))
+		self.assertTrue(kept_cards.remove(card))
+		((_, given),) = self.stripe.cards.items()
+		self.assertIsNone(given.customer)
+		self.assertEqual(self.value(card, "status"), "Removed")
+
+
+class TestACardAskedForIsFollowed(_KeptCardCase):
+	def test_she_closed_the_page_as_she_gave_it(self):
+		card = self.ask()
+		self.stripe.give(self.value(card, "provider_reference"))
+		self.later(card)
+		kept_cards.read_asked()
+		self.assertEqual((self.value(card, "status"), self.value(card, "last4")), ("Kept", "4242"))
+
+	def test_never_given_it_is_closed_after_a_day(self):
+		card = self.ask()
+		self.later(card, hours=23)
+		kept_cards.read_asked()
+		self.assertEqual(self.value(card, "status"), "Asked")
+		self.later(card, hours=25)
+		kept_cards.read_asked()
+		self.assertEqual(self.value(card, "status"), "Removed")
+
+
+SAYS = {"payee": "A house", "lines": [{"label": "You do not come", "value": "CHF 100.00"}]}
+
+
+class TestThePageWhereACardIsGiven(_KeptCardCase):
+	def visit(self, card, token=None, summary=None, **more):
+		"""Open the page as the customer: its context, or where it sends her."""
+		page = frappe.get_module("payments.www.stripe.card")
+		address = parse_qs(urlsplit(web_page.card_address(card)).query)
+		context = frappe._dict()
+		with (
+			as_role("Guest"),
+			patch.object(kept_cards, "summary_of", return_value=SAYS if summary is None else summary),
+		):
+			frappe.local.form_dict = frappe._dict(
+				card=card, access_token=token or address["access_token"][0], **more
+			)
+			try:
+				page.get_context(context)
+			except frappe.Redirect:
+				return frappe.local.flags.redirect_location
+		return context
+
+	def test_it_says_what_it_costs_and_hands_the_fields_their_secret(self):
+		card = self.ask()
+		page = self.visit(card)
+		self.assertEqual(page.summary, SAYS)
+		agreement = self.stripe.agreements[self.value(card, "provider_reference")]
+		self.assertEqual(page.stripe["client_secret"], agreement.client_secret)
+		self.assertTrue(page.stripe["keeps"])
+		self.assertFalse(page.stripe["refused"])
+		self.assertEqual(urlsplit(page.stripe["return_url"]).path, "/stripe/card")
+
+	def test_another_browser_gets_nothing(self):
+		page = self.visit(self.ask(), token="0" * 40)
+		self.assertEqual(page.view["kind"], "not_found")
+		self.assertIsNone(page.get("stripe"))
+
+	def test_the_token_of_a_payment_opens_no_card(self):
+		from payments.api.intent_access import web_access_token
+
+		card = self.ask()
+		self.assertEqual(self.visit(card, token=web_access_token(card)).view["kind"], "not_found")
+
+	def test_given_she_goes_on(self):
+		card = self.ask()
+		self.stripe.give(self.value(card, "provider_reference"))
+		self.assertEqual(self.visit(card, given="1", summary={"next_url": "/book?done"}), "/book?done")
+		self.assertEqual(self.value(card, "status"), "Kept")
+
+	def test_back_from_her_bank_without_a_card_she_is_told_and_may_try_again(self):
+		page = self.visit(self.ask(), given="1")
+		self.assertTrue(page.stripe["refused"])
+
+	def test_what_it_was_for_is_gone_no_card_is_taken(self):
+		page = self.visit(self.ask(), summary={"cancelled": True})
+		self.assertIsNone(page.stripe)
+		self.assertEqual(page.view["kind"], "not_found")
+
+	def test_asked_back_no_card_is_taken(self):
+		card = self.ask()
+		kept_cards.remove(card)
+		self.assertIsNone(self.visit(card).stripe)
+
+	def test_the_provider_out_of_reach_is_said(self):
+		card = self.ask()
+		self.stripe.down = True
+		page = self.visit(card)
+		self.assertIsNone(page.stripe)
+		self.assertIsNone(page.get("view"))
+
+
+class TestThePageOfARefusedCharge(_KeptCardCase):
+	"""Her bank refused the charge: she pays that same payment on our page, with another card or by TWINT."""
+
+	def the_page(self, intent, takes=True, modify=None):
+		def add(name, payment_method_types=None, **_kwargs):
+			self.stripe.payments[name].payment_method_types = payment_method_types
+			return self.stripe.payments[name]
+
+		with (
+			patch("payments.drivers.stripe.twint.is_taken", return_value=takes),
+			patch("stripe.PaymentIntent.modify", modify or add),
+		):
+			self.visit("pay", intent)
+		return self.at_stripe(intent).payment_method_types
+
+	def test_it_takes_twint_where_the_house_does(self):
+		refused = self.charge(self.card(), says="insufficient_funds")["intent"]
+		self.assertEqual(self.the_page(refused, takes=False), ["card"])
+		self.assertEqual(self.the_page(refused), ["card", "twint"])
+		# Read again, it is as it was: nothing is asked of Stripe twice
+		self.assertEqual(self.the_page(refused, modify=None), ["card", "twint"])
+
+	def test_stripe_says_no_and_the_card_still_pays(self):
+		refused = self.charge(self.card(), says="insufficient_funds")["intent"]
+
+		def no(*_args, **_kwargs):
+			raise stripe.error.InvalidRequestError("not activated", "payment_method_types")
+
+		self.assertEqual(self.the_page(refused, modify=no), ["card"])
+
+	def test_the_page_of_any_other_payment_is_left_as_it_was_opened(self):
+		def never(*_args, **_kwargs):
+			raise AssertionError("a payment that is no charge of a kept card was changed")
+
+		self.assertEqual(self.the_page(self.opened(), modify=never), ["card"])
 
 
 class TestWhoKeepsACard(_KeptCardCase):

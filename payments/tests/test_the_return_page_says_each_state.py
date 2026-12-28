@@ -117,6 +117,14 @@ class TestTheViewOfEachState(FrappeTestCase):
 		self.assertIn("CHF 56.10", view["text"])
 		self.assertEqual(view["primary"]["url"], "/")
 
+	def test_what_was_owed_for_an_appointment_missed_confirms_no_appointment(self):
+		owed = {**SUMMARY, "owed": True, "events": [], "steps": [], "rest": None}
+		view = compose(an_intent(), "success", summary=owed).view
+		self.assertEqual(view["title"], "Payment received")
+		self.assertNotIn("appointment", (view["title"] + view["text"] + (view.get("foot") or "")).lower())
+		for state in ("processing", "requires_action"):
+			self.assertNotIn("not confirmed yet", compose(an_intent(state), "pending", summary=owed).view["text"])
+
 	def test_an_appointment_paid_says_so_and_offers_her_calendar(self):
 		view = compose(an_intent(), "success", summary=SUMMARY).view
 		self.assertEqual(view["title"], "Your appointment is confirmed")

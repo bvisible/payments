@@ -59,8 +59,12 @@ def _stripe_fields(intent) -> dict | None:
 	"""What the script needs, None when Stripe does not answer: the page says so and takes nothing."""
 	from payments.drivers.registry import resolve_driver
 
+	# The charge of a kept card that was refused: she pays it herself, with another card or by TWINT
+	refused_card = (intent.get_metadata().get("company") or "") if intent.kept_card else None
 	try:
-		fields = resolve_driver(intent.provider, intent.channel).for_the_page(intent.provider_intent_id)
+		fields = resolve_driver(intent.provider, intent.channel).for_the_page(
+			intent.provider_intent_id, card_refused_for=refused_card
+		)
 	except Exception:
 		frappe.log_error("Stripe: the payment page could not be opened", frappe.get_traceback())
 		return None

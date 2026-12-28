@@ -5302,3 +5302,69 @@ msgstr "Le remboursement de {0} via Stripe n'est pas arrivé chez le client : l
 #, python-brace-format
 msgid "{0} or TWINT"
 msgstr "{0} ou TWINT"
+
+#: payments/payments/doctype/kept_card/kept_card.json:189
+msgid "Removal asked on"
+msgstr "Retrait demandé le"
+
+#: payments/payments/doctype/kept_card/kept_card.json:186
+msgid "From then on nothing is charged. The provider is asked again every five minutes until it has let the card go."
+msgstr "Dès lors, plus rien n'est débité. Le prestataire est sollicité de nouveau toutes les cinq minutes jusqu'à ce qu'il ait libéré la carte."
+
+#: payments/www/stripe/card.html:12
+#: payments/www/stripe/card.py:46
+msgid "Your card"
+msgstr "Votre carte"
+
+#: payments/www/stripe/card.html:17
+msgid "Nothing is charged today."
+msgstr "Rien n'est débité aujourd'hui."
+
+#: payments/www/stripe/card.html:30
+msgid "Save my card"
+msgstr "Enregistrer ma carte"
+
+#: payments/www/stripe/card.html:31
+msgid "Your card is kept by Stripe. Its number never passes through our servers."
+msgstr "Votre carte est gardée par Stripe. Son numéro ne transite jamais par nos serveurs."
+
+#: payments/www/stripe/card.html:34
+#: payments/www/stripe/card.py:83
+msgid "The page of the card cannot be opened right now. Nothing has been charged."
+msgstr "La page de la carte ne peut pas être ouverte pour le moment. Rien n'a été débité."
+
+#: payments/www/stripe/card.html:37
+msgid "Back to my booking"
+msgstr "Retour à ma réservation"
+
+#: payments/www/stripe/card.py:30
+msgid "This link only works in the browser where the card was asked for."
+msgstr "Ce lien ne fonctionne que dans le navigateur où la carte a été demandée."
+
+#: payments/www/stripe/card.py:61
+msgid "Nothing was charged. You can close this page."
+msgstr "Rien n'a été débité. Vous pouvez fermer cette page."
+
+#: payments/www/stripe/card.py:63
+msgid "Nothing was charged."
+msgstr "Rien n'a été débité."
+
+#: payments/www/stripe/card.py:81
+msgid "One moment..."
+msgstr "Un instant…"
+
+#: payments/www/stripe/card.py:82
+msgid "Your card was not accepted. Nothing has been charged."
+msgstr "Votre carte n'a pas été acceptée. Rien n'a été débité."
+
+#: payments/www/stripe/card.py:31
+msgid "We cannot find this page"
+msgstr "Nous ne trouvons pas cette page"
+
+#: payments/www/stripe/card.py:61
+msgid "Your card is kept"
+msgstr "Votre carte est gardée"
+
+#: payments/www/stripe/card.py:63
+msgid "No card is needed any more"
+msgstr "Une carte n'est plus nécessaire"

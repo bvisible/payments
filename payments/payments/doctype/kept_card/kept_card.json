@@ -28,6 +28,7 @@
   "section_break_provider",
   "provider",
   "channel",
+  "removal_asked_on",
   "removed_on",
   "column_break_4",
   "provider_reference",
@@ -182,6 +183,13 @@
    "read_only": 1
   },
   {
+   "description": "From then on nothing is charged. The provider is asked again every five minutes until it has let the card go.",
+   "fieldname": "removal_asked_on",
+   "fieldtype": "Datetime",
+   "label": "Removal asked on",
+   "read_only": 1
+  },
+  {
    "fieldname": "removed_on",
    "fieldtype": "Datetime",
    "label": "Removed on",
@@ -218,7 +226,7 @@
    "link_fieldname": "kept_card"
   }
  ],
- "modified": "2026-12-28 10:00:00.000000",
+ "modified": "2026-12-28 17:00:00.000000",
  "modified_by": "Administrator",
  "module": "Payments",
  "name": "Kept Card",

@@ -80,6 +80,7 @@ class StripeDouble:
 			client_secret=f"{name}_secret",
 			status="requires_payment_method",
 			amount=kwargs["amount"],
+			currency=kwargs["currency"],
 			payment_method_types=kwargs["payment_method_types"],
 			metadata=kwargs["metadata"],
 			last_payment_error=None,
