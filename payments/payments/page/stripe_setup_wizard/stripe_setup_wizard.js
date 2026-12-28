@@ -13,7 +13,7 @@ function stripe_setup_config() {
 
 	return {
 		title: "Stripe",
-		subtitle: __("Cards online: your shop, your invoices and the down payments of appointments."),
+		subtitle: __("Cards and TWINT online: your shop, your invoices and the down payments of appointments."),
 		method: "payments.api.stripe_setup",
 		fields: [
 			{
@@ -68,6 +68,29 @@ function stripe_setup_config() {
 					pill: ok_or(row, __("Ready"), __("To prepare")),
 					detail: __("Paid on a page of your site. A cancelled appointment is given back by itself."),
 				}),
+			},
+			twint: {
+				label: "TWINT",
+				text: (row, status) => {
+					const settings = `<a href="/app/payment-settings">${esc(__("Change it in Payment settings"))}</a>`;
+					if (row.state === "ok")
+						return { pill: __("In place"), html: `${esc(__("Beside the card, on the same page."))} ${settings}` };
+					if (row.state === "elsewhere")
+						return {
+							pill: __("With {0}", [row.detail]),
+							html: `${esc(__("Stripe's page then asks for the card only."))} ${settings}`,
+						};
+					if (row.state === "off") return { pill: __("Not offered"), html: settings };
+					if (row.state === "unknown")
+						return { pill: __("Unknown"), detail: __("Stripe did not say whether your account takes it.") };
+					if (!(status.provider && status.provider.connected)) return { pill: __("To prepare"), detail: "" };
+					return {
+						pill: __("Not switched on"),
+						html: `<a href="https://dashboard.stripe.com/settings/payment_methods" target="_blank" rel="noopener">${esc(
+							__("Switch it on in your Stripe account")
+						)} ↗</a> ${esc(__("Once Stripe has accepted it, it appears here by itself."))}`,
+					};
+				},
 			},
 			shop: {
 				label: __("Online shop"),

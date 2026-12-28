@@ -4953,10 +4953,6 @@ msgstr "Carte sur la boutique, et acomptes des rendez-vous"
 msgid "Card on the shop. For down payments, open its page and Connect"
 msgstr "Carte sur la boutique. Pour les acomptes, ouvrez sa page et cliquez sur « Connecter »"
 
-#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
-msgid "Cards online: your shop, your invoices and the down payments of appointments."
-msgstr "Cartes en ligne : votre boutique, vos factures et les acomptes de vos rendez-vous."
-
 #: payments/payments/page/payment_settings/payment_settings.js:257
 msgid "Connect another provider:"
 msgstr "Connecter un autre prestataire :"
@@ -5235,7 +5231,74 @@ msgstr "Cette commande a été facturée : le montant restant à payer figure s
 msgid "The amount asked for changed while you were paying."
 msgstr "Le montant demandé a changé pendant votre paiement."
 
-#: payments/integrations/stripe/conclusion.py:160
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:77
+msgid "Beside the card, on the same page."
+msgstr "À côté de la carte, sur la même page."
+
+#: payments/api/payment_settings.py:120
+msgid "Card and TWINT on the shop, and down payments of appointments"
+msgstr "Carte et TWINT pour la boutique et les acomptes de vos rendez-vous"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
+msgid "Cards and TWINT online: your shop, your invoices and the down payments of appointments."
+msgstr "Cartes et TWINT en ligne : votre boutique, vos factures et les acomptes de vos rendez-vous."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:75
+msgid "Change it in Payment settings"
+msgstr "Modifier dans les Paramètres de paiement"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:88
+msgid "Not switched on"
+msgstr "Non activé"
+
+#: payments/api/payment_settings.py:290
+msgid "On the same page as the card"
+msgstr "Sur la même page que la carte"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:91
+msgid "Once Stripe has accepted it, it appears here by itself."
+msgstr "Dès que Stripe l'a accepté, il apparaît ici automatiquement."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:85
+#: payments/api/payment_settings.py:278
+msgid "Stripe did not say whether your account takes it"
+msgstr "Stripe n'a pas indiqué si votre compte l'accepte"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:85
+msgid "Stripe did not say whether your account takes it."
+msgstr "Stripe n'a pas indiqué si votre compte l'accepte."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:81
+msgid "Stripe's page then asks for the card only."
+msgstr "La page de Stripe ne demande alors que la carte."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:90
+msgid "Switch it on in your Stripe account"
+msgstr "Activez-le dans votre compte Stripe"
+
+#: payments/api/payment_settings.py:282
+msgid "choose Stripe for the card first"
+msgstr "choisissez d'abord Stripe pour la carte"
+
+#: payments/api/payment_settings.py:276
+msgid "not prepared: open the Stripe page and Connect"
+msgstr "non préparé : ouvrez la page Stripe et cliquez sur Connecter"
+
+#: payments/api/payment_settings.py:280
+msgid "not switched on in your Stripe account"
+msgstr "non activé dans votre compte Stripe"
+
+#: payments/integrations/stripe/conclusion.py:158
 #, python-brace-format
-msgid "{0} arrived by card for {1}, which does not ask for it any more: give it back or book it by hand."
-msgstr "{0} est arrivé par carte pour la demande de paiement {1}, qui ne le réclame plus : remboursez-le ou comptabilisez-le manuellement."
+msgid "{0} arrived by Stripe for {1}, which does not ask for it any more: give it back or book it by hand."
+msgstr "{0} est arrivé par Stripe pour la demande de paiement {1}, qui ne le réclame plus : remboursez-le ou comptabilisez-le manuellement."
+
+#: payments/integrations/stripe/refunds.py:76
+#, python-brace-format
+msgid "{0} given back by Stripe did not arrive: the money is on your Stripe balance again. Give it back another way."
+msgstr "Le remboursement de {0} via Stripe n'est pas arrivé chez le client : la somme est de nouveau sur votre solde Stripe. Il faut le rembourser d'une autre façon."
+
+#: payments/drivers/stripe/twint.py:215
+#, python-brace-format
+msgid "{0} or TWINT"
+msgstr "{0} ou TWINT"

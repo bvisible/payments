@@ -4,7 +4,7 @@
 # //// one, and nothing paid that way could go back by itself.
 # Copyright (c) 2026, Neoffice and contributors
 # License: MIT. See LICENSE
-"""Stripe online: the customer pays on a page of the site, her card typed in Stripe's own fields.
+"""Stripe online: the customer pays on a page of the site, her card typed in Stripe's own fields, or by TWINT (`twint.py`).
 
 - :meth:`StripeWebDriver.create_intent` opens a PaymentIntent and answers the address of OUR page
   (``payments/www/stripe/pay.py``), as Payrexx and Wallee answer the address of theirs: the screens that already follow a
@@ -29,14 +29,16 @@ from typing import Any
 import frappe
 
 from payments.drivers.base import DriverResponse, IntentRequest, KeptMethod, PaymentChannelBase
+from payments.drivers.stripe import twint
 from payments.drivers.stripe.provider import StripeProvider
 from payments.drivers.stripe.terminal_driver import StripeTerminalDriver
+from payments.drivers.twint.merchant import find_company
 
 CHANNEL = "stripe_web"
 
 #: What the page takes when the binding names nothing (`config_json`, key `payment_methods`): the card, with the wallets that
-#: carry one (Apple Pay, Google Pay). Never « whatever the account has »: a transfer or an instalment plan answers days later,
-#: and what is paid here is a place held for a few minutes.
+#: carry one (Apple Pay, Google Pay), and TWINT where the house has no other (`twint.is_taken`). Never « whatever the account
+#: has »: a transfer or an instalment plan answers days later, and what is paid here is a place held for a few minutes.
 DEFAULT_METHODS = ("card",)
 
 #: The currencies Stripe does not count in hundredths. Every amount here is in hundredths: 1000 yen would be charged 100 000.
@@ -78,9 +80,23 @@ class StripeWebDriver(StripeTerminalDriver):
 	def from_docs(cls, provider_doc, channel_doc, binding_doc):
 		return cls(StripeProvider(provider_doc), StripeWebChannel(), settings_doc=binding_doc)
 
-	@property
-	def _methods(self) -> list[str]:
-		return list(self._binding_config().get("payment_methods") or DEFAULT_METHODS)
+	def _methods_for(self, request: IntentRequest) -> list[str]:
+		"""What the page takes for this payment, the card first."""
+		fits = twint.fits(request.amount, request.currency)
+		named = self._binding_config().get("payment_methods")
+		if named:
+			return [m for m in named if m != twint.METHOD or fits] or list(DEFAULT_METHODS)
+		if fits:
+			try:
+				company = find_company(
+					request.reference_doctype, request.reference_name, request.metadata or {}
+				)
+				if twint.is_taken(self.provider.provider_doc.name, company):
+					return [*DEFAULT_METHODS, twint.METHOD]
+			except Exception:
+				# What goes wrong with TWINT never closes the page to a card
+				frappe.log_error("Stripe: whether to take TWINT", frappe.get_traceback())
+		return list(DEFAULT_METHODS)
 
 	def create_intent(self, request: IntentRequest) -> DriverResponse:
 		"""Open the payment at Stripe and send the customer to our page.
@@ -102,19 +118,8 @@ class StripeWebDriver(StripeTerminalDriver):
 				error_code="currency_not_supported",
 				error_message=f"{request.currency} is not counted in hundredths: nothing is asked of Stripe",
 			)
-		body = {
-			"amount": int(request.amount),
-			"currency": request.currency.lower(),
-			"payment_method_types": self._methods,
-			"description": request.intent_name,
-			"metadata": {"frappe_intent_name": request.intent_name, "channel": CHANNEL},
-		}
 		try:
-			pi = self._stripe.PaymentIntent.create(
-				api_key=self._api_key,
-				idempotency_key=_key(request.intent_name, body),
-				**body,
-			)
+			pi = self._opened(request, self._methods_for(request))
 		except self._stripe.error.StripeError as exc:
 			return DriverResponse(
 				status="failed",
@@ -129,6 +134,29 @@ class StripeWebDriver(StripeTerminalDriver):
 			next_action_payload={"url": address(PAY_PAGE, request.intent_name)},
 		)
 
+	def _opened(self, request: IntentRequest, methods: list[str]):
+		"""The PaymentIntent, at Stripe. A payment refused with TWINT in it is asked for again without: an account can lose TWINT
+		between two readings."""
+		body = {
+			"amount": int(request.amount),
+			"currency": request.currency.lower(),
+			"payment_method_types": methods,
+			"description": request.intent_name,
+			"metadata": {"frappe_intent_name": request.intent_name, "channel": CHANNEL},
+		}
+		try:
+			return self._stripe.PaymentIntent.create(
+				api_key=self._api_key, idempotency_key=_key(request.intent_name, body), **body
+			)
+		except self._stripe.error.InvalidRequestError as exc:
+			others = [method for method in methods if method != twint.METHOD]
+			if others in (methods, []):
+				raise
+			opened, why = self._opened(request, others), str(exc)
+		# TWINT was what it refused, since the same payment is taken without
+		twint.refused(self.provider.provider_doc.name, why)
+		return opened
+
 	def confirm_intent(self, provider_intent_id: str, **kwargs: Any) -> DriverResponse:
 		"""Not applicable: the customer confirms, in her browser. Answered as a read."""
 		return self.get_status(provider_intent_id)
@@ -142,14 +170,15 @@ class StripeWebDriver(StripeTerminalDriver):
 		return answer
 
 	def for_the_page(self, provider_intent_id: str) -> dict[str, Any]:
-		"""What our page needs to draw Stripe's fields: ``status``, ``client_secret``, ``publishable_key``. Raises what Stripe
-		raises. The secret is read when the page is, and kept nowhere."""
+		"""What our page needs to draw Stripe's fields: ``status``, ``client_secret``, ``publishable_key``, and whether it takes
+		several ways of paying. Raises what Stripe raises. The secret is read when the page is, and kept nowhere."""
 		assert isinstance(self.provider, StripeProvider)
 		pi = self._stripe.PaymentIntent.retrieve(provider_intent_id, api_key=self._api_key)
 		return {
 			"status": self._fsm_status(pi),
 			"client_secret": pi.client_secret,
 			"publishable_key": self.provider.publishable_key,
+			"several_ways": len(pi.payment_method_types) > 1,
 		}
 
 	# ------------------------------------------------------------------------

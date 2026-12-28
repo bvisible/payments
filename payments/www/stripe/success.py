@@ -65,8 +65,10 @@ def get_context(context):
 			return context
 		context.status = "failed"
 	elif said == "requires_action" and not is_released(intent):
-		# Stripe answered, and nothing is paid: back to the card
-		frappe.local.flags.redirect_location = address(PAY_PAGE, intent.name)
+		# Stripe answered, and nothing is paid: back to the card. Whoever comes from the page of TWINT (Stripe then adds how it ended)
+		# is told that it did not go through
+		more = {"refused": 1} if frappe.form_dict.get("redirect_status") else {}
+		frappe.local.flags.redirect_location = address(PAY_PAGE, intent.name, **more)
 		raise frappe.Redirect
 	elif attempt >= _MAX_PENDING_LOADS:
 		context.status = "unconfirmed"

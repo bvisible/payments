@@ -68,6 +68,7 @@ def _stripe_fields(intent) -> dict | None:
 		**fields,
 		"return_url": address(RETURN_PAGE, intent.name),
 		"locale": (frappe.local.lang or "auto").split("-")[0],
+		"refused": bool(frappe.form_dict.get("refused")),
 		"messages": {
 			"paying": _("Paying..."),
 			"failed": _("The payment did not go through. Nothing has been charged."),

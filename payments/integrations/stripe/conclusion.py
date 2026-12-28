@@ -151,23 +151,32 @@ def _page_of_the_settings(intent) -> str | None:
 
 def _tell_the_office(intent, why: str) -> None:
 	"""Kept money is never kept in silence: the accountants of the company are told, on the request it was paid for."""
-	from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
-
-	from payments.api.reconciliation import _accountants_of
 	from payments.utils.payment_return import money
 
 	frappe.log_error("Stripe: a payment to give back or to book by hand", f"{intent.name}: {why}")
-	lang = frappe.db.get_single_value("System Settings", "language") or "en"
+	subject = _(
+		"{0} arrived by Stripe for {1}, which does not ask for it any more: give it back or book it by hand.",
+		lang=site_lang(),
+	).format(money(intent.amount / 100, intent.currency), intent.reference_name)
 	company = frappe.db.get_value(REQUEST, intent.reference_name, "company")
+	notify_accountants(company, subject, REQUEST, intent.reference_name)
+
+
+def site_lang() -> str:
+	return frappe.db.get_single_value("System Settings", "language") or "en"
+
+
+def notify_accountants(company: str | None, subject: str, doctype: str, name: str) -> None:
+	from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
+
+	from payments.api.reconciliation import _accountants_of
+
 	make_notification_logs(
 		{
-			"subject": _(
-				"{0} arrived by card for {1}, which does not ask for it any more: give it back or book it by hand.",
-				lang=lang,
-			).format(money(intent.amount / 100, intent.currency), intent.reference_name),
+			"subject": subject,
 			"type": "Alert",
-			"document_type": REQUEST,
-			"document_name": intent.reference_name,
+			"document_type": doctype,
+			"document_name": name,
 			"from_user": "Administrator",
 		},
 		_accountants_of(company),

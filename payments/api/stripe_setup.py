@@ -19,12 +19,14 @@ from typing import Any
 import frappe
 from frappe import _
 
+from payments.drivers.stripe import twint
 from payments.drivers.stripe.web_driver import CHANNEL
 from payments.setup.provider_setup import (
 	companies_in_use,
 	ensure_clearing_account,
 	ensure_gateway_account,
 	read_state,
+	shop_company,
 	shop_gateway_account,
 	write_state,
 )
@@ -312,6 +314,7 @@ def get_status() -> dict[str, Any]:
 		)
 	)
 	gateway_account = settings and shop_gateway_account(_gateway(settings.name))
+	twint_state, twint_detail = _twint(provider.name) if bound else ("todo", None)
 	accounts = [a for a in (state.get("accounts") or {}).values() if frappe.db.exists("Account", a)]
 	webhook = state.get("webhook") or {}
 	return {
@@ -330,6 +333,7 @@ def get_status() -> dict[str, Any]:
 				"detail": ", ".join(accounts),
 			},
 			{"key": "online", "state": "ok" if bound else "todo"},
+			{"key": "twint", "state": twint_state, "detail": twint_detail},
 			{"key": "shop", "state": "ok" if gateway_account else "todo"},
 			{
 				"key": "webhook",
@@ -339,6 +343,26 @@ def get_status() -> dict[str, Any]:
 		],
 		"mode": (settings and _mode_of(settings.publishable_key)) or "unknown",
 	}
+
+
+def _twint(provider: str) -> tuple[str, str | None]:
+	"""TWINT beside the card: « ok » when the page takes it, else why not. Stripe is asked again each time: the merchant opens this
+	page when she comes back from switching it on there."""
+	at_stripe = twint.at_stripe(provider, fresh=True)
+	named = twint.named_methods(provider)
+	if named and twint.METHOD not in named:
+		return "off", None
+	other = None if named else twint.other_way(shop_company())
+	if other:
+		return "elsewhere", _name_of(other)
+	if at_stripe is None:
+		return "unknown", None
+	return ("ok" if at_stripe else "todo"), None
+
+
+def _name_of(gateway: str) -> str:
+	"""« Payrexx » for « Payrexx TWINT »: the provider, as the Payment settings name it."""
+	return _("TWINT direct") if gateway.lower().startswith("twint") else gateway.split("-")[0].split()[0]
 
 
 # //// Neoffice — POST only (maintenance#1721): it acts at Stripe.
