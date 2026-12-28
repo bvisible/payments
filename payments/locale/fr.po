@@ -4935,3 +4935,223 @@ msgstr "Ce paiement ne couvre plus le remboursement demandé."
 #: payments/payments/doctype/payment_intent/payment_intent.json
 msgid "What went back to the customer of this payment, in one or several refunds. 0 on a refunded payment: how much went back is not known here."
 msgstr "Ce qui a été rendu au client de ce paiement, en un ou plusieurs remboursements. 0 sur un paiement remboursé : le montant rendu n'est pas connu ici."
+
+#: payments/payments/doctype/kept_card/kept_card.py:20
+msgid "A card is kept with the text its owner accepted"
+msgstr "Une carte est enregistrée avec le texte accepté par son titulaire"
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:209
+msgid "Card at the provider"
+msgstr "Carte chez le prestataire"
+
+#: payments/api/payment_settings.py:119
+msgid "Card on the shop, and down payments of appointments"
+msgstr "Carte sur la boutique, et acomptes des rendez-vous"
+
+#: payments/api/payment_settings.py:121
+msgid "Card on the shop. For down payments, open its page and Connect"
+msgstr "Carte sur la boutique. Pour les acomptes, ouvrez sa page et cliquez sur « Connecter »"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
+msgid "Cards online: your shop, your invoices and the down payments of appointments."
+msgstr "Cartes en ligne : votre boutique, vos factures et les acomptes de vos rendez-vous."
+
+#: payments/payments/page/payment_settings/payment_settings.js:257
+msgid "Connect another provider:"
+msgstr "Connecter un autre prestataire :"
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:203
+msgid "Customer at the provider"
+msgstr "Client chez le prestataire"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:66
+msgid "Down payments and invoices"
+msgstr "Acomptes et factures"
+
+#. Label of a Int field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:105
+msgid "Expiry Month"
+msgstr "Mois d'expiration"
+
+#. Label of a Int field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:111
+msgid "Expiry Year"
+msgstr "Année d'expiration"
+
+#. Label of a Link field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:65
+msgid "Given for"
+msgstr "Enregistrée pour"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:104
+msgid "Going to production"
+msgstr "Passage en production"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:107
+msgid "Here: paste them and « Connect ». The next payments are real."
+msgstr "Ici : collez-les et cliquez sur « Connecter ». Les prochains paiements sont réels."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:106
+msgid "In Stripe: activate your account, then copy its two live keys (« pk_live_ » and « sk_live_ »)."
+msgstr "Dans Stripe : activez votre compte, puis copiez ses deux clés de production (« pk_live_ » et « sk_live_ »)."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:23
+msgid "In Stripe: Developers › API keys. It begins with « pk_ »."
+msgstr "Dans Stripe : Développeurs › Clés API. Elle commence par « pk_ »."
+
+#. Name of a DocType
+#. Label of a Link field in DocType 'Payment Intent'
+#: payments/payments/doctype/kept_card/kept_card.json:224
+#: payments/payments/doctype/payment_intent/payment_intent.json:202
+msgid "Kept Card"
+msgstr "Carte enregistrée"
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:93
+msgid "Last 4 Digits"
+msgstr "4 derniers chiffres"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:123
+msgid "Meanwhile Neoffice asks Stripe every five minutes: payments are still recorded."
+msgstr "En attendant, Neoffice interroge Stripe toutes les cinq minutes : les paiements sont tout de même enregistrés."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:29
+msgid "On the same page. It begins with « sk_ »."
+msgstr "Sur la même page. Elle commence par « sk_ »."
+
+#: payments/api/stripe_setup.py:102
+msgid "One key is a test key and the other a live key"
+msgstr "Une clé est une clé de test et l'autre une clé de production"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:47
+msgid "Open my Stripe account"
+msgstr "Ouvrir mon compte Stripe"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:69
+msgid "Paid on a page of your site. A cancelled appointment is given back by itself."
+msgstr "Payé sur une page de votre site. Un rendez-vous annulé est remboursé automatiquement."
+
+#: payments/www/stripe/pay.html:36
+msgid "Pay another way"
+msgstr "Payer autrement"
+
+#: payments/www/stripe/pay.py:63
+msgid "Paying..."
+msgstr "Paiement en cours..."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:22
+msgid "Publishable key"
+msgstr "Clé publiable"
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:197
+msgid "Reference of the agreement"
+msgstr "Référence de l'accord"
+
+#. Label of a Datetime field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:187
+msgid "Removed on"
+msgstr "Retirée le"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:28
+msgid "Secret key"
+msgstr "Clé secrète"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:86
+msgid "Set up by Neoffice at Stripe: nothing to copy."
+msgstr "Configuré par Neoffice chez Stripe : rien à copier."
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:103
+msgid "Stripe has two pairs of keys: with the test keys no payment is real, with the live keys every payment is."
+msgstr "Stripe fournit deux paires de clés : avec les clés de test, aucun paiement n'est réel ; avec les clés de production, chaque paiement l'est."
+
+#: payments/api/stripe_setup.py:272
+msgid "Stripe is not connected yet"
+msgstr "Stripe n'est pas encore connecté"
+
+#: payments/api/stripe_setup.py:114
+msgid "Stripe refused the secret key"
+msgstr "Stripe a refusé la clé secrète"
+
+#. Label of a Small Text field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:158
+msgid "Text accepted"
+msgstr "Texte accepté"
+
+#: payments/payments/doctype/kept_card/kept_card.py:18
+msgid "The amount accepted must be more than zero"
+msgstr "Le montant accepté doit être supérieur à zéro"
+
+#. Description of the 'Kept Card' (Link) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:199
+msgid "The card this payment charges, kept with its owner's agreement"
+msgstr "La carte débitée par ce paiement, enregistrée avec l'accord de son titulaire"
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:57
+msgid "The keys of your shop are here: « Connect » is enough."
+msgstr "Les clés de votre boutique sont ici : « Connecter » suffit."
+
+#. Description of the 'Amount (smallest unit)' (Int) field in DocType 'Kept
+#. Card'
+#: payments/payments/doctype/kept_card/kept_card.json:123
+msgid "The most that may ever be charged to this card"
+msgstr "Le montant maximal qui pourra jamais être débité sur cette carte"
+
+#: payments/www/stripe/pay.py:64
+msgid "The payment did not go through. Nothing has been charged."
+msgstr "Le paiement n'a pas abouti. Rien n'a été débité."
+
+#: payments/www/stripe/pay.html:33 payments/www/stripe/pay.py:65
+msgid "The payment page cannot be opened right now. Nothing has been charged."
+msgstr "La page de paiement ne peut pas être ouverte pour le moment. Rien n'a été débité."
+
+#: payments/api/stripe_setup.py:95
+msgid "The publishable key and the secret key are both required"
+msgstr "La clé publiable et la clé secrète sont toutes deux requises"
+
+#: payments/api/stripe_setup.py:98
+msgid "The publishable key begins with « pk_ »"
+msgstr "La clé publiable commence par « pk_ »"
+
+#: payments/api/stripe_setup.py:100
+msgid "The secret key begins with « sk_ »"
+msgstr "La clé secrète commence par « sk_ »"
+
+#: payments/api/stripe_setup.py:104
+msgid "The two keys come from two Stripe accounts"
+msgstr "Les deux clés viennent de deux comptes Stripe"
+
+#: payments/api/kept_cards.py:120
+msgid "This card is no longer kept: it cannot be charged."
+msgstr "Cette carte n'est plus enregistrée : elle ne peut pas être débitée."
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:148
+msgid "Version of the text"
+msgstr "Version du texte"
+
+#. Label of a Section Break field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:117
+msgid "What was accepted"
+msgstr "Ce qui a été accepté"
+
+#: payments/payments/doctype/kept_card/kept_card.py:26
+msgid "What was accepted cannot be changed: ask for the card again"
+msgstr "Ce qui a été accepté ne peut pas être modifié : redemandez la carte"
+
+#: payments/api/kept_cards.py:176
+#, python-brace-format
+msgid "{0} cannot keep a card here."
+msgstr "{0} ne peut pas enregistrer de carte ici."
+
+#: payments/api/kept_cards.py:240
+#, python-brace-format
+msgid "{0} is more than what was accepted with this card."
+msgstr "{0} dépasse ce qui a été accepté avec cette carte."
+
+#: payments/api/stripe_setup.py:135
+#, python-brace-format
+msgid "{0}. Nothing was changed."
+msgstr "{0}. Rien n'a été modifié."
