@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Payments VERSION\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
-"POT-Creation-Date: 2026-11-10 08:37+0000\n"
-"PO-Revision-Date: 2026-11-10 08:37+0000\n"
+"POT-Creation-Date: 2026-12-28 00:59+0000\n"
+"PO-Revision-Date: 2026-12-28 00:59+0000\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: hello@frappe.io\n"
 "MIME-Version: 1.0\n"
@@ -21,13 +21,25 @@ msgstr ""
 msgid " Online PassKey"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:216
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:229
 #, python-brace-format
 msgid "(expires {0})"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:181
+msgid "+ Add to a till"
+msgstr ""
+
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:184
 msgid "+ New location"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:154
+msgid "0 setting"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:153
+msgid "1 signature"
 msgstr ""
 
 #. Content of the 'setup_guide_html' (HTML) field in DocType 'Twint Bridge
@@ -41,12 +53,33 @@ msgstr ""
 msgid "A Provider Channel Settings already exists for {0} × {1}: {2}"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:106
+#: payments/payments/doctype/kept_card/kept_card.py:20
+msgid "A card is kept with the text its owner accepted"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:264
 msgid "A choice is live for the shop at once; the tills take it at their next load. A provider in test, or not yet open to online sales, cannot be chosen: the reason is written beside it."
+msgstr ""
+
+#: payments/templates/includes/payment_return.html:113
+#, python-brace-format
+msgid "A confirmation email was sent to {0}."
 msgstr ""
 
 #: payments/api/mobile_payments.py:220
 msgid "A document to pay for needs both its type and its name"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:247
+msgid "A few days. You get a message at the end."
+msgstr ""
+
+#: payments/public/js/provider_setup_page.js:173
+msgid "A key is already in place. Replace it with the one you typed? It is tested first: a refused key changes nothing."
+msgstr ""
+
+#: payments/api/intent.py:462 payments/api/intent.py:527
+msgid "A refund amount must be greater than zero"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Wallee Settings'
@@ -59,7 +92,9 @@ msgstr ""
 msgid "API Host"
 msgstr ""
 
+#. Label of a Password field in DocType 'Paymob Settings'
 #. Label of a Data field in DocType 'Razorpay Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:32
 #: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json:26
 msgid "API Key"
 msgstr ""
@@ -83,13 +118,23 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
+#. Label of a Datetime field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:142
+msgid "Accepted on"
+msgstr ""
+
 #. Label of a Data field in DocType 'GoCardless Settings'
 #: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.json:33
 msgid "Access Token"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:58
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:58
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.js:23
+msgid "Access Token Updated"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:59
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:52
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:70
 msgid "Account"
 msgstr ""
 
@@ -107,18 +152,22 @@ msgstr ""
 msgid "Account Type"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:31
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:42
 msgid "Account › Users › Application users: create « Neoffice », role « Account Admin »."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:62
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:62
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:63
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:62
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:74
 msgid "Accounting"
 msgstr ""
 
 #. Name of a role
 #: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.json:133
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:125
+#: payments/payments/doctype/kept_card/kept_card.json:234
 #: payments/payments/doctype/mobile_payment_settings/mobile_payment_settings.json:92
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:79
 #: payments/payments/doctype/wallee_location/wallee_location.json:143
 #: payments/payments/doctype/wallee_terminal_configuration/wallee_terminal_configuration.json:110
 msgid "Accounts Manager"
@@ -126,10 +175,32 @@ msgstr ""
 
 #. Name of a role
 #: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.json:145
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:135
 #: payments/payments/doctype/customer_payment_link/customer_payment_link.json:78
+#: payments/payments/doctype/kept_card/kept_card.json:238
 #: payments/payments/doctype/payment_event/payment_event.json:91
-#: payments/payments/doctype/payment_intent/payment_intent.json:223
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:90
+#: payments/payments/doctype/payment_intent/payment_intent.json:293
 msgid "Accounts User"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:116
+#: payments/payments/page/payment_settings/payment_settings.js:150
+msgid "Add"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:103
+#: payments/payments/page/payment_settings/payment_settings.js:191
+msgid "Add a Payrexx terminal"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:139
+#: payments/payments/page/payment_settings/payment_settings.js:191
+msgid "Add a Wallee terminal"
+msgstr ""
+
+#: payments/utils/payment_return.py:183
+msgid "Add to my calendar"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Wallee Location'
@@ -142,7 +213,7 @@ msgid "Address line 1"
 msgstr ""
 
 #. Name of a role
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:161
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:162
 msgid "Admin"
 msgstr ""
 
@@ -151,35 +222,49 @@ msgstr ""
 msgid "Advanced Settings"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:501
+msgid "Agreements to accept"
+msgstr ""
+
+#. Label of a Datetime field in DocType 'Webhook Event Log'
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:115
+msgid "Alerted At"
+msgstr ""
+
 #: payments/api/payrexx_setup.py:75
 msgid "All methods"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:45
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:167
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:47
+#: payments/public/js/wallee_account.js:207
+msgid "Almost ready"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:46
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:168
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:41
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:59
 msgid "Already stored — leave empty to keep it"
 msgstr ""
 
-#: payments/api/mobile_payments.py:651 payments/www/payrexx/success.html:60
-#: payments/www/payrexx/success.html:104 payments/www/payrexx/success.html:133
-#: payments/www/wallee/failed.html:36 payments/www/wallee/success.html:55
-#: payments/www/wallee/success.html:78
+#: payments/api/mobile_payments.py:651
+#: payments/templates/includes/payment_return.html:118
 msgid "Amount"
 msgstr ""
 
+#. Label of a Int field in DocType 'Kept Card'
 #. Label of a Int field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:61
+#: payments/payments/doctype/kept_card/kept_card.json:122
+#: payments/payments/doctype/payment_intent/payment_intent.json:70
 msgid "Amount (smallest unit)"
 msgstr ""
 
 #. Description of the 'Amount (smallest unit)' (Int) field in DocType 'Payment
 #. Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:63
+#: payments/payments/doctype/payment_intent/payment_intent.json:72
 msgid "Amount in smallest currency unit (cents for USD/EUR, rappen for CHF)"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:69
+#: payments/payments/doctype/payment_intent/payment_intent.py:86
 msgid "Amount must be a positive integer (smallest currency unit)"
 msgstr ""
 
@@ -188,6 +273,7 @@ msgid "Amount must be greater than 0."
 msgstr ""
 
 #: payments/templates/pages/stripe_checkout.html:56
+#: payments/www/stripe/pay.html:18
 msgid "Amount to pay"
 msgstr ""
 
@@ -195,11 +281,20 @@ msgstr ""
 msgid "An error occured during the payment process. Please contact us."
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:163
+msgctxt "card terminal status"
+msgid "Answers"
+msgstr ""
+
 #: payments/api/mobile_payments.py:666
 msgid "Application"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:30
+#: payments/public/js/wallee_account.js:228
+msgid "Application prepared"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:41
 msgid "Application user (ID)"
 msgstr ""
 
@@ -207,8 +302,31 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:118
+#: payments/public/js/wallee_account.js:294
+#: payments/public/js/wallee_account.js:386
+msgid "Ask for a terminal"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:294
+msgid "Ask for another one"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:42
+msgid "Asked"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:130
 msgid "At Wallee: your account is activated (acquiring contract signed, payment processor live)."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:453
+msgid "At the counter"
+msgstr ""
+
+#: payments/api/webhook_payrexx.py:422
+#, python-brace-format
+msgid "Attempt {0} recorded: the payment link is still open"
 msgstr ""
 
 #. Label of a Password field in DocType 'Wallee Settings'
@@ -216,7 +334,7 @@ msgstr ""
 msgid "Authentication Key"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:36
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:47
 msgid "Authentication key"
 msgstr ""
 
@@ -267,20 +385,28 @@ msgstr ""
 msgid "Back office › API & Plugins: the key of type « API ». The « HPOS Device API Key » is not needed."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:125
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:126
 msgid "Back office › Payment providers › the provider in test › Configure › Mode: Live › Save."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:128
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:140
 msgid "Back to test"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:132
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:144
 msgid "Back to test: the next payments are not real."
+msgstr ""
+
+#: payments/utils/payment_return.py:171
+msgid "Back to the site"
 msgstr ""
 
 #: payments/payment_gateways/doctype/mpesa_settings/account_balance.html:2
 msgid "Balance Details"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:206
+msgid "Being checked"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:465
@@ -295,6 +421,10 @@ msgstr ""
 msgid "Bluetooth + Wi-Fi, cylindrical black touchscreen. The most common model."
 msgstr ""
 
+#: payments/public/js/wallee_account.js:567
+msgid "Both agreements must be read and accepted."
+msgstr ""
+
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:519
 #, python-brace-format
 msgid "Bound to {0}"
@@ -305,21 +435,31 @@ msgstr ""
 msgid "Braintree Settings"
 msgstr ""
 
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:86
+msgid "Brand"
+msgstr ""
+
 #. Label of a Data field in DocType 'Mpesa Settings'
 #: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.json:94
 msgid "Business Shortcode"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:431
+msgid "CHF 250'000 and more"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:374
 msgid "Calling Stripe…"
 msgstr ""
 
-#: payments/api/intent.py:393
+#: payments/api/intent.py:481
 #, python-brace-format
 msgid "Can only refund a Payment Intent in status 'succeeded' (current: {0})"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:356
+#: payments/public/js/wallee_account.js:467
 msgid "Cancel"
 msgstr ""
 
@@ -342,8 +482,10 @@ msgstr ""
 msgid "Capabilities JSON must be a JSON object (dict)"
 msgstr ""
 
+#. Label of a Section Break field in DocType 'Kept Card'
 #: payments/api/mobile_payments.py:663 payments/api/payrexx_setup.py:63
-#: payments/api/terminal_receipt.py:89
+#: payments/api/stripe_setup.py:152 payments/api/terminal_receipt.py:89
+#: payments/payments/doctype/kept_card/kept_card.json:81
 msgid "Card"
 msgstr ""
 
@@ -351,7 +493,7 @@ msgstr ""
 msgid "Card (Tap to Pay)"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:70
+#: payments/payments/page/payment_settings/payment_settings.js:228
 msgid "Card (Visa, Mastercard)"
 msgstr ""
 
@@ -359,15 +501,19 @@ msgstr ""
 msgid "Card Details"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:90
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:91
 msgid "Card and TWINT prepared, not shown. A test payment page shows that Payrexx does not take online payments yet: see below."
 msgstr ""
 
-#: payments/api/payment_settings.py:70
+#: payments/api/payment_settings.py:105
 msgid "Card and TWINT through your Wallee space"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:18
+#: payments/public/js/wallee_account.js:148
+msgid "Card and TWINT, in the shop and online."
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:29
 msgid "Card and TWINT, in the shop and online. Paste your access: Neoffice prepares the rest."
 msgstr ""
 
@@ -375,12 +521,33 @@ msgstr ""
 msgid "Card and TWINT, in the shop and online. Paste your key: Neoffice prepares the rest."
 msgstr ""
 
-#: payments/api/payment_settings.py:80
-msgid "Card on the shop"
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:209
+msgid "Card at the provider"
+msgstr ""
+
+#: payments/api/payment_settings.py:119
+msgid "Card on the shop, and down payments of appointments"
+msgstr ""
+
+#: payments/api/payment_settings.py:121
+msgid "Card on the shop. For down payments, open its page and Connect"
 msgstr ""
 
 #: payments/api/terminal_receipt.py:81
 msgid "Card payment"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:196
+msgid "Card terminals"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:499
+msgid "Card volume to choose"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
+msgid "Cards online: your shop, your invoices and the down payments of appointments."
 msgstr ""
 
 #. Label of a Data field in DocType 'Twint Bridge Settings'
@@ -398,18 +565,20 @@ msgstr ""
 msgid "Certificate Expires On"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:214
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:227
 msgid "Certificate deployed to neoservice ✓"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:184
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:197
 #, python-brace-format
 msgid "Certificate upload failed: {0}"
 msgstr ""
 
+#. Label of a Link field in DocType 'Kept Card'
 #. Label of a Link field in DocType 'Payment Intent'
 #. Label of a Link field in DocType 'Provider Channel Settings'
-#: payments/payments/doctype/payment_intent/payment_intent.json:92
+#: payments/payments/doctype/kept_card/kept_card.json:179
+#: payments/payments/doctype/payment_intent/payment_intent.json:101
 #: payments/payments/doctype/provider_channel_settings/provider_channel_settings.json:31
 msgid "Channel"
 msgstr ""
@@ -444,8 +613,13 @@ msgstr ""
 msgid "Channel-specific configuration: terminal_default_location_id, webhook_secret, twint_merchant_uuid, etc."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:153
-#: payments/public/js/provider_setup_page.js:200
+#: payments/public/js/wallee_account.js:247
+msgid "Check by Wallee"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:154
+#: payments/public/js/provider_setup_page.js:222
+#: payments/utils/payment_return.py:218
 msgid "Check now"
 msgstr ""
 
@@ -464,8 +638,13 @@ msgstr ""
 msgid "Choose a payment provider"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:85
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:83
+#: payments/utils/payment_return.py:251
+msgid "Choose another time"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:86
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:78
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:95
 msgid "Choose what it takes in Payment settings"
 msgstr ""
 
@@ -476,36 +655,70 @@ msgstr ""
 #. Label of a Data field in DocType 'Wallee Location'
 #: payments/payments/doctype/wallee_location/wallee_location.json:75
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:232
+#: payments/public/js/wallee_account.js:445
 msgid "City"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.js:7
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.js:6
 msgid "Clear"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paytm_settings/paytm_settings.js:6
+#: payments/setup/clearing_accounts.py:411
+#, python-brace-format
+msgid "Clearing account changed from {0} to {1}: each payment provider books to an account of its own."
+msgstr ""
+
+#: payments/setup/clearing_accounts.py:395
+#, python-brace-format
+msgid "Clearing account put back: {0} still booked to an account of this name after it had been removed."
+msgstr ""
+
+#: payments/setup/clearing_accounts.py:406
+#, python-brace-format
+msgid "Clearing account {0} no longer existed: {1} was put back in its place."
+msgstr ""
+
+#: payments/payment_gateways/doctype/paytm_settings/paytm_settings.js:8
 msgid "Click here"
 msgstr ""
 
 #. Label of a Data field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:160
+#: payments/payments/doctype/payment_intent/payment_intent.json:230
 msgid "Client Secret"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:125
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:113
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:137
 msgid "Close"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:180
+msgid "Closed"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:241
 msgid "Code valid for:"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:127
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:128
 msgid "Come back here: « Check now »."
 msgstr ""
 
+#. Label of a Link field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:21
+msgid "Company"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:439
+msgid "Company name"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:443
+msgid "Company number (UID)"
+msgstr ""
+
 #. Label of a Datetime field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:200
+#: payments/payments/doctype/payment_intent/payment_intent.json:270
 msgid "Completed At"
 msgstr ""
 
@@ -548,22 +761,46 @@ msgstr ""
 msgid "Configuration {0} has no Wallee configuration id — sync first"
 msgstr ""
 
+#: payments/templates/includes/payment_return.html:85
+msgid "Confirmed"
+msgstr ""
+
 #: payments/templates/pages/razorpay_checkout.html:20
 msgid "Confirming Payment"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:110
+#: payments/public/js/provider_setup_page.js:119
 msgid "Connect"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:59
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:59
+#: payments/payments/page/payment_settings/payment_settings.js:198
+msgid "Connect Payrexx or Wallee to add a terminal."
+msgstr ""
+
+#: payments/api/terminals.py:212
+msgid "Connect Wallee on its page first."
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:257
+msgid "Connect another provider:"
+msgstr ""
+
+#: payments/api/terminals.py:108
+#, python-brace-format
+msgid "Connect {0} on its page first: it prepares the till's payment mode."
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:60
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:54
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:71
 msgid "Connected"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:509 payments/api/wallee_setup.py:112
-#: payments/api/wallee_setup.py:142
-#: payments/public/js/provider_setup_page.js:162
+#: payments/api/payrexx_setup.py:537 payments/api/stripe_setup.py:116
+#: payments/api/stripe_setup.py:214 payments/api/wallee_account.py:511
+#: payments/api/wallee_account.py:513 payments/api/wallee_setup.py:119
+#: payments/api/wallee_setup.py:151
+#: payments/public/js/provider_setup_page.js:184
 msgid "Connection failed"
 msgstr ""
 
@@ -577,41 +814,52 @@ msgstr ""
 msgid "Consumer Secret"
 msgstr ""
 
-#: payments/www/payrexx/success.html:42 payments/www/wallee/failed.html:42
-#: payments/www/wallee/success.html:36
-msgid "Contact Support"
-msgstr ""
-
 #: payments/templates/pages/payment-cancel.html:17
 #: payments/templates/pages/payment-failed.html:17
 #: payments/templates/pages/payment-success.html:23
-#: payments/www/payrexx/success.html:137 payments/www/wallee/success.html:82
+#: payments/utils/payment_return.py:197
 msgid "Continue"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:678
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:693
 msgid "Controller method get_razorpay_order missing"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:148
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:149
 msgid "Copy the sentence"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:679
+#: payments/public/js/wallee_account.js:220
+msgid "Correct my application"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:155
+msgid "Could not create Paymob order"
+msgstr ""
+
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:694
 msgid "Could not create Razorpay order. Please contact Administrator"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:431
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:437
 msgid "Could not create razorpay order"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:175
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:112
+msgid "Could not generate Paymob payment URL"
+msgstr ""
+
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:188
 #, python-brace-format
 msgid "Could not reach the certificate service on neoservice: {0}"
 msgstr ""
 
 #: payments/integrations/payrexx/api.py:112
 msgid "Could not start the Payrexx payment. Please try again."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:394
+msgid "Counter, deliveries, markets… Neoservice picks the right model with you."
 msgstr ""
 
 #. Label of a Link field in DocType 'Wallee Location'
@@ -640,7 +888,7 @@ msgid "Create the terminal in Wallee with the chosen configuration and location,
 msgstr ""
 
 #. Label of a Datetime field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:194
+#: payments/payments/doctype/payment_intent/payment_intent.json:264
 msgid "Created At"
 msgstr ""
 
@@ -656,8 +904,10 @@ msgstr ""
 msgid "Creation or linking failed — see error popup"
 msgstr ""
 
+#. Label of a Section Break field in DocType 'Paymob Settings'
 #. Label of a Section Break field in DocType 'Twint Bridge Settings'
 #. Label of a Section Break field in DocType 'Payment Provider'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:26
 #: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:85
 #: payments/payments/doctype/payment_provider/payment_provider.json:68
 msgid "Credentials"
@@ -677,16 +927,18 @@ msgstr ""
 msgid "Credentials JSON must be a JSON object (dict)"
 msgstr ""
 
+#. Label of a Link field in DocType 'Kept Card'
 #. Label of a Data field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:69
+#: payments/payments/doctype/kept_card/kept_card.json:130
+#: payments/payments/doctype/payment_intent/payment_intent.json:78
 msgid "Currency"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:73
+#: payments/payments/doctype/payment_intent/payment_intent.py:90
 msgid "Currency is required"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:76
+#: payments/payments/doctype/payment_intent/payment_intent.py:93
 #, python-brace-format
 msgid "Currency must be an ISO 4217 3-letter code (got: {0})"
 msgstr ""
@@ -696,13 +948,20 @@ msgid "Current Balance"
 msgstr ""
 
 #. Label of a Link field in DocType 'Customer Payment Link'
+#. Label of a Link field in DocType 'Kept Card'
 #: payments/payments/doctype/customer_payment_link/customer_payment_link.json:22
+#: payments/payments/doctype/kept_card/kept_card.json:52
 msgid "Customer"
 msgstr ""
 
 #. Name of a DocType
 #: payments/payments/doctype/customer_payment_link/customer_payment_link.json:65
 msgid "Customer Payment Link"
+msgstr ""
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:203
+msgid "Customer at the provider"
 msgstr ""
 
 #: payments/api/terminal_receipt.py:110
@@ -785,7 +1044,7 @@ msgid "Details"
 msgstr ""
 
 #. Label of a Link field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:109
+#: payments/payments/doctype/payment_intent/payment_intent.json:118
 msgid "Device"
 msgstr ""
 
@@ -808,6 +1067,14 @@ msgstr ""
 msgid "Device serial number"
 msgstr ""
 
+#: payments/utils/payment_return.py:294
+msgid "Did you not pay?"
+msgstr ""
+
+#: payments/utils/payment_return.py:284
+msgid "Did you pay?"
+msgstr ""
+
 #. Label of a Check field in DocType 'GoCardless Mandate'
 #: payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json:18
 msgid "Disabled"
@@ -822,10 +1089,19 @@ msgstr ""
 msgid "Display Label"
 msgstr ""
 
+#: payments/utils/payment_return.py:205
+msgid "Do not close this page: it updates by itself."
+msgstr ""
+
 #: payments/public/js/twint_dialog.js:366
-#: payments/public/js/twint_dialog.js:1091
-#: payments/public/js/twint_dialog.js:1126
+#: payments/public/js/twint_dialog.js:1098
+#: payments/public/js/twint_dialog.js:1133
 msgid "Do you really want to cancel this payment?"
+msgstr ""
+
+#. Label of a Dynamic Link field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:72
+msgid "Document"
 msgstr ""
 
 #. Label of a Data field in DocType 'Payment Provider'
@@ -834,7 +1110,16 @@ msgid "Documentation URL"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:520
+#: payments/public/js/wallee_account.js:199
 msgid "Done"
+msgstr ""
+
+#: payments/templates/includes/payment_return.html:98
+msgid "Down payment paid"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:66
+msgid "Down payments and invoices"
 msgstr ""
 
 #. Label of a Data field in DocType 'Provider Channel Settings'
@@ -852,7 +1137,15 @@ msgstr ""
 msgid "Driver Provider Class"
 msgstr ""
 
-#: payments/api/mobile_payments.py:470 payments/api/twint.py:408
+#: payments/public/js/wallee_account.js:448
+msgid "E-mail"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:520
+msgid "E-mail to correct"
+msgstr ""
+
+#: payments/api/mobile_payments.py:470 payments/api/twint.py:523
 msgid "E2E simulators not enabled on this site"
 msgstr ""
 
@@ -899,33 +1192,33 @@ msgstr ""
 #. Label of a Section Break field in DocType 'Payment Intent'
 #. Label of a Section Break field in DocType 'Webhook Event Log'
 #. Label of a Small Text field in DocType 'Webhook Event Log'
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:305
-#: payments/payments/doctype/payment_intent/payment_intent.json:166
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:116
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:322
+#: payments/payments/doctype/payment_intent/payment_intent.json:236
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:133
 #: payments/public/js/twint_dialog.js:383
-#: payments/public/js/twint_dialog.js:1056
-#: payments/public/js/twint_dialog.js:1108
-#: payments/public/js/twint_dialog.js:1144 payments/www/payrexx/success.html:26
+#: payments/public/js/twint_dialog.js:1063
+#: payments/public/js/twint_dialog.js:1115
+#: payments/public/js/twint_dialog.js:1151
 msgid "Error"
 msgstr ""
 
 #. Label of a Data field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:172
+#: payments/payments/doctype/payment_intent/payment_intent.json:242
 msgid "Error Code"
 msgstr ""
 
 #. Label of a Small Text field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:177
+#: payments/payments/doctype/payment_intent/payment_intent.json:247
 msgid "Error Message"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:384
-#: payments/public/js/twint_dialog.js:1109
-#: payments/public/js/twint_dialog.js:1145
+#: payments/public/js/twint_dialog.js:1116
+#: payments/public/js/twint_dialog.js:1152
 msgid "Error cancelling payment"
 msgstr ""
 
-#: payments/www/payrexx/success.py:202 payments/www/wallee/success.py:206
+#: payments/www/payrexx/success.py:243 payments/www/wallee/success.py:211
 msgid "Error creating order. Please contact support."
 msgstr ""
 
@@ -933,12 +1226,12 @@ msgstr ""
 msgid "Error creating payment request"
 msgstr ""
 
-#: payments/www/payrexx/success.py:194 payments/www/wallee/success.py:197
+#: payments/www/payrexx/success.py:235 payments/www/wallee/success.py:203
 msgid "Error finalising order"
 msgstr ""
 
 #. Label of a Data field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:30
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:32
 msgid "Event ID"
 msgstr ""
 
@@ -948,11 +1241,16 @@ msgid "Event Source"
 msgstr ""
 
 #. Label of a Data field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:49
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:51
 msgid "Event Type"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:151
+#: payments/payments/page/payment_settings/payment_settings.js:132
+#, python-brace-format
+msgid "Every active terminal of your Wallee space is already at a till. A new terminal is made in the Wallee portal, or with the {0}."
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:152
 msgid "Every morning Neoffice opens the test page again and e-mails you the day Payrexx has said yes. Nothing changes in your shop on its own."
 msgstr ""
 
@@ -961,8 +1259,23 @@ msgstr ""
 msgid "Excerpt"
 msgstr ""
 
-#: payments/utils/utils.py:59
+#: payments/utils/utils.py:61
 msgid "Expired Token"
+msgstr ""
+
+#. Label of a Datetime field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:86
+msgid "Expires In"
+msgstr ""
+
+#. Label of a Int field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:105
+msgid "Expiry Month"
+msgstr ""
+
+#. Label of a Int field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:111
+msgid "Expiry Year"
 msgstr ""
 
 #. Description of the 'Provider Customer ID' (Data) field in DocType 'Customer
@@ -973,12 +1286,12 @@ msgstr ""
 
 #. Description of the 'Provider Intent ID' (Data) field in DocType 'Payment
 #. Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:117
+#: payments/payments/doctype/payment_intent/payment_intent.json:126
 msgid "External transaction id (e.g. 'pi_xxx' from Stripe, transaction_id from TWINT)"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:63
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:65
 msgid "Failed"
 msgstr ""
 
@@ -987,16 +1300,63 @@ msgstr ""
 msgid "Failed URL"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:503
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:139
+msgid "Failed to create order in Paymob"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:103
+msgid "Failed to retrieve payment token from Paymob"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:508
 msgid "Failed while amending subscription"
 msgstr ""
 
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:214
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:152
+msgid "Fee (smallest unit)"
+msgstr ""
+
+#. Label of a Data field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:162
+msgid "Fee Currency"
+msgstr ""
+
+#. Label of a Check field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:145
+msgid "Fee Known"
+msgstr ""
+
+#. Label of a Datetime field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:169
+msgid "Fee Read At"
+msgstr ""
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:177
+msgid "Fee Reads"
+msgstr ""
+
+#. Label of a Float field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:43
+msgid "Fee in Percent"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:447
+msgid "First name"
+msgstr ""
+
+#. Label of a Currency field in DocType 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:52
+msgid "Fixed Fee per Payment"
+msgstr ""
+
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:221
 #, python-brace-format
 msgid "For currency {0}, the minimum transaction amount should be {1}"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paytm_settings/paytm_settings.js:6
+#: payments/payment_gateways/doctype/paytm_settings/paytm_settings.js:7
 #, python-brace-format
 msgid "For more information, {0}."
 msgstr ""
@@ -1041,12 +1401,25 @@ msgstr ""
 msgid "Generate / download this .p12 on the TWINT merchant portal, then upload it here. On save it is kept encrypted on this instance for its TWINT connection and sent to neoservice as a fallback; the attached file itself is removed. Re-upload to rotate it."
 msgstr ""
 
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.js:6
+msgid "Get Access Token"
+msgstr ""
+
 #. Label of a Button field in DocType 'Mpesa Settings'
 #: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.json:88
 msgid "Get Account Balance"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:128
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.js:17
+msgid "Getting Access Token ..."
+msgstr ""
+
+#. Label of a Link field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:65
+msgid "Given for"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:140
 msgid "Go to production"
 msgstr ""
 
@@ -1065,12 +1438,21 @@ msgstr ""
 msgid "GoCardless Settings"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:123
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:104
+msgid "Going to production"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:124
 msgid "Going to production happens at Payrexx; Neoffice cannot do it"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:116
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:128
 msgid "Going to production: Neoffice does it, once Wallee has activated your account"
+msgstr ""
+
+#. Label of a Password field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:46
+msgid "HMAC"
 msgstr ""
 
 #. Label of a Attach Image field in DocType 'Braintree Settings'
@@ -1082,21 +1464,29 @@ msgstr ""
 msgid "Header Image"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:137
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:138
 #, python-brace-format
 msgid "Hello, please add online sales for our website {0} to our Payrexx Pay contract (cards and TWINT)."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:119
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:107
+msgid "Here: paste them and « Connect ». The next payments are real."
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:131
 msgid "Here: « Go to production ». The next payments are real."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:115
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:127
 msgid "How Neoffice knows: it is the mode Neoffice uses Wallee in. Terminals are created in that environment, and Wallee can only be chosen for the shop in production. Online payments follow the setup of your Wallee space."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:121
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:122
 msgid "How Neoffice knows: it opens a test payment page (nothing is paid, it is deleted at once) and reads what it offers."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:389
+msgid "How many"
 msgstr ""
 
 #. Description of the 'UI Kind' (Select) field in DocType 'Payment Channel'
@@ -1115,6 +1505,27 @@ msgstr ""
 msgid "Human-readable name shown in UI, e.g. 'Stripe', 'TWINT'"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:463
+msgid "I accept this agreement"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:159
+#: payments/public/js/wallee_account.js:184
+msgid "I already have a Wallee account"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:461
+msgid "I have read it and I agree"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:441
+msgid "IBAN the payouts go to"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:514
+msgid "IBAN to correct"
+msgstr ""
+
 #. Description of the 'Provider Device ID' (Data) field in DocType 'Payment
 #. Device'
 #: payments/payments/doctype/payment_device/payment_device.json:57
@@ -1122,7 +1533,7 @@ msgid "ID at the provider (e.g. 'tmr_xxx' for Stripe Terminal Reader)"
 msgstr ""
 
 #. Description of the 'Currency' (Data) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:72
+#: payments/payments/doctype/payment_intent/payment_intent.json:81
 msgid "ISO 4217 uppercase, e.g. CHF, EUR, USD"
 msgstr ""
 
@@ -1131,21 +1542,48 @@ msgstr ""
 msgid "Icon"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:552
+#: payments/utils/payment_return.py:210 payments/utils/payment_return.py:217
+msgid "If you have already paid, do not pay a second time: wait for that email."
+msgstr ""
+
+#: payments/utils/payment_return.py:249
+msgid "If your payment arrived after that, it is given back to you automatically: you receive an email."
+msgstr ""
+
+#. Label of a Data field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:74
+msgid "Iframe"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:23
+msgid "In Stripe: Developers › API keys. It begins with « pk_ »."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:106
+msgid "In Stripe: activate your account, then copy its two live keys (« pk_live_ » and « sk_live_ »)."
+msgstr ""
+
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:557
 msgid "In Valid Request"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:98
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:163
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:97
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:99
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:164
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:86
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:109
 msgid "In place"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:54
+#: payments/payments/page/payment_settings/payment_settings.js:206
 msgid "In production"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:87
+#: payments/public/js/wallee_account.js:201
+#: payments/public/js/wallee_account.js:204
+msgid "In progress"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:99
 msgid "In test"
 msgstr ""
 
@@ -1159,37 +1597,43 @@ msgstr ""
 msgid "Initiator Name"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:200
+#: payments/api/payrexx_setup.py:213
 msgid "Instance and API secret are required"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:96
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:94
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:97
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:83
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:106
 msgid "Instant confirmations"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:162
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:163
 msgid "Instant confirmations (optional)"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:145
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:121
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:157
 msgid "Instant confirmations are not in place"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:198
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:194
 msgid "Invalid Checkout Request ID"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:317
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:334
 msgid "Invalid Conversation ID"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:138
+#: payments/payments/doctype/payment_intent/payment_intent.py:160
 #, python-brace-format
 msgid "Invalid FSM transition for Payment Intent {0}: {1} -> {2}"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:793
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:175
+msgid "Invalid HMAC"
+msgstr ""
+
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:808
 msgid "Invalid Subscription"
 msgstr ""
 
@@ -1203,7 +1647,11 @@ msgstr ""
 msgid "Invalid Wallee mode: {0}"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:194
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:266
+msgid "Invalid callback token"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:198
 msgid "Invalid payment gateway credentials"
 msgstr ""
 
@@ -1224,11 +1672,15 @@ msgstr ""
 msgid "Is Default Payment Method"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:177
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:173
 msgid "Issue detected with Mpesa configuration, check the error logs for more details"
 msgstr ""
 
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:241
+#: payments/utils/payment_return.py:261
+msgid "It goes back to the card or the account that paid, and can take a few days to show at your bank."
+msgstr ""
+
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:248
 #: payments/payment_gateways/stripe_integration.py:30
 msgid "It seems that there is an issue with the server's stripe configuration. In case of failure, the amount will get refunded to your account."
 msgstr ""
@@ -1239,8 +1691,30 @@ msgstr ""
 msgid "JSON object: supports_refund, supports_tip, supports_partial_capture, async, max_amount, ..."
 msgstr ""
 
+#: payments/public/js/wallee_account.js:238
+#, python-brace-format
+msgid "Keep an identity document at hand. The link is also in the e-mail sent to {0}."
+msgstr ""
+
 #: payments/api/mobile_payments.py:687
 msgid "Keep this receipt for your records."
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:42
+msgid "Kept"
+msgstr ""
+
+#. Name of a DocType
+#. Label of a Link field in DocType 'Payment Intent'
+#: payments/payments/doctype/kept_card/kept_card.json:224
+#: payments/payments/doctype/payment_intent/payment_intent.json:202
+msgid "Kept Card"
+msgstr ""
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:93
+msgid "Last 4 Digits"
 msgstr ""
 
 #. Label of a Datetime field in DocType 'Payment Device'
@@ -1255,9 +1729,21 @@ msgstr ""
 msgid "Last Sync"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:154
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:155
 #, python-brace-format
 msgid "Last check: {0}"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:450
+msgid "Last name"
+msgstr ""
+
+#: payments/templates/includes/payment_return.html:99
+msgid "Left to pay at the salon"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:431
+msgid "Less than CHF 250'000"
 msgstr ""
 
 #. Option for the 'Payment Mode' (Select) field in DocType 'Wallee Settings'
@@ -1265,13 +1751,14 @@ msgstr ""
 msgid "Lightbox"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:215
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:216
 msgid "Link"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:179
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:192
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:155
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:180
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:193
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:167
+#: payments/public/js/wallee_account.js:309
 msgid "Link a terminal to the till"
 msgstr ""
 
@@ -1281,7 +1768,7 @@ msgid "Linked Company"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:74
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:76
 msgid "Linked Intent"
 msgstr ""
 
@@ -1292,11 +1779,11 @@ msgstr ""
 
 #. Description of the 'Payment Intent' (Link) field in DocType 'Webhook Event
 #. Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:82
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:84
 msgid "Linked after processing if applicable"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:75
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:76
 #, python-brace-format
 msgid "Linked to the till: {0}."
 msgstr ""
@@ -1362,22 +1849,26 @@ msgstr ""
 msgid "Log API Calls"
 msgstr ""
 
-#: payments/templates/pages/braintree_checkout.py:57
-#: payments/templates/pages/gocardless_checkout.py:51
+#: payments/utils/payment_return.py:285
+msgid "Look in your inbox: a confirmation email arrives. Check your junk mail too."
+msgstr ""
+
+#: payments/templates/pages/braintree_checkout.py:55
+#: payments/templates/pages/gocardless_checkout.py:49
 #: payments/templates/pages/gocardless_confirmation.py:28
-#: payments/templates/pages/stripe_checkout.py:81
+#: payments/templates/pages/stripe_checkout.py:78
 msgid "Looks like someone sent you to an incomplete URL. Please ask them to look into it."
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:240
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:245
 msgid "Looks like something is wrong with this site's Paypal configuration."
 msgstr ""
 
-#: payments/utils/utils.py:99
+#: payments/utils/utils.py:101
 msgid "Looks like something is wrong with this site's payment gateway configuration. No payment has been made."
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:322
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:327
 #, python-brace-format
 msgid "Looks like something went wrong during the transaction. Since we haven't confirmed the payment, Paypal will automatically refund you this amount. If it doesn't, please send us an email and mention the Correlation ID: {0}."
 msgstr ""
@@ -1388,7 +1879,7 @@ msgstr ""
 msgid "Lowercase identifier, e.g. 'stripe', 'twint', 'worldline'"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:359
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:373
 msgid "M-Pesa is not configured on this site"
 msgstr ""
 
@@ -1401,11 +1892,15 @@ msgstr ""
 msgid "Mark as default"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:103
+#: payments/payments/page/payment_settings/payment_settings.js:261
 msgid "Means"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:147
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:123
+msgid "Meanwhile Neoffice asks Stripe every five minutes: payments are still recorded."
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:159
 msgid "Meanwhile Neoffice asks Wallee every minute: payments are still recorded."
 msgstr ""
 
@@ -1414,6 +1909,13 @@ msgstr ""
 #: payments/payment_gateways/doctype/paypal_settings/paypal_settings.json:131
 #: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json:74
 msgid "Mention transaction completion page URL"
+msgstr ""
+
+#. Description of the 'Redirect To' (Data) field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:93
+msgid ""
+"Mention transaction completion page URL\n"
+"\n"
 msgstr ""
 
 #: payments/templates/pages/paytm_checkout.html:10
@@ -1456,22 +1958,22 @@ msgstr ""
 
 #. Label of a Section Break field in DocType 'Payment Intent'
 #. Label of a Section Break field in DocType 'Payment Provider'
-#: payments/payments/doctype/payment_intent/payment_intent.json:182
+#: payments/payments/doctype/payment_intent/payment_intent.json:252
 #: payments/payments/doctype/payment_provider/payment_provider.json:80
 msgid "Metadata"
 msgstr ""
 
 #. Label of a Code field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:188
+#: payments/payments/doctype/payment_intent/payment_intent.json:258
 msgid "Metadata (JSON)"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:85
+#: payments/payments/doctype/payment_intent/payment_intent.py:102
 #, python-brace-format
 msgid "Metadata JSON is invalid: {0}"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:87
+#: payments/payments/doctype/payment_intent/payment_intent.py:104
 msgid "Metadata JSON must be a JSON object (dict)"
 msgstr ""
 
@@ -1483,20 +1985,32 @@ msgstr ""
 msgid "Missing 'e2e_test_user_password' in site_config"
 msgstr ""
 
-#: payments/utils/utils.py:275
+#: payments/utils/utils.py:279
 msgid "Missing ERPNext App"
 msgstr ""
 
-#: payments/www/payrexx/success.py:125 payments/www/wallee/failed.py:36
-#: payments/www/wallee/success.py:129
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:167
+msgid "Missing HMAC"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:195
+msgid "Missing order ID"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:69
+msgid "Missing order ID or amount"
+msgstr ""
+
+#: payments/www/payrexx/success.py:160 payments/www/wallee/failed.py:57
+#: payments/www/wallee/success.py:138
 msgid "Missing payment reference"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:56
+#: payments/payments/page/payment_settings/payment_settings.js:208
 msgid "Mixed"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:111
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:112
 msgid "Mixed — part still in test or not open"
 msgstr ""
 
@@ -1510,11 +2024,13 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:168 payments/api/wallee_setup.py:318
+#: payments/api/payrexx_setup.py:181 payments/api/wallee_setup.py:335
 msgid "Mode must be 'test' or 'live'"
 msgstr ""
 
+#. Label of a Link field in DocType 'Payment Fee Rate'
 #. Label of a Link field in DocType 'Wallee Settings'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:30
 #: payments/payments/doctype/wallee_settings/wallee_settings.json:175
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:470
 msgid "Mode of Payment"
@@ -1526,12 +2042,12 @@ msgstr ""
 msgid "Mode of Payment used when recording Wallee terminal payments by default"
 msgstr ""
 
-#: payments/api/payment_settings.py:314
+#: payments/api/payment_settings.py:411
 #, python-brace-format
 msgid "Mode of Payment {0} does not exist"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:178
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:174
 msgid "Mpesa Express Error"
 msgstr ""
 
@@ -1548,36 +2064,70 @@ msgstr ""
 #. Label of a Data field in DocType 'Payment Device'
 #. Label of a Data field in DocType 'Payment Intent'
 #: payments/payments/doctype/payment_device/payment_device.json:30
-#: payments/payments/doctype/payment_intent/payment_intent.json:42
+#: payments/payments/doctype/payment_intent/payment_intent.json:51
 msgid "Naming Series"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:654
+#: payments/api/payrexx_setup.py:710
 msgid "Neoffice check, nothing is charged"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:545
+msgid "Neoffice connected"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:117
+msgid "Neoffice opens it for you and sets up the rest. You only sign."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:248
+msgid "Neoffice sets itself up"
+msgstr ""
+
+#: payments/api/wallee_account.py:496
+msgid "Neoservice could not hand over the access yet."
+msgstr ""
+
+#: payments/api/wallee_account.py:371
+msgid "Neoservice does not answer right now. Try again in a few minutes."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:211
+#: payments/public/js/wallee_account.js:305
+msgid "Neoservice does not answer right now: this is the last state we know."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:404
+msgid "Neoservice has your request."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:217
+msgid "Neoservice is working on a point of your file."
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:78
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:111
+#: payments/public/js/wallee_account.js:202
 msgid "Next"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:140
+#: payments/payments/doctype/payment_intent/payment_intent.json:210
 msgid "Next Action (frontend hint)"
 msgstr ""
 
 #. Label of a Code field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:154
+#: payments/payments/doctype/payment_intent/payment_intent.json:224
 msgid "Next Action Payload (JSON)"
 msgstr ""
 
-#: payments/payments/doctype/payment_intent/payment_intent.py:95
+#: payments/payments/doctype/payment_intent/payment_intent.py:112
 #, python-brace-format
 msgid "Next Action Payload JSON is invalid: {0}"
 msgstr ""
 
 #. Label of a Select field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:147
+#: payments/payments/doctype/payment_intent/payment_intent.json:217
 msgid "Next Action Type"
 msgstr ""
 
@@ -1586,17 +2136,21 @@ msgstr ""
 msgid "No CloudPRNT printer given and no default configured"
 msgstr ""
 
-#: payments/tests/e2e/fixtures.py:698
+#: payments/tests/e2e/fixtures.py:752
 #, python-brace-format
 msgid "No Customer found for {0} after {1}s ({2} attempts)"
 msgstr ""
 
-#: payments/tests/e2e/fixtures.py:717 payments/tests/e2e/fixtures.py:764
+#: payments/tests/e2e/fixtures.py:771 payments/tests/e2e/fixtures.py:818
 #, python-brace-format
 msgid "No Customer linked to user {0}"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:333
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.py:244
+msgid "No Integration Request found for this order"
+msgstr ""
+
+#: payments/api/payrexx_setup.py:344
 #, python-brace-format
 msgid "No Payment Gateway Account for {0}"
 msgstr ""
@@ -1606,12 +2160,12 @@ msgstr ""
 msgid "No Payrexx transaction found for reference {0}"
 msgstr ""
 
-#: payments/drivers/payrexx/terminal_driver.py:572
+#: payments/drivers/payrexx/terminal_driver.py:575
 #, python-brace-format
 msgid "No Payrexx transaction found for terminal payment {0}"
 msgstr ""
 
-#: payments/drivers/payrexx/tap_to_pay_driver.py:255
+#: payments/drivers/payrexx/tap_to_pay_driver.py:257
 #, python-brace-format
 msgid "No Payrexx transaction found for {0}"
 msgstr ""
@@ -1635,7 +2189,7 @@ msgstr ""
 msgid "No Stripe Locations found — create one below."
 msgstr ""
 
-#: payments/integrations/twint/api.py:121
+#: payments/integrations/twint/api.py:131
 #, python-brace-format
 msgid "No Twint Bridge Settings configured for provider {0}"
 msgstr ""
@@ -1645,7 +2199,23 @@ msgstr ""
 msgid "No Wallee Settings row found for Payment Provider {0}. Create one at /app/wallee-settings/new?provider={0}."
 msgstr ""
 
-#: payments/tests/e2e/fixtures.py:778
+#: payments/public/js/wallee_account.js:116
+msgid "No account at Wallee yet?"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:148
+msgid "No account yet"
+msgstr ""
+
+#: payments/utils/payment_return.py:236
+msgid "No amount has been taken."
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:197
+msgid "No card terminal at a till yet."
+msgstr ""
+
+#: payments/tests/e2e/fixtures.py:832
 #, python-brace-format
 msgid "No cart Quotation found for {0}"
 msgstr ""
@@ -1667,7 +2237,7 @@ msgstr ""
 msgid "No enabled TWINT Payment Provider found"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:134
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:147
 msgid "No enabled TWINT Payment Provider found. Create the TWINT Payment Provider first so the certificate can be pushed to neoservice."
 msgstr ""
 
@@ -1675,24 +2245,28 @@ msgstr ""
 msgid "No enabled Wallee Payment Provider found"
 msgstr ""
 
-#: payments/api/webhook_payrexx.py:381
+#: payments/api/webhook_payrexx.py:394
 #, python-brace-format
 msgid "No matching Payment Intent for reference {0}"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:99
+#: payments/payments/page/payment_settings/payment_settings.js:257
 msgid "No payment provider connected yet."
 msgstr ""
 
-#: payments/tests/e2e/fixtures.py:545
+#: payments/tests/e2e/fixtures.py:527
 msgid "No published, addable Website Item with positive price found on this site"
 msgstr ""
 
-#: payments/api/payment_settings.py:182
+#: payments/payments/page/payment_settings/payment_settings.js:186
+msgid "No till"
+msgstr ""
+
+#: payments/api/payment_settings.py:252
 msgid "None"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:47
+#: payments/payments/page/payment_settings/payment_settings.js:61
 #, python-brace-format
 msgid "Not added to {0}: no account for that till's company."
 msgstr ""
@@ -1701,30 +2275,38 @@ msgstr ""
 msgid "Not an on-site payment"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:57
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:92
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:112
+#: payments/payments/page/payment_settings/payment_settings.js:164
+msgid "Not answering"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:165
+#: payments/payments/page/payment_settings/payment_settings.js:209
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:93
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:113
 msgid "Not checked yet"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:108
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:97
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:120
 msgid "Not connected yet"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:98
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:87
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:110
 msgid "Not in place"
 msgstr ""
 
 #: payments/api/intent_access.py:49 payments/api/intent_http.py:30
 #: payments/api/intent_http.py:36 payments/api/mobile_payments.py:375
-#: payments/api/mobile_payments.py:546 payments/integrations/web_checkout.py:52
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:366
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:378
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:273
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:834
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:845
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:368
-#: payments/templates/pages/braintree_checkout.py:68 payments/utils/utils.py:21
+#: payments/api/mobile_payments.py:546 payments/api/payment_return.py:35
+#: payments/integrations/web_checkout.py:52
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:380
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:392
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:278
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:849
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:860
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:373
+#: payments/templates/pages/braintree_checkout.py:66 payments/utils/utils.py:23
 msgid "Not permitted"
 msgstr ""
 
@@ -1737,15 +2319,27 @@ msgstr ""
 msgid "Not permitted to collect a payment for {0} {1}"
 msgstr ""
 
-#: payments/www/payrexx/success.html:93
-msgid "Not received"
+#: payments/utils/payment_return.py:288
+msgid "Nothing after ten minutes?"
+msgstr ""
+
+#: payments/utils/payment_return.py:295
+msgid "Nothing has been charged. Start your booking again."
+msgstr ""
+
+#: payments/api/payment_return.py:39
+msgid "Nothing to add to a calendar."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:248
+msgid "Nothing to do."
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:316
 msgid "Nothing yet — sync first."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:122
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:123
 #, python-brace-format
 msgid "Offered today: {0}"
 msgstr ""
@@ -1754,12 +2348,20 @@ msgstr ""
 msgid "On the BBPOS WisePOS E: swipe from the LEFT edge → Settings → admin code 07139 → 'Generate pairing code'. You'll get three dash-separated words (valid ~10 minutes)."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:204
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:205
 msgid "On the label at the back (N86… or N6…), or in the back office › Card readers."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:212
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:29
+msgid "On the same page. It begins with « sk_ »."
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:213
 msgid "On the terminal: menu ≡ at the top left › Pay-Connect. A 6-character code appears. Stay on that screen: the code changes if you leave it."
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:109
+msgid "On the terminal: ≡ → Pay-Connect. Type the 6-character code it shows, while that screen stays open (the code changes when you leave it). The serial number is on the back."
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Mobile Payment Settings'
@@ -1767,25 +2369,38 @@ msgstr ""
 msgid "On-site collection"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:126
+#: payments/api/stripe_setup.py:102
+msgid "One key is a test key and the other a live key"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:205
+msgid "One step is left on your side."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:455
+msgid "Online"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:127
 msgid "Online sales missing from the contract: ask the support (the sentence is ready on the page)."
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:103
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:80
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:78
+#: payments/payments/page/payment_settings/payment_settings.js:261
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:81
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:73
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:90
 msgid "Online shop"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:53
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:54
 msgid "Open API & Plugins at Payrexx"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:129
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:130
 msgid "Open Payment providers"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:698
+#: payments/api/payrexx_setup.py:770
 msgid "Open Payment settings"
 msgstr ""
 
@@ -1794,20 +2409,34 @@ msgstr ""
 msgid "Open Terminal Wizard"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:169
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:170
 msgid "Open Webhooks at Payrexx"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:65
+#: payments/payments/page/payment_settings/payment_settings.js:217
 msgid "Open its page"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:149
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:150
 msgid "Open my Payrexx back office"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:53
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:47
+msgid "Open my Stripe account"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:65
 msgid "Open my Wallee account"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:244
+#: payments/public/js/wallee_account.js:371
+msgid "Open my file"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:118
+#: payments/public/js/wallee_account.js:158
+msgid "Open my payment account"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:688
@@ -1818,14 +2447,26 @@ msgstr ""
 msgid "Open the TWINT app on your smartphone."
 msgstr ""
 
+#: payments/api/wallee_account.py:578
+msgid "Open the Wallee page"
+msgstr ""
+
 #. Description of the 'Open Terminal Wizard' (Button) field in DocType 'Wallee
 #. Settings'
 #: payments/payments/doctype/wallee_settings/wallee_settings.json:243
 msgid "Open the unified Payment Terminal Wizard"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:98
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:163
+#: payments/public/js/wallee_account.js:434
+msgid "Open your account"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:359
+msgid "Opening your file at Wallee…"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:99
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:164
 msgid "Optional"
 msgstr ""
 
@@ -1847,11 +2488,11 @@ msgid "Optional override of the Provider.driver_class for this specific channel,
 msgstr ""
 
 #. Description of the 'Client Secret' (Data) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:161
+#: payments/payments/doctype/payment_intent/payment_intent.json:231
 msgid "Optional secret for SDK client (used by Stripe Web)"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:197
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:198
 msgid "Optional. Linked, the terminal receives the amount from the till: nothing to type. Without it, it takes payments all the same."
 msgstr ""
 
@@ -1892,10 +2533,24 @@ msgstr ""
 msgid "POS User ID"
 msgstr ""
 
+#: payments/templates/includes/payment_return.html:98
+msgid "Paid"
+msgstr ""
+
+#: payments/api/webhook_common.py:300
+#, python-brace-format
+msgid "Paid at {0}, not recorded: {1} event(s)"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:69
+msgid "Paid on a page of your site. A cancelled appointment is given back by itself."
+msgstr ""
+
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:63
 msgid "Pairing"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:113
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:360
 msgid "Pairing code"
 msgstr ""
@@ -1906,21 +2561,26 @@ msgstr ""
 msgid "Password protecting the P12 certificate file stored on neoservice"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:186
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:187
 msgid "Paste the signing key first"
 msgstr ""
 
 #: payments/templates/pages/braintree_checkout.html:34
 #: payments/templates/pages/stripe_checkout.html:90
+#: payments/www/stripe/pay.html:29
 msgid "Pay"
 msgstr ""
 
-#: payments/templates/pages/gocardless_checkout.py:116
+#: payments/www/stripe/pay.html:36
+msgid "Pay another way"
+msgstr ""
+
+#: payments/templates/pages/gocardless_checkout.py:114
 #, python-brace-format
 msgid "Pay {0} {1}"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:210
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:211
 msgid "Pay-Connect code"
 msgstr ""
 
@@ -1929,8 +2589,16 @@ msgstr ""
 msgid "PayPal Settings"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:267
+#: payments/setup/clearing_accounts.py:72
+msgid "PayPal clearing account"
+msgstr ""
+
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:272
 msgid "PayPal is not configured on this site"
+msgstr ""
+
+#: payments/www/stripe/pay.py:63
+msgid "Paying..."
 msgstr ""
 
 #. Label of a Small Text field in DocType 'Payment Event'
@@ -1944,7 +2612,7 @@ msgstr ""
 #: payments/templates/pages/paytm_checkout.html:5
 #: payments/templates/pages/razorpay_checkout.html:5
 #: payments/templates/pages/stripe_checkout.html:21
-#: payments/templates/pages/stripe_checkout.py:64
+#: payments/templates/pages/stripe_checkout.py:62 payments/www/stripe/pay.py:33
 msgid "Payment"
 msgstr ""
 
@@ -1958,7 +2626,7 @@ msgstr ""
 msgid "Payment Channel"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:282
+#: payments/api/payrexx_setup.py:293
 #, python-brace-format
 msgid "Payment Channel {0} does not exist"
 msgstr ""
@@ -1966,6 +2634,11 @@ msgstr ""
 #: payments/payments/doctype/mobile_payment_settings/mobile_payment_settings.py:110
 #, python-brace-format
 msgid "Payment Channel {0} is missing — run bench migrate"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:68
+msgid "Payment Config"
 msgstr ""
 
 #: payments/templates/pages/gocardless_confirmation.html:15
@@ -1982,19 +2655,14 @@ msgstr ""
 msgid "Payment Device"
 msgstr ""
 
-#: payments/api/terminal.py:430 payments/integrations/wallee/api.py:498
+#: payments/api/terminal.py:440 payments/integrations/wallee/api.py:498
 #, python-brace-format
 msgid "Payment Device {0} has no provider_device_id"
 msgstr ""
 
-#: payments/drivers/payrexx/terminal_driver.py:205
+#: payments/drivers/payrexx/terminal_driver.py:213
 #, python-brace-format
 msgid "Payment Device {0} is a simulator but Payment Provider {1} is in '{2}' mode. Simulated terminals are only allowed in test mode."
-msgstr ""
-
-#: payments/www/payrexx/success.html:31 payments/www/payrexx/success.py:226
-#: payments/www/payrexx/success.py:230 payments/www/wallee/success.html:24
-msgid "Payment Error"
 msgstr ""
 
 #. Name of a DocType
@@ -2004,8 +2672,12 @@ msgstr ""
 
 #: payments/templates/pages/payment-failed.html:6
 #: payments/templates/pages/payment-failed.html:12
-#: payments/www/wallee/failed.html:21
 msgid "Payment Failed"
+msgstr ""
+
+#. Name of a DocType
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:62
+msgid "Payment Fee Rate"
 msgstr ""
 
 #. Name of a DocType
@@ -2024,16 +2696,23 @@ msgstr ""
 msgid "Payment Gateway Name"
 msgstr ""
 
+#. Label of a Int field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:80
+msgid "Payment Integration"
+msgstr ""
+
+#. Linked DocType in Kept Card's connections
 #. Label of a Link field in DocType 'Payment Event'
 #. Name of a DocType
 #. Label of a Link field in DocType 'Webhook Event Log'
+#: payments/payments/doctype/kept_card/kept_card.json:217
 #: payments/payments/doctype/payment_event/payment_event.json:23
-#: payments/payments/doctype/payment_intent/payment_intent.json:210
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:80
+#: payments/payments/doctype/payment_intent/payment_intent.json:280
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:82
 msgid "Payment Intent"
 msgstr ""
 
-#: payments/api/intent.py:398
+#: payments/api/intent.py:486
 msgid "Payment Intent has no provider_intent_id; cannot refund"
 msgstr ""
 
@@ -2042,12 +2721,12 @@ msgstr ""
 msgid "Payment Intent {0} has no provider payment to read"
 msgstr ""
 
-#: payments/api/terminal.py:426
+#: payments/api/terminal.py:436
 #, python-brace-format
 msgid "Payment Intent {0} has no provider_intent_id yet"
 msgstr ""
 
-#: payments/api/terminal.py:421
+#: payments/api/terminal.py:431
 #, python-brace-format
 msgid "Payment Intent {0} is in status {1}; cannot attach to reader"
 msgstr ""
@@ -2055,11 +2734,6 @@ msgstr ""
 #. Label of a Select field in DocType 'Wallee Settings'
 #: payments/payments/doctype/wallee_settings/wallee_settings.json:123
 msgid "Payment Mode"
-msgstr ""
-
-#: payments/www/payrexx/success.html:53 payments/www/payrexx/success.py:228
-#: payments/www/wallee/success.html:48
-msgid "Payment Processing"
 msgstr ""
 
 #. Name of a DocType
@@ -2109,18 +2783,17 @@ msgstr ""
 msgid "Payment Success"
 msgstr ""
 
-#: payments/www/payrexx/success.html:127 payments/www/payrexx/success.py:225
-#: payments/www/wallee/success.html:72
-msgid "Payment Successful"
-msgstr ""
-
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:26
 msgid "Payment Terminal Wizard"
 msgstr ""
 
+#: payments/api/wallee_account.py:364
+msgid "Payment accounts cannot be opened from this Neoffice yet."
+msgstr ""
+
 #: payments/public/js/twint_dialog.js:377
-#: payments/public/js/twint_dialog.js:1102
-#: payments/public/js/twint_dialog.js:1136
+#: payments/public/js/twint_dialog.js:1109
+#: payments/public/js/twint_dialog.js:1143
 msgid "Payment cancelled successfully"
 msgstr ""
 
@@ -2138,6 +2811,7 @@ msgid "Payment failed or was cancelled"
 msgstr ""
 
 #: payments/templates/pages/stripe_checkout.html:93
+#: payments/www/stripe/pay.html:30
 msgid "Payment handled by Stripe. Your card details never pass through our servers."
 msgstr ""
 
@@ -2145,13 +2819,18 @@ msgstr ""
 msgid "Payment method"
 msgstr ""
 
-#: payments/www/payrexx/success.html:98 payments/www/payrexx/success.py:227
-msgid "Payment not received"
+#: payments/utils/payment_return.py:193
+msgid "Payment received"
 msgstr ""
 
-#: payments/www/payrexx/success.py:138 payments/www/wallee/failed.py:50
-#: payments/www/wallee/success.py:143
+#: payments/www/payrexx/success.py:173 payments/www/stripe/pay.py:24
+#: payments/www/stripe/success.py:33 payments/www/wallee/failed.py:71
+#: payments/www/wallee/success.py:152
 msgid "Payment reference not found"
+msgstr ""
+
+#: payments/utils/payment_return.py:256
+msgid "Payment refunded"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:1013
@@ -2159,11 +2838,15 @@ msgstr ""
 msgid "Payment successful"
 msgstr ""
 
-#: payments/www/payrexx/success.py:205 payments/www/wallee/success.py:209
+#: payments/public/js/wallee_account.js:287
+msgid "Payment terminal"
+msgstr ""
+
+#: payments/www/payrexx/success.py:246 payments/www/wallee/success.py:214
 msgid "Payment was declined"
 msgstr ""
 
-#: payments/www/wallee/failed.py:62
+#: payments/www/wallee/failed.py:83
 msgid "Payment was declined or cancelled"
 msgstr ""
 
@@ -2171,22 +2854,29 @@ msgstr ""
 msgid "Payment was successful"
 msgstr ""
 
-#: payments/drivers/payrexx/web_driver.py:132
+#: payments/drivers/payrexx/web_driver.py:133
 #, python-brace-format
 msgid "Payment {0}"
 msgstr ""
 
 #: payments/config/desktop.py:5
-#: payments/payments/page/payment_settings/payment_settings.js:96
+#: payments/payments/page/payment_settings/payment_settings.js:254
+#: payments/public/js/wallee_account.js:385
+#: payments/public/js/wallee_account.js:433
 msgid "Payments"
 msgstr ""
 
-#: payments/drivers/payrexx/_common.py:171
+#. Name of a DocType
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:106
+msgid "Paymob Settings"
+msgstr ""
+
+#: payments/drivers/payrexx/_common.py:206
 #, python-brace-format
 msgid "Payrexx Payment Provider {0} is missing 'api_secret' in credentials_json"
 msgstr ""
 
-#: payments/drivers/payrexx/_common.py:165
+#: payments/drivers/payrexx/_common.py:200
 #, python-brace-format
 msgid "Payrexx Payment Provider {0} is missing 'instance' in credentials_json"
 msgstr ""
@@ -2196,16 +2886,16 @@ msgstr ""
 msgid "Payrexx Payment Provider {0} is missing {1} in credentials_json"
 msgstr ""
 
-#: payments/setup/payment_channels.py:96
+#: payments/setup/payment_channels.py:111
 msgid "Payrexx Tap to Pay"
 msgstr ""
 
-#: payments/drivers/payrexx/tap_to_pay_driver.py:144
+#: payments/drivers/payrexx/tap_to_pay_driver.py:146
 #, python-brace-format
 msgid "Payrexx Tap to Pay accepts CARD or TWINT, got {0}"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:436
+#: payments/api/payrexx_setup.py:456
 msgid "Payrexx Terminal"
 msgstr ""
 
@@ -2213,46 +2903,55 @@ msgstr ""
 msgid "Payrexx Web Checkout"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:431
+#: payments/api/payrexx_setup.py:447 payments/setup/clearing_accounts.py:68
 msgid "Payrexx clearing account"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:362
+#: payments/api/payrexx_setup.py:373
 #, python-brace-format
 msgid "Payrexx connection failed, nothing was created: {0}"
+msgstr ""
+
+#: payments/api/payrexx_setup.py:820
+#, python-brace-format
+msgid "Payrexx did not pair terminal {0}: check the code on its screen (it changes when you leave that screen)."
 msgstr ""
 
 #: payments/integrations/payrexx/api.py:129
 msgid "Payrexx did not return a payment page URL"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:164
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:165
 msgid "Payrexx does not let the webhook be created from outside: two gestures in its back office, under Webhooks. 1. Add this address, content type JSON, event Transaction, retries on. 2. « Generate Signing-Key », then paste the key here."
 msgstr ""
 
-#: payments/api/payrexx_setup.py:223 payments/api/payrexx_setup.py:796
+#: payments/api/payrexx_setup.py:234 payments/api/payrexx_setup.py:870
 msgid "Payrexx is not configured yet"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:695
+#: payments/api/payrexx_setup.py:767
 #, python-brace-format
 msgid "Payrexx now offers {0} on your shop's payment page. Nothing has changed in your shop yet: choose in Payment settings what Payrexx takes."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:85
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:86
 #, python-brace-format
 msgid "Payrexx offers {0} online."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:122
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:123
 msgid "Payrexx shows « test mode » on that page: a provider of the account is still in test."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:101
+#: payments/api/payment_settings.py:184
+msgid "Payrexx still shows a test-mode notice on its payment page"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:102
 msgid "Payrexx tells Neoffice the moment a payment ends."
 msgstr ""
 
-#: payments/drivers/payrexx/terminal_driver.py:224
+#: payments/drivers/payrexx/terminal_driver.py:232
 msgid "Payrexx terminal payments require a Payment Device (terminal serial number)"
 msgstr ""
 
@@ -2260,13 +2959,17 @@ msgstr ""
 msgid "Payrexx transaction creation failed"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:693
+#: payments/api/payrexx_setup.py:765
 msgid "Payrexx: your shop can now take payments"
 msgstr ""
 
 #. Name of a DocType
 #: payments/payment_gateways/doctype/paytm_settings/paytm_settings.json:72
 msgid "Paytm Settings"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:451
+msgid "Phone"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:254
@@ -2281,7 +2984,7 @@ msgstr ""
 msgid "Pick the PSP whose terminal you want to enroll."
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:305
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:322
 msgid "Please check your configuration and try again"
 msgstr ""
 
@@ -2297,17 +3000,17 @@ msgstr ""
 msgid "Please select a Amount Field."
 msgstr ""
 
-#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:100
+#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:98
 #, python-brace-format
 msgid "Please select another payment method. Go Cardless does not support transactions in currency '{0}'"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:44
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:46
 #, python-brace-format
 msgid "Please select another payment method. Mpesa does not support transactions in currency '{0}'"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:153
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:157
 #, python-brace-format
 msgid "Please select another payment method. PayPal does not support transactions in currency '{0}'"
 msgstr ""
@@ -2323,12 +3026,12 @@ msgid "Please select another payment method. Razorpay does not support transacti
 msgstr ""
 
 #: payments/payment_gateways/doctype/braintree_settings/braintree_settings.py:202
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:206
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:213
 #, python-brace-format
 msgid "Please select another payment method. Stripe does not support transactions in currency '{0}'"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js:18
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.js:19
 msgid "Please set the initiator name and the security credential"
 msgstr ""
 
@@ -2345,7 +3048,11 @@ msgstr ""
 msgid "Postal code"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:88
+#: payments/public/js/wallee_account.js:444
+msgid "Postcode"
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:100
 msgid "Prepared. Wallee can be chosen for the shop once it is in production."
 msgstr ""
 
@@ -2368,42 +3075,42 @@ msgid "Private Key"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:63
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:65
 msgid "Processed"
 msgstr ""
 
 #. Label of a Datetime field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:98
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:100
 msgid "Processed At"
-msgstr ""
-
-#: payments/www/payrexx/success.html:48
-msgid "Processing"
 msgstr ""
 
 #: payments/templates/includes/stripe_checkout.js:43
 msgid "Processing..."
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:109
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:106
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:110
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:95
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:118
 msgid "Production — payments are real"
 msgstr ""
 
 #. Label of a Link field in DocType 'Customer Payment Link'
+#. Label of a Section Break field in DocType 'Kept Card'
+#. Label of a Link field in DocType 'Kept Card'
 #. Label of a Link field in DocType 'Payment Intent'
 #. Label of a Link field in DocType 'Provider Channel Settings'
 #. Label of a Link field in DocType 'Webhook Event Log'
 #: payments/payments/doctype/customer_payment_link/customer_payment_link.json:31
-#: payments/payments/doctype/payment_intent/payment_intent.json:84
+#: payments/payments/doctype/kept_card/kept_card.json:165
+#: payments/payments/doctype/payment_intent/payment_intent.json:93
 #: payments/payments/doctype/provider_channel_settings/provider_channel_settings.json:23
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:40
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:42
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:61
 msgid "Provider"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:77
+#: payments/payments/doctype/payment_intent/payment_intent.json:86
 msgid "Provider / Channel"
 msgstr ""
 
@@ -2416,7 +3123,7 @@ msgstr ""
 #. Label of a Link field in DocType 'Payment Intent'
 #. Name of a DocType
 #: payments/payments/doctype/payment_device/payment_device.json:79
-#: payments/payments/doctype/payment_intent/payment_intent.json:99
+#: payments/payments/doctype/payment_intent/payment_intent.json:108
 #: payments/payments/doctype/provider_channel_settings/provider_channel_settings.json:77
 msgid "Provider Channel Settings"
 msgstr ""
@@ -2436,8 +3143,13 @@ msgstr ""
 msgid "Provider Device ID"
 msgstr ""
 
+#. Label of a Section Break field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:139
+msgid "Provider Fee"
+msgstr ""
+
 #. Label of a Data field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:115
+#: payments/payments/doctype/payment_intent/payment_intent.json:124
 msgid "Provider Intent ID"
 msgstr ""
 
@@ -2456,7 +3168,7 @@ msgid "Provider Name must be lowercase alphanumeric with optional underscores (g
 msgstr ""
 
 #. Description of the 'Event Type' (Data) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:50
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:52
 msgid "Provider event type, e.g. 'payment_intent.succeeded'"
 msgstr ""
 
@@ -2469,18 +3181,24 @@ msgid "Provider kind not supported."
 msgstr ""
 
 #. Description of the 'Event ID' (Data) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:33
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:35
 msgid "Provider-supplied event id (e.g. 'evt_xxx' for Stripe). Used for deduplication."
 msgstr ""
 
 #. Label of a Data field in DocType 'Braintree Settings'
+#. Label of a Password field in DocType 'Paymob Settings'
 #: payments/payment_gateways/doctype/braintree_settings/braintree_settings.json:121
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:39
 msgid "Public Key"
 msgstr ""
 
 #. Label of a Data field in DocType 'Stripe Settings'
 #: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:64
 msgid "Publishable Key"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:22
+msgid "Publishable key"
 msgstr ""
 
 #. Description of the 'Driver Provider Class' (Data) field in DocType 'Payment
@@ -2490,17 +3208,17 @@ msgid "Python class path, e.g. 'payments.drivers.stripe.provider.StripeProvider'
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:63
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:65
 msgid "Queued"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:104
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:121
 msgid "Raw Payload"
 msgstr ""
 
 #. Label of a Code field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:110
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:127
 msgid "Raw Payload (JSON)"
 msgstr ""
 
@@ -2509,11 +3227,11 @@ msgstr ""
 msgid "Razorpay Settings"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:596
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:602
 msgid "Razorpay Signature Verification Failed"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:822
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:837
 msgid "Razorpay is not configured on this site"
 msgstr ""
 
@@ -2521,6 +3239,10 @@ msgstr ""
 #. Bridge Settings'
 #: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:119
 msgid "Read automatically from the certificate. A reminder email is sent and a POS warning shows in the 45 days before this date."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:490
+msgid "Read the agreement"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:363
@@ -2533,20 +3255,19 @@ msgstr ""
 msgid "Reader registered: {0}"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:64
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:76
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:64
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:71
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:65
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:77
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:63
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:68
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:76
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:83
 msgid "Ready"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:84
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:82
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:85
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:77
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:94
 msgid "Ready to choose"
-msgstr ""
-
-#: payments/www/wallee/failed.html:26
-msgid "Reason"
 msgstr ""
 
 #: payments/api/mobile_payments.py:681
@@ -2559,7 +3280,7 @@ msgid "Receipt {0} — {1}"
 msgstr ""
 
 #. Label of a Datetime field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:92
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:94
 msgid "Received At"
 msgstr ""
 
@@ -2568,8 +3289,10 @@ msgstr ""
 msgid "Redirect"
 msgstr ""
 
+#. Label of a Data field in DocType 'Paymob Settings'
 #. Label of a Data field in DocType 'PayPal Settings'
 #. Label of a Data field in DocType 'Razorpay Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:96
 #: payments/payment_gateways/doctype/paypal_settings/paypal_settings.json:140
 #: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json:83
 msgid "Redirect To"
@@ -2600,27 +3323,35 @@ msgstr ""
 msgid "Redirecting to TWINT"
 msgstr ""
 
-#: payments/api/mobile_payments.py:659 payments/www/payrexx/success.html:36
-#: payments/www/payrexx/success.html:58 payments/www/payrexx/success.html:103
-#: payments/www/payrexx/success.html:132 payments/www/wallee/failed.html:33
-#: payments/www/wallee/success.html:29 payments/www/wallee/success.html:53
-#: payments/www/wallee/success.html:77
+#: payments/api/mobile_payments.py:659
+#: payments/templates/includes/payment_return.html:119
+#: payments/templates/includes/payment_return.html:151
 msgid "Reference"
 msgstr ""
 
 #. Label of a Link field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:127
+#: payments/payments/doctype/payment_intent/payment_intent.json:188
 msgid "Reference DocType"
 msgstr ""
 
 #. Label of a Section Break field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:122
+#: payments/payments/doctype/payment_intent/payment_intent.json:183
 msgid "Reference Document"
 msgstr ""
 
 #. Label of a Dynamic Link field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:134
+#: payments/payments/doctype/payment_intent/payment_intent.json:195
 msgid "Reference Name"
+msgstr ""
+
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:197
+msgid "Reference of the agreement"
+msgstr ""
+
+#. Label of a Int field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:131
+msgid "Refunded (smallest unit)"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:364
@@ -2635,6 +3366,20 @@ msgstr ""
 msgid "Registration failed — see error popup"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:188
+msgid "Remove"
+msgstr ""
+
+#. Option for the 'Status' (Select) field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:42
+msgid "Removed"
+msgstr ""
+
+#. Label of a Datetime field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:187
+msgid "Removed on"
+msgstr ""
+
 #: payments/payment_gateways/doctype/mpesa_settings/account_balance.html:9
 msgid "Reserved Balance"
 msgstr ""
@@ -2647,9 +3392,22 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
-#: payments/www/payrexx/success.html:41 payments/www/payrexx/success.html:116
-#: payments/www/wallee/success.html:35
-msgid "Return to Cart"
+#: payments/utils/payment_return.py:237
+msgid "Resume the payment"
+msgstr ""
+
+#. Label of a Int field in DocType 'Webhook Event Log'
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:108
+msgid "Retries"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:234
+msgid "Review and sign at Wallee"
+msgstr ""
+
+#. Name of a role
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:85
+msgid "Sales Manager"
 msgstr ""
 
 #. Label of a Check field in DocType 'Mpesa Settings'
@@ -2657,21 +3415,44 @@ msgstr ""
 msgid "Sandbox"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:168
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:169
 msgid "Save the key"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:39
+#: payments/payments/page/payment_settings/payment_settings.js:52
 msgid "Saved: the shop offers it now"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:48
+#: payments/payments/page/payment_settings/payment_settings.js:70
+#: payments/payments/page/payment_settings/payment_settings.js:77
+msgid "Saved: the till takes it at its next load"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:62
 msgid "Saved: the tills take it at their next load"
 msgstr ""
 
+#: payments/api/wallee_account.py:445
+msgid "Say how many terminals you need, from 1 to 20."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:557
+msgid "Say how much you take by card in a year."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:561
+msgid "Say where you take payments: in the shop, online, or both."
+msgstr ""
+
+#. Label of a Password field in DocType 'Paymob Settings'
 #. Label of a Password field in DocType 'Stripe Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:62
 #: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:127
 msgid "Secret Key"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:28
+msgid "Secret key"
 msgstr ""
 
 #. Description of the 'Webhook Secret' (Password) field in DocType 'Wallee
@@ -2681,6 +3462,7 @@ msgid "Secret key for webhook signature verification (HMAC-SHA256)"
 msgstr ""
 
 #: payments/templates/pages/stripe_checkout.html:48
+#: payments/www/stripe/pay.html:13
 msgid "Secure payment"
 msgstr ""
 
@@ -2693,11 +3475,11 @@ msgstr ""
 msgid "Seems API Key or API Secret is wrong !!!"
 msgstr ""
 
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:200
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:207
 msgid "Seems Publishable Key or Secret Key is wrong !!!"
 msgstr ""
 
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:460
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:466
 msgid "Seems issue with server's razorpay config. Don't worry, in case of failure amount will get refunded to your account."
 msgstr ""
 
@@ -2710,9 +3492,21 @@ msgstr ""
 msgid "Select your TWINT application"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:397
+msgid "Send"
+msgstr ""
+
 #. Label of a Check field in DocType 'Wallee Settings'
 #: payments/payments/doctype/wallee_settings/wallee_settings.json:279
 msgid "Send Invoice to Customer"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:465
+msgid "Send my request"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:401
+msgid "Sending…"
 msgstr ""
 
 #. Description of the 'Credentials (JSON, encrypted)' (Code) field in DocType
@@ -2726,49 +3520,55 @@ msgstr ""
 msgid "Serial Number"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:202
+#: payments/payments/page/payment_settings/payment_settings.js:112
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:203
 msgid "Serial number"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:714
+#: payments/api/payrexx_setup.py:786
 msgid "Serial number and pairing code are required"
 msgstr ""
 
 #: payments/payment_gateways/doctype/braintree_settings/braintree_settings.py:222
-#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:118
-#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:458
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:239
+#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:116
+#: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.py:464
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.py:246
 #: payments/payment_gateways/stripe_integration.py:28
 msgid "Server Error"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:97
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:86
+msgid "Set up by Neoffice at Stripe: nothing to copy."
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:109
 msgid "Set up by Neoffice at Wallee: nothing to copy."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:99
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:88
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:111
 msgid "Set up by Neoffice at « Connect »."
 msgstr ""
 
-#: payments/api/payrexx_setup.py:721
+#: payments/api/payrexx_setup.py:793
 msgid "Set up instant confirmations (the webhook) first: a linked till needs them to see a payment end."
 msgstr ""
 
 #. Description of the 'Completed At' (Datetime) field in DocType 'Payment
 #. Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:202
+#: payments/payments/doctype/payment_intent/payment_intent.json:272
 msgid "Set when status becomes succeeded, failed, canceled or refunded"
 msgstr ""
 
-#: payments/api/payment_settings.py:59
+#: payments/api/payment_settings.py:94
 msgid "Shop: not checked yet"
 msgstr ""
 
-#: payments/api/payment_settings.py:55
+#: payments/api/payment_settings.py:90
 msgid "Shop: ready to choose"
 msgstr ""
 
-#: payments/api/payment_settings.py:57
+#: payments/api/payment_settings.py:92
 msgid "Shop: waiting for Payrexx"
 msgstr ""
 
@@ -2778,7 +3578,7 @@ msgstr ""
 msgid "Short excerpt of the payload that triggered this transition (max 140 chars)"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:37
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:48
 msgid "Shown once only, when the application user is created."
 msgstr ""
 
@@ -2788,15 +3588,15 @@ msgid "Signature"
 msgstr ""
 
 #. Label of a Check field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:69
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:71
 msgid "Signature Valid"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:167
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:168
 msgid "Signing key"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:188
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:189
 msgid "Signing key saved"
 msgstr ""
 
@@ -2809,23 +3609,31 @@ msgid "Skip — finish wizard"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:63
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:65
 msgid "Skipped"
 msgstr ""
 
-#: payments/templates/pages/braintree_checkout.py:56
-#: payments/templates/pages/gocardless_checkout.py:50
+#: payments/templates/pages/braintree_checkout.py:54
+#: payments/templates/pages/gocardless_checkout.py:48
 #: payments/templates/pages/gocardless_confirmation.py:27
-#: payments/templates/pages/stripe_checkout.py:80
+#: payments/templates/pages/stripe_checkout.py:77
 msgid "Some information is missing"
 msgstr ""
 
-#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:320
-#: payments/utils/utils.py:97
+#: payments/utils/payment_return.py:188
+msgid "Something in the way? Reply to the confirmation email: the salon moves or cancels your appointment."
+msgstr ""
+
+#: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:325
+#: payments/utils/utils.py:99
 msgid "Something went wrong"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:24
+#: payments/utils/payment_return.py:270
+msgid "Something went wrong after the payment. Please write to us with the reference below: we will find your payment."
+msgstr ""
+
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:35
 msgid "Space (Space ID)"
 msgstr ""
 
@@ -2834,7 +3642,7 @@ msgstr ""
 msgid "Space ID"
 msgstr ""
 
-#: payments/api/wallee_setup.py:283
+#: payments/api/wallee_setup.py:299
 #, python-brace-format
 msgid "Space {0}"
 msgstr ""
@@ -2854,20 +3662,19 @@ msgstr ""
 msgid "State/Canton"
 msgstr ""
 
+#. Label of a Select field in DocType 'Kept Card'
 #. Label of a Section Break field in DocType 'Payment Device'
 #. Label of a Select field in DocType 'Payment Device'
 #. Label of a Select field in DocType 'Payment Intent'
 #. Label of a Select field in DocType 'Webhook Event Log'
+#: payments/payments/doctype/kept_card/kept_card.json:41
 #: payments/payments/doctype/payment_device/payment_device.json:92
-#: payments/payments/doctype/payment_intent/payment_intent.json:49
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:62
-#: payments/www/payrexx/success.html:37 payments/www/payrexx/success.html:59
-#: payments/www/wallee/failed.html:35 payments/www/wallee/success.html:31
-#: payments/www/wallee/success.html:54
+#: payments/payments/doctype/payment_intent/payment_intent.json:58
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:64
 msgid "Status"
 msgstr ""
 
-#: payments/api/webhook_payrexx.py:414
+#: payments/api/webhook_payrexx.py:443
 #, python-brace-format
 msgid "Status {0} recorded without an FSM transition"
 msgstr ""
@@ -2883,11 +3690,15 @@ msgstr ""
 msgid "Street"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:440
+msgid "Street and number"
+msgstr ""
+
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:181
 msgid "Stripe Location"
 msgstr ""
 
-#: payments/drivers/stripe/provider.py:64
+#: payments/drivers/stripe/provider.py:70
 #, python-brace-format
 msgid "Stripe Payment Provider {0} is missing credentials: {1}"
 msgstr ""
@@ -2897,7 +3708,7 @@ msgid "Stripe Reader pairing"
 msgstr ""
 
 #. Name of a DocType
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:283
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:409
 msgid "Stripe Settings"
 msgstr ""
 
@@ -2906,13 +3717,32 @@ msgstr ""
 msgid "Stripe Terminal Location"
 msgstr ""
 
+#: payments/setup/payment_channels.py:97
+msgid "Stripe Web Checkout"
+msgstr ""
+
 #. Label of a Link field in DocType 'Mobile Payment Settings'
 #: payments/payments/doctype/mobile_payment_settings/mobile_payment_settings.json:35
 msgid "Stripe account"
 msgstr ""
 
+#: payments/setup/clearing_accounts.py:70
+msgid "Stripe clearing account"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:103
+msgid "Stripe has two pairs of keys: with the test keys no payment is real, with the live keys every payment is."
+msgstr ""
+
+#: payments/api/stripe_setup.py:272
+msgid "Stripe is not connected yet"
+msgstr ""
+
+#: payments/api/stripe_setup.py:114
+msgid "Stripe refused the secret key"
+msgstr ""
+
 #: payments/templates/pages/payment-success.html:14
-#: payments/www/payrexx/success.html:122
 msgid "Success"
 msgstr ""
 
@@ -2952,24 +3782,27 @@ msgstr ""
 #: payments/payment_gateways/doctype/gocardless_mandate/gocardless_mandate.json:53
 #: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.json:69
 #: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.json:121
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:115
 #: payments/payment_gateways/doctype/paypal_settings/paypal_settings.json:188
 #: payments/payment_gateways/doctype/paytm_settings/paytm_settings.json:81
 #: payments/payment_gateways/doctype/razorpay_settings/razorpay_settings.json:131
-#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:300
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:154
+#: payments/payment_gateways/doctype/stripe_settings/stripe_settings.json:426
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:155
 #: payments/payments/doctype/customer_payment_link/customer_payment_link.json:73
+#: payments/payments/doctype/kept_card/kept_card.json:230
 #: payments/payments/doctype/mobile_payment_settings/mobile_payment_settings.json:83
 #: payments/payments/doctype/payment_channel/payment_channel.json:77
 #: payments/payments/doctype/payment_device/payment_device.json:127
 #: payments/payments/doctype/payment_event/payment_event.json:86
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:71
 #: payments/payments/doctype/payment_gateway/payment_gateway.json:47
-#: payments/payments/doctype/payment_intent/payment_intent.json:218
+#: payments/payments/doctype/payment_intent/payment_intent.json:288
 #: payments/payments/doctype/payment_provider/payment_provider.json:106
 #: payments/payments/doctype/provider_channel_settings/provider_channel_settings.json:85
 #: payments/payments/doctype/wallee_location/wallee_location.json:132
 #: payments/payments/doctype/wallee_settings/wallee_settings.json:298
 #: payments/payments/doctype/wallee_terminal_configuration/wallee_terminal_configuration.json:99
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:139
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:156
 msgid "System Manager"
 msgstr ""
 
@@ -2982,12 +3815,12 @@ msgstr ""
 msgid "TWINT Payment"
 msgstr ""
 
-#: payments/drivers/twint/provider.py:61
+#: payments/drivers/twint/provider.py:62
 #, python-brace-format
 msgid "TWINT Payment Provider {0} is missing 'service_url' in credentials_json and no 'twint_service_url' is set in site_config.json"
 msgstr ""
 
-#: payments/setup/payment_channels.py:156
+#: payments/setup/payment_channels.py:171
 msgid "TWINT QR Bridge"
 msgstr ""
 
@@ -3005,16 +3838,20 @@ msgstr ""
 msgid "TWINT account"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:343
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:356
 #, python-brace-format
 msgid "TWINT certificate expires in {0} day(s) — {1}"
 msgstr ""
 
-#: payments/api/payment_settings.py:88 payments/api/payment_settings.py:173
+#: payments/setup/clearing_accounts.py:71
+msgid "TWINT clearing account"
+msgstr ""
+
+#: payments/api/payment_settings.py:129 payments/api/payment_settings.py:240
 msgid "TWINT direct"
 msgstr ""
 
-#: payments/setup/payment_channels.py:135
+#: payments/setup/payment_channels.py:150
 msgid "TWINT in person"
 msgstr ""
 
@@ -3031,7 +3868,17 @@ msgstr ""
 msgid "TWINT on the phone needs a TWINT Payment Provider"
 msgstr ""
 
-#: payments/integrations/twint/api.py:145
+#: payments/api/twint.py:343
+#, python-brace-format
+msgid "TWINT says this order is paid, with a reason Neoffice does not know ({0})."
+msgstr ""
+
+#: payments/api/twint.py:217
+#, python-brace-format
+msgid "TWINT took less than asked for this order ({0}): the amount is to be settled."
+msgstr ""
+
+#: payments/integrations/twint/api.py:155
 msgid "TWINT transaction creation failed"
 msgstr ""
 
@@ -3039,12 +3886,29 @@ msgstr ""
 msgid "TWINT transaction failed"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:95
+#: payments/public/js/wallee_account.js:150
+msgid "Take card and TWINT payments, set up by Neoffice"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:174
+msgid "Take it off this till"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:82
+msgid "Take this terminal off every till? It stays in your provider's account and can be added again."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:457
+#: payments/public/js/wallee_account.js:472
+msgid "Taken by card in a year"
+msgstr ""
+
+#: payments/public/js/provider_setup_page.js:104
 #, python-brace-format
 msgid "Talking to {0}…"
 msgstr ""
 
-#: payments/setup/payment_channels.py:116
+#: payments/setup/payment_channels.py:131
 msgid "Tap to Pay"
 msgstr ""
 
@@ -3070,6 +3934,11 @@ msgstr ""
 msgid "Terminal Defaults"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:120
+#: payments/payments/page/payment_settings/payment_settings.js:154
+msgid "Terminal added"
+msgstr ""
+
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:439
 #, python-brace-format
 msgid "Terminal created. Linking serial {0}…"
@@ -3077,6 +3946,24 @@ msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:404
 msgid "Terminal name (Wallee dashboard)"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:144
+msgid "Terminal of your Wallee space"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:85
+msgid "Terminal removed"
+msgstr ""
+
+#: payments/api/terminals.py:87
+#, python-brace-format
+msgid "Terminal {0} does not exist"
+msgstr ""
+
+#: payments/api/terminals.py:132
+#, python-brace-format
+msgid "Terminal {0} has no provider"
 msgstr ""
 
 #: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js:450
@@ -3089,28 +3976,44 @@ msgstr ""
 msgid "Test Mode"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:55
+#: payments/payments/page/payment_settings/payment_settings.js:207
 msgid "Test mode"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:110
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:107
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:111
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:96
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:119
 msgid "Test mode — no real payment"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:204
+#: payments/public/js/provider_setup_page.js:226
 msgid "Test or production"
+msgstr ""
+
+#. Label of a Small Text field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:158
+msgid "Text accepted"
 msgstr ""
 
 #: payments/api/terminal_receipt.py:111
 msgid "Thank you for your visit"
 msgstr ""
 
-#: payments/www/payrexx/success.html:128 payments/www/wallee/success.html:73
-msgid "Thank you. Your payment has been processed."
+#: payments/utils/payment_return.py:180
+#, python-brace-format
+msgid "Thank you {0}, your payment has arrived."
 msgstr ""
 
-#: payments/drivers/payrexx/_common.py:153
+#: payments/utils/payment_return.py:182 payments/utils/payment_return.py:196
+msgid "Thank you, your payment has arrived."
+msgstr ""
+
+#: payments/utils/payment_return.py:194
+#, python-brace-format
+msgid "Thank you, your payment of {0} has arrived."
+msgstr ""
+
+#: payments/drivers/payrexx/_common.py:188
 msgid "The 'payrexx' Python library is not installed on this bench. Install it with: bench pip install git+https://github.com/neoserviceai/payrexx-python.git"
 msgstr ""
 
@@ -3152,14 +4055,36 @@ msgstr ""
 msgid "The TWINT Payment Provider (direct merchant contract, through the PHP bridge)."
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:339
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:352
 #, python-brace-format
 msgid "The TWINT certificate for <b>{0}</b> expired on {1}. TWINT payments are DOWN until a renewed .p12 is uploaded on the Twint Bridge Settings form."
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:345
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:358
 #, python-brace-format
 msgid "The TWINT certificate for <b>{0}</b> expires on {1} (in {2} day(s)).<br><br>Renew it with TWINT (they issue a new .p12) and upload it via the <b>P12 Certificate</b> field on the Twint Bridge Settings form — it replaces the current one automatically."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:542
+msgid "The access of the person who signs"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:542
+#, python-brace-format
+msgid "The access of {0}"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:537
+#, python-brace-format
+msgid "The account of {0}"
+msgstr ""
+
+#: payments/payments/doctype/kept_card/kept_card.py:18
+msgid "The amount accepted must be more than zero"
+msgstr ""
+
+#: payments/api/wallee_account.py:410
+msgid "The application is empty."
 msgstr ""
 
 #: payments/api/wallee_setup.py:105
@@ -3172,6 +4097,22 @@ msgstr ""
 msgid "The card is tapped on the technician's own phone, inside the Neoffice app (Stripe Terminal, Tap to Pay). Payments land in the Payment Intent list on the Tap to Pay channel."
 msgstr ""
 
+#. Description of the 'Kept Card' (Link) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:199
+msgid "The card this payment charges, kept with its owner's agreement"
+msgstr ""
+
+#: payments/api/reconciliation.py:421
+#, python-brace-format
+msgid "The clearing account of {0} was missing. {1} was put back and the payment of invoice {2} was booked to it."
+msgstr ""
+
+#. Description of the 'Linked Company' (Link) field in DocType 'Twint Bridge
+#. Settings'
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:139
+msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
+msgstr ""
+
 #. Description of the 'TWINT on the phone' (Check) field in DocType 'Mobile
 #. Payment Settings'
 #: payments/payments/doctype/mobile_payment_settings/mobile_payment_settings.json:53
@@ -3182,19 +4123,34 @@ msgstr ""
 msgid "The end-to-end helpers are off on this site."
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:107
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:120
 msgid "The expiry date of the certificate could not be read: check its password. No reminder will be sent before it expires."
+msgstr ""
+
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:17
+#, python-format
+msgid "The fee must be less than 100% of the payment."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:57
+msgid "The keys of your shop are here: « Connect » is enough."
+msgstr ""
+
+#. Description of the 'Amount (smallest unit)' (Int) field in DocType 'Kept
+#. Card'
+#: payments/payments/doctype/kept_card/kept_card.json:123
+msgid "The most that may ever be charged to this card"
 msgstr ""
 
 #: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:30
 msgid "The name or the address of your back office: both are read."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:132
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:144
 msgid "The next payments will be real."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:25
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:36
 msgid "The number in the address of your space: app-wallee.com/s/12345/…"
 msgstr ""
 
@@ -3208,16 +4164,57 @@ msgstr ""
 msgid "The one place that decides whether an intervention can be paid for on site, from the mobile app, and with which accounts."
 msgstr ""
 
+#: payments/utils/payment_return.py:227
+msgid "The payment did not go through"
+msgstr ""
+
+#: payments/www/stripe/pay.py:64
+msgid "The payment did not go through. Nothing has been charged."
+msgstr ""
+
 #: payments/api/mobile_payments.py:711
 msgid "The payment is not settled yet"
 msgstr ""
 
-#: payments/api/intent.py:416
+#: payments/www/stripe/pay.html:33 payments/www/stripe/pay.py:65
+msgid "The payment page cannot be opened right now. Nothing has been charged."
+msgstr ""
+
+#: payments/utils/payment_return.py:228
+msgid "The payment was not completed. Nothing has been charged."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:446
+msgid "The person who signs"
+msgstr ""
+
+#: payments/api/intent.py:504
 #, python-brace-format
 msgid "The provider did not perform the refund: {0}"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:794
+#. Description of the 'Fee Known' (Check) field in DocType 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:147
+msgid "The provider gave the fee of this payment. Unticked: it did not, or not yet."
+msgstr ""
+
+#: payments/api/stripe_setup.py:95
+msgid "The publishable key and the secret key are both required"
+msgstr ""
+
+#: payments/api/stripe_setup.py:98
+msgid "The publishable key begins with « pk_ »"
+msgstr ""
+
+#: payments/api/stripe_setup.py:100
+msgid "The secret key begins with « sk_ »"
+msgstr ""
+
+#: payments/api/payment_settings.py:391
+msgid "The shop would be left with no way to pay: choose another provider for one means first."
+msgstr ""
+
+#: payments/api/payrexx_setup.py:868
 msgid "The signing key is empty"
 msgstr ""
 
@@ -3230,11 +4227,19 @@ msgstr ""
 msgid "The terminal returned no receipt data for {0}"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:102
+#: payments/utils/payment_return.py:245
+msgid "The time to pay ran out and the time slot was given back."
+msgstr ""
+
+#: payments/api/stripe_setup.py:104
+msgid "The two keys come from two Stripe accounts"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:103
 msgid "The webhook: needed to link a terminal to the till. Without it the shop confirms when the shopper comes back."
 msgstr ""
 
-#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:120
+#: payments/payment_gateways/doctype/gocardless_settings/gocardless_settings.py:118
 msgid "There seems to be an issue with the server's GoCardless configuration. Don't worry, in case of failure, the amount will get refunded to your account."
 msgstr ""
 
@@ -3242,7 +4247,15 @@ msgstr ""
 msgid "There seems to be an issue with the server's braintree configuration. Don't worry, in case of failure, the amount will get refunded to your account."
 msgstr ""
 
-#: payments/drivers/payrexx/tap_to_pay_driver.py:234
+#: payments/public/js/wallee_account.js:515
+msgid "This IBAN does not exist: a character is wrong."
+msgstr ""
+
+#: payments/api/wallee_account.py:498
+msgid "This Neoffice already takes payments with another Wallee account: nothing was changed."
+msgstr ""
+
+#: payments/drivers/payrexx/tap_to_pay_driver.py:236
 #, python-brace-format
 msgid "This Tap to Pay payment already exists at Payrexx (transaction {0}). Refund it, or void it from the Payrexx Tap to Pay app — a void cannot be done from the server."
 msgstr ""
@@ -3251,8 +4264,28 @@ msgstr ""
 msgid "This adds your new Payment Device to the profile's Active Payment Methods & Terminals table. Optional — you can skip this step and configure it later from POS Profile directly."
 msgstr ""
 
-#: payments/www/payrexx/success.html:82 payments/www/wallee/success.html:60
-msgid "This page will refresh automatically."
+#: payments/api/kept_cards.py:120
+msgid "This card is no longer kept: it cannot be charged."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:521
+msgid "This e-mail address is not complete."
+msgstr ""
+
+#: payments/utils/payment_return.py:206 payments/utils/payment_return.py:215
+msgid "This is taking longer than expected"
+msgstr ""
+
+#: payments/utils/payment_return.py:280
+msgid "This link only works in the browser where the payment was made. That does not mean nothing was paid."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:180
+msgid "This payment account is closed."
+msgstr ""
+
+#: payments/api/intent.py:530
+msgid "This payment does not hold what is asked back any more"
 msgstr ""
 
 #: payments/api/mobile_payments.py:207
@@ -3267,10 +4300,19 @@ msgstr ""
 msgid "This site cannot send email at the moment. Ask an administrator to check the outgoing email account."
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:103
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:69
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:206
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:69
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:73
+msgid "This site has several companies: say which one this TWINT account pays. Until then, neither the bookings nor Commera offer TWINT."
+msgstr ""
+
+#: payments/utils/payment_return.py:244
+msgid "This time is no longer held"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:94
+#: payments/payments/page/payment_settings/payment_settings.js:261
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:70
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:207
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:81
 msgid "Till"
 msgstr ""
 
@@ -3279,13 +4321,28 @@ msgstr ""
 msgid "Till Number"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:716
+#: payments/api/terminals.py:119
+#, python-brace-format
+msgid "Till {0} cannot offer {1}: no account for its company."
+msgstr ""
+
+#: payments/api/payrexx_setup.py:804
+#, python-brace-format
+msgid "Till {0} cannot offer {1}: {2}"
+msgstr ""
+
+#: payments/api/payrexx_setup.py:788 payments/api/terminals.py:115
 #, python-brace-format
 msgid "Till {0} does not exist"
 msgstr ""
 
+#. Description of the 'Retries' (Int) field in DocType 'Webhook Event Log'
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:105
+msgid "Times the five-minute sweep queued this event again after its job did not finish (5 at most)."
+msgstr ""
+
 #. Label of a Section Break field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:87
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:89
 msgid "Timing"
 msgstr ""
 
@@ -3298,18 +4355,36 @@ msgstr ""
 msgid "To Status"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:59
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:59
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:60
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:56
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:71
 msgid "To connect"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:64
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:76
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:64
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:71
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:90
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:99
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:65
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:77
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:63
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:68
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:75
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:88
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:76
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:83
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:102
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:111
 msgid "To prepare"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:205
+msgid "To sign"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:291
+msgid "To take cards at the counter."
+msgstr ""
+
+#. Label of a Password field in DocType 'Paymob Settings'
+#: payments/payment_gateways/doctype/paymob_settings/paymob_settings.json:56
+msgid "Token"
 msgstr ""
 
 #: payments/integrations/web_checkout.py:131
@@ -3317,11 +4392,10 @@ msgid "Too many payment attempts. Please try again later."
 msgstr ""
 
 #: payments/api/mobile_payments.py:675 payments/api/terminal_receipt.py:95
-#: payments/www/wallee/failed.html:34 payments/www/wallee/success.html:30
 msgid "Transaction"
 msgstr ""
 
-#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:138
+#: payments/payment_gateways/doctype/mpesa_settings/mpesa_settings.py:133
 msgid "Transaction Error"
 msgstr ""
 
@@ -3330,24 +4404,22 @@ msgstr ""
 msgid "Transaction Limit"
 msgstr ""
 
-#: payments/www/wallee/failed.html:41
-msgid "Try Again"
-msgstr ""
-
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:148
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:124
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:160
+#: payments/public/js/wallee_account.js:274 payments/www/stripe/pay.html:34
 msgid "Try again"
 msgstr ""
 
-#: payments/www/payrexx/success.html:115
+#: payments/utils/payment_return.py:222 payments/utils/payment_return.py:229
 msgid "Try paying again"
 msgstr ""
 
 #. Name of a DocType
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:146
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:147
 msgid "Twint Bridge Settings"
 msgstr ""
 
-#: payments/drivers/twint/php_bridge_driver.py:129
+#: payments/drivers/twint/php_bridge_driver.py:152
 #, python-brace-format
 msgid "Twint Bridge Settings record not found for merchant_uuid {0}"
 msgstr ""
@@ -3365,7 +4437,7 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: payments/api/payment_settings.py:237
+#: payments/api/payment_settings.py:344
 #, python-brace-format
 msgid "Unknown payment means: {0}"
 msgstr ""
@@ -3375,12 +4447,12 @@ msgstr ""
 msgid "Unknown payment method {0}"
 msgstr ""
 
-#: payments/api/payment_settings.py:242
+#: payments/api/payment_settings.py:349
 #, python-brace-format
 msgid "Unknown provider: {0}"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:320
+#: payments/api/payrexx_setup.py:331
 #, python-brace-format
 msgid "Unknown tiles: {0}"
 msgstr ""
@@ -3413,7 +4485,12 @@ msgstr ""
 msgid "Version ID used when creating terminals via API"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:89
+#. Label of a Data field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:148
+msgid "Version of the text"
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:90
 msgid "Waiting for Payrexx"
 msgstr ""
 
@@ -3465,7 +4542,7 @@ msgstr ""
 msgid "Wallee Settings is not enabled — Wallee provider {0} cannot operate"
 msgstr ""
 
-#: payments/api/wallee_setup.py:181
+#: payments/api/wallee_setup.py:197
 msgid "Wallee Terminal"
 msgstr ""
 
@@ -3482,8 +4559,17 @@ msgstr ""
 msgid "Wallee Web (hosted checkout)"
 msgstr ""
 
-#: payments/api/wallee_setup.py:176 payments/api/wallee_setup.py:270
+#: payments/public/js/wallee_account.js:206
+msgid "Wallee checks your file. Nothing to do on your side."
+msgstr ""
+
+#: payments/api/wallee_setup.py:186 payments/setup/clearing_accounts.py:69
 msgid "Wallee clearing account"
+msgstr ""
+
+#: payments/api/terminals.py:176
+#, python-brace-format
+msgid "Wallee did not answer: {0}"
 msgstr ""
 
 #: payments/integrations/wallee/api.py:457
@@ -3491,44 +4577,66 @@ msgstr ""
 msgid "Wallee did not create the terminal: {0}"
 msgstr ""
 
-#: payments/api/wallee_setup.py:323
+#: payments/api/wallee_account.py:435
+msgid "Wallee does not answer right now. Try again in a few minutes."
+msgstr ""
+
+#: payments/api/wallee_setup.py:340
 msgid "Wallee does not answer: connect it again before going to production."
 msgstr ""
 
-#: payments/api/wallee_setup.py:141
+#: payments/api/wallee_setup.py:150
 msgid "Wallee does not know this space: check its number."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:121
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:133
 msgid "Wallee is in production."
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:121
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:133
+#: payments/public/js/wallee_account.js:301
 msgid "Wallee is in test: no real payment."
 msgstr ""
 
-#: payments/api/wallee_setup.py:321 payments/api/wallee_setup.py:336
+#: payments/api/wallee_setup.py:338 payments/api/wallee_setup.py:353
 msgid "Wallee is not configured yet"
+msgstr ""
+
+#: payments/api/terminals.py:172
+msgid "Wallee is not connected"
 msgstr ""
 
 #: payments/integrations/wallee/api.py:154
 msgid "Wallee lists locations and configurations only through the terminals of the space. Create the first terminal in the Wallee portal, then sync again."
 msgstr ""
 
-#: payments/api/wallee_setup.py:138
+#: payments/api/wallee_setup.py:147
 msgid "Wallee refused the access: check the application user, its key, and its role on the space."
+msgstr ""
+
+#: payments/api/terminals.py:203
+#, python-brace-format
+msgid "Wallee terminal {0} is not active in your space, or a till has it already"
 msgstr ""
 
 #: payments/integrations/wallee/api.py:739
 msgid "Wallee transaction creation failed"
 msgstr ""
 
-#: payments/www/payrexx/success.html:99
-msgid "We have not received your payment. If you completed it, it will be confirmed shortly and you will not be charged twice."
+#: payments/api/payment_settings.py:216
+msgid "Wallee's page offers every means of your Wallee space"
 msgstr ""
 
-#: payments/www/wallee/failed.html:22
-msgid "We're sorry, but your payment could not be processed. Please try again or use a different payment method."
+#: payments/utils/payment_return.py:203
+msgid "We are confirming your payment"
+msgstr ""
+
+#: payments/utils/payment_return.py:278
+msgid "We cannot find this payment here"
+msgstr ""
+
+#: payments/utils/payment_return.py:268
+msgid "We could not finish your order"
 msgstr ""
 
 #. Label of a Data field in DocType 'Provider Channel Settings'
@@ -3539,7 +4647,7 @@ msgstr ""
 #. Label of a Link field in DocType 'Payment Event'
 #. Name of a DocType
 #: payments/payments/doctype/payment_event/payment_event.json:56
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:131
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:148
 msgid "Webhook Event Log"
 msgstr ""
 
@@ -3570,17 +4678,57 @@ msgstr ""
 
 #. Label of a Data field in DocType 'Paytm Settings'
 #: payments/payment_gateways/doctype/paytm_settings/paytm_settings.json:46
+#: payments/public/js/wallee_account.js:456
 msgid "Website"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:116
+#: payments/public/js/provider_setup_page.js:125
 msgid "What Neoffice prepared"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:393
+msgid "What it is for"
+msgstr ""
+
+#. Description of the 'Fixed Fee per Payment' (Currency) field in DocType
+#. 'Payment Fee Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:48
+msgid "What it keeps on top of the percentage, for each payment"
 msgstr ""
 
 #. Description of the 'Next Action Type' (Select) field in DocType 'Payment
 #. Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:149
+#: payments/payments/doctype/payment_intent/payment_intent.json:219
 msgid "What the caller must do next. native_app_handoff means another app on the device initiates the payment (Payrexx Tap to Pay), not us — the payload carries what to hand over."
+msgstr ""
+
+#. Description of the 'Fee in Percent' (Float) field in DocType 'Payment Fee
+#. Rate'
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:39
+msgid "What the provider keeps of each payment, in percent. It is only used where the provider does not give the fee itself."
+msgstr ""
+
+#: payments/templates/includes/payment_return.html:125
+msgid "What to do"
+msgstr ""
+
+#. Label of a Section Break field in DocType 'Kept Card'
+#: payments/payments/doctype/kept_card/kept_card.json:117
+msgid "What was accepted"
+msgstr ""
+
+#: payments/payments/doctype/kept_card/kept_card.py:26
+msgid "What was accepted cannot be changed: ask for the card again"
+msgstr ""
+
+#. Description of the 'Refunded (smallest unit)' (Int) field in DocType
+#. 'Payment Intent'
+#: payments/payments/doctype/payment_intent/payment_intent.json:133
+msgid "What went back to the customer of this payment, in one or several refunds. 0 on a refunded payment: how much went back is not known here."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:535
+msgid "What will be created"
 msgstr ""
 
 #. Description of the 'Send Invoice to Customer' (Check) field in DocType
@@ -3589,21 +4737,62 @@ msgstr ""
 msgid "When enabled, Wallee will send invoice PDFs to customers via email after transaction completion."
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:101
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:180
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:156
+#. Description of the 'Alerted At' (Datetime) field in DocType 'Webhook Event
+#. Log'
+#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:112
+msgid "When the managers were told that this event could not be recorded."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:452
+#: payments/public/js/wallee_account.js:498
+msgid "Where you take payments"
+msgstr ""
+
+#: payments/payments/page/payment_settings/payment_settings.js:259
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:181
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:130
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:168
+#: payments/public/js/wallee_account.js:310
 msgid "Who takes what"
 msgstr ""
 
-#: payments/payments/page/payment_settings/payment_settings.js:97
+#: payments/payments/page/payment_settings/payment_settings.js:255
 msgid "Who takes what, at the till and on your shop. A few clicks, and it is changed."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:182
+msgid "Write to Neoservice to open it again."
+msgstr ""
+
+#: payments/utils/payment_return.py:172
+msgid "Write to us"
+msgstr ""
+
+#: payments/utils/payment_return.py:290
+msgid "Write to us with the time of the payment: we will find your payment and your appointment."
+msgstr ""
+
+#: payments/utils/payment_return.py:208 payments/utils/payment_return.py:216
+msgid "You can close this page. As soon as the payment is confirmed you receive an email."
+msgstr ""
+
+#: payments/api/wallee_account.py:559
+msgid "You can take card and TWINT payments"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:301
+msgid "You can take payments."
+msgstr ""
+
+#: payments/utils/payment_return.py:235
+msgid "You left the payment"
 msgstr ""
 
 #: payments/public/js/twint_dialog.js:684
 msgid "You will be redirected to the TWINT app in"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:145
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:146
 msgid "Your Payrexx contract covers the shop on site, not your website yet. Ask Payrexx to open online sales: the « Support » button at the bottom right of your back office. One sentence is enough:"
 msgstr ""
 
@@ -3611,13 +4800,73 @@ msgstr ""
 msgid "Your Payrexx space"
 msgstr ""
 
-#: payments/api/payment_settings.py:90
+#: payments/api/payment_settings.py:131
 msgid "Your TWINT contract, without an intermediary"
 msgstr ""
 
 #. Description of the 'User ID' (Int) field in DocType 'Wallee Settings'
 #: payments/payments/doctype/wallee_settings/wallee_settings.json
 msgid "Your Wallee Application User ID. Go to Wallee → Account → Users → Application Users"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:207
+msgid "Your account is active: Neoffice is setting itself up."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:582
+msgid "Your account is being opened at Wallee. This can take a minute…"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:204
+msgid "Your account is being opened."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:459
+msgid "Your agreement"
+msgstr ""
+
+#: payments/utils/payment_return.py:163
+msgid "Your appointment is booked: only its payment is left."
+msgstr ""
+
+#: payments/utils/payment_return.py:179
+msgid "Your appointment is confirmed"
+msgstr ""
+
+#: payments/utils/payment_return.py:164
+msgid "Your appointment is not confirmed yet."
+msgstr ""
+
+#: payments/utils/payment_return.py:204
+msgid "Your bank has answered. All that is left is to record it: it takes a few seconds."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:438
+msgid "Your company"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:369
+msgid "Your file at Wallee"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:229
+msgid "Your file is being filled at Wallee."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:229
+msgid "Your file is filled: nothing to copy."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:537
+msgid "Your payment account"
+msgstr ""
+
+#: payments/api/wallee_account.py:576
+msgid "Your payment account is active: Neoffice set up the rest on its own."
+msgstr ""
+
+#: payments/utils/payment_return.py:246 payments/utils/payment_return.py:259
+msgid "Your payment has been given back to you."
 msgstr ""
 
 #: payments/templates/pages/stripe_checkout.html:97
@@ -3628,23 +4877,37 @@ msgstr ""
 msgid "Your payment has failed."
 msgstr ""
 
-#: payments/www/payrexx/success.html:54 payments/www/wallee/success.html:49
-msgid "Your payment is being processed. Please wait..."
-msgstr ""
-
 #: payments/templates/pages/payment-cancel.html:14
 msgid "Your payment is cancelled."
+msgstr ""
+
+#: payments/utils/payment_return.py:257
+#, python-brace-format
+msgid "Your payment of {0} has been given back to you."
 msgstr ""
 
 #: payments/templates/pages/payment-success.html:16
 msgid "Your payment was successfully accepted"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:144
+#: payments/public/js/wallee_account.js:540
+msgid "Your rate"
+msgstr ""
+
+#: payments/api/wallee_account.py:121
+msgid "Your request could not be sent."
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:145
 msgid "Your shop is waiting for Payrexx"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:107
+#: payments/templates/includes/payment_return.html:133
+#: payments/www/stripe/pay.html:22
+msgid "Your time is held for another"
+msgstr ""
+
+#: payments/public/js/provider_setup_page.js:116
 #, python-brace-format
 msgid "Your {0} account"
 msgstr ""
@@ -3662,13 +4925,29 @@ msgstr ""
 msgid "api"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:538
+msgid "at Wallee, managed by Neoservice"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:153
+msgid "at Wallee, with an identity document"
+msgstr ""
+
 #. Option for the 'UI Kind' (Select) field in DocType 'Payment Channel'
 #: payments/payments/doctype/payment_channel/payment_channel.json:49
 msgid "background"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:543
+msgid "by e-mail, to sign and follow the payments"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:540
+msgid "by what you take in a year"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "canceled"
 msgstr ""
 
@@ -3678,16 +4957,16 @@ msgid "card_present_modal"
 msgstr ""
 
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "display_card_present_modal"
 msgstr ""
 
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "display_qr_payload"
 msgstr ""
 
-#: payments/public/js/provider_setup_page.js:117
+#: payments/public/js/provider_setup_page.js:126
 msgid "done on its own, a few seconds after « Connect »"
 msgstr ""
 
@@ -3701,13 +4980,13 @@ msgstr ""
 msgid "embedded_form"
 msgstr ""
 
-#: payments/utils/utils.py:269
+#: payments/utils/utils.py:273
 #, python-brace-format
 msgid "erpnext app is not installed. Please install it from {} or {}"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "failed"
 msgstr ""
 
@@ -3716,7 +4995,7 @@ msgstr ""
 msgid "iFrame"
 msgstr ""
 
-#: payments/api/payment_settings.py:156
+#: payments/api/payment_settings.py:213
 msgid "in test mode"
 msgstr ""
 
@@ -3740,13 +5019,21 @@ msgid "metadata must be a JSON object"
 msgstr ""
 
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "native_app_handoff"
 msgstr ""
 
+#: payments/api/payrexx_setup.py:805
+msgid "no account for its company"
+msgstr ""
+
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "none"
+msgstr ""
+
+#: payments/api/payment_settings.py:186
+msgid "not prepared: open the Payrexx page and Connect"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Device'
@@ -3754,12 +5041,16 @@ msgstr ""
 msgid "offline"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:196
+msgid "one list, every provider"
+msgstr ""
+
 #. Option for the 'Status' (Select) field in DocType 'Payment Device'
 #: payments/payments/doctype/payment_device/payment_device.json:100
 msgid "online"
 msgstr ""
 
-#: payments/api/payment_settings.py:141
+#: payments/api/payment_settings.py:188
 msgid "online sales not opened by Payrexx yet"
 msgstr ""
 
@@ -3772,13 +5063,18 @@ msgstr ""
 msgid "payment_device, pos_profile and mode_of_payment are required"
 msgstr ""
 
+#: payments/public/js/wallee_account.js:152
+#: payments/public/js/wallee_account.js:540
+msgid "per payment"
+msgstr ""
+
 #. Option for the 'Event Source' (Select) field in DocType 'Payment Event'
 #: payments/payments/doctype/payment_event/payment_event.json:50
 msgid "poll"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "processing"
 msgstr ""
 
@@ -3805,22 +5101,22 @@ msgid "redirect"
 msgstr ""
 
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "redirect_to_url"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "refunded"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "requires_action"
 msgstr ""
 
 #. Option for the 'Next Action Type' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:148
+#: payments/payments/doctype/payment_intent/payment_intent.json:218
 msgid "requires_confirmation"
 msgstr ""
 
@@ -3835,7 +5131,7 @@ msgid "seconds"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:50
+#: payments/payments/doctype/payment_intent/payment_intent.json:59
 msgid "succeeded"
 msgstr ""
 
@@ -3844,9 +5140,21 @@ msgstr ""
 msgid "system"
 msgstr ""
 
+#: payments/payments/page/payment_settings/payment_settings.js:133
+msgid "terminal wizard"
+msgstr ""
+
 #. Option for the 'Mode' (Select) field in DocType 'Payment Provider'
 #: payments/payments/doctype/payment_provider/payment_provider.json:52
 msgid "test"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:154
+msgid "till, shop and accounting ready on their own"
+msgstr ""
+
+#: payments/public/js/wallee_account.js:545
+msgid "till, shop, accounting"
 msgstr ""
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Device'
@@ -3854,7 +5162,7 @@ msgstr ""
 msgid "unknown"
 msgstr ""
 
-#: payments/api/payrexx_setup.py:363
+#: payments/api/payrexx_setup.py:374
 msgid "unknown error"
 msgstr ""
 
@@ -3867,14 +5175,49 @@ msgstr ""
 msgid "webhook"
 msgstr ""
 
-#: payments/utils/utils.py:69 payments/utils/utils.py:74
+#: payments/public/js/wallee_account.js:214
+#, python-brace-format
+msgid "{0} Neoffice tries again every ten minutes."
+msgstr ""
+
+#: payments/utils/utils.py:71 payments/utils/utils.py:76
 #, python-brace-format
 msgid "{0} Settings not found"
 msgstr ""
 
-#: payments/api/payment_settings.py:244
+#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:28
+#, python-brace-format
+msgid "{0} already has a fee rate in {1}: change that one."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:290
+#, python-brace-format
+msgid "{0} asked for: Neoservice orders it and comes back to you."
+msgstr ""
+
+#: payments/api/payment_settings.py:351
 #, python-brace-format
 msgid "{0} cannot be chosen: {1}"
+msgstr ""
+
+#: payments/api/kept_cards.py:176
+#, python-brace-format
+msgid "{0} cannot keep a card here."
+msgstr ""
+
+#: payments/public/js/wallee_account.js:145
+#, python-brace-format
+msgid "{0} from CHF 250'000 a year by card."
+msgstr ""
+
+#: payments/api/kept_cards.py:240
+#, python-brace-format
+msgid "{0} is more than what was accepted with this card."
+msgstr ""
+
+#: payments/api/payment_settings.py:414
+#, python-brace-format
+msgid "{0} is not a payment provider's mode: change it on the till itself."
 msgstr ""
 
 #: payments/api/mobile_payments.py:476
@@ -3882,14 +5225,24 @@ msgstr ""
 msgid "{0} is not an on-site payment"
 msgstr ""
 
-#: payments/api/payment_settings.py:333
+#: payments/api/payment_settings.py:438
 #, python-brace-format
 msgid "{0} is the default mode of till {1}: choose another default first"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:221
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:222
 #, python-brace-format
 msgid "{0} linked to {1}: make a first payment of one franc from the till."
+msgstr ""
+
+#: payments/api/webhook_common.py:295
+#, python-brace-format
+msgid ""
+"{0} sent {1} event(s) that the ERP could not record, even after {2} tries. A 'succeeded' event is a customer charged at {0} with no payment recorded in the ERP.\n"
+"\n"
+"{3}\n"
+"\n"
+"To do: check each line in the {0} dashboard, then record the payment, or refund the customer if the sale was taken again."
 msgstr ""
 
 #: payments/api/mobile_payments.py:224
@@ -3897,14 +5250,24 @@ msgstr ""
 msgid "{0} {1} does not exist"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:65
+#: payments/api/payrexx_setup.py:536 payments/api/wallee_setup.py:119
+#, python-brace-format
+msgid "{0} — nothing was changed."
+msgstr ""
+
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:66
 #, python-brace-format
 msgid "{0}, and the Payrexx gateways in CHF"
 msgstr ""
 
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:65
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:77
 #, python-brace-format
 msgid "{0}, and the Wallee gateway in CHF"
+msgstr ""
+
+#: payments/api/stripe_setup.py:135
+#, python-brace-format
+msgid "{0}. Nothing was changed."
 msgstr ""
 
 #: payments/api/mobile_payments.py:781
@@ -3912,8 +5275,8 @@ msgstr ""
 msgid "{0}: the card was not accepted. {1}"
 msgstr ""
 
-#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:73
-#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:73
+#: payments/payments/page/payrexx_setup_wizard/payrexx_setup_wizard.js:74
+#: payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.js:85
 #, python-brace-format
 msgid "« {0} » on {1}: the cashier types the amount on the terminal."
 msgstr ""
@@ -3930,7 +5293,7 @@ msgstr ""
 msgid "— Pick a profile first —"
 msgstr ""
 
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:337
+#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:350
 #, python-brace-format
 msgid "⚠️ TWINT certificate EXPIRED — {0}"
 msgstr ""
@@ -3945,527 +5308,3 @@ msgstr ""
 msgid "⚠️ The TWINT certificate expires on {0} (in {1} days). Renew it with TWINT and upload the new .p12 in the field above — it replaces the current one automatically."
 msgstr ""
 
-#. Label of a Datetime field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:115
-msgid "Alerted At"
-msgstr ""
-
-#: payments/api/webhook_common.py:300
-#, python-brace-format
-msgid "Paid at {0}, not recorded: {1} event(s)"
-msgstr ""
-
-#. Label of a Int field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:108
-msgid "Retries"
-msgstr ""
-
-#. Description of the 'Retries' (Int) field in DocType 'Webhook Event Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:105
-msgid ""
-"Times the five-minute sweep queued this event again after its job did not "
-"finish (5 at most)."
-msgstr ""
-
-#. Description of the 'Alerted At' (Datetime) field in DocType 'Webhook Event
-#. Log'
-#: payments/payments/doctype/webhook_event_log/webhook_event_log.json:112
-msgid "When the managers were told that this event could not be recorded."
-msgstr ""
-
-#: payments/api/webhook_common.py:295
-#, python-brace-format
-msgid ""
-"{0} sent {1} event(s) that the ERP could not record, even after {2} tries. A"
-" 'succeeded' event is a customer charged at {0} with no payment recorded in "
-"the ERP.\n"
-"\n"
-"{3}\n"
-"\n"
-"To do: check each line in the {0} dashboard, then record the payment, or "
-"refund the customer if the sale was taken again."
-msgstr ""
-
-#: payments/setup/clearing_accounts.py:70
-msgid "Stripe clearing account"
-msgstr ""
-
-#: payments/setup/clearing_accounts.py:71
-msgid "TWINT clearing account"
-msgstr ""
-
-#: payments/setup/clearing_accounts.py:72
-msgid "PayPal clearing account"
-msgstr ""
-
-#: payments/setup/clearing_accounts.py:318
-#, python-brace-format
-msgid ""
-"Clearing account changed from {0} to {1}: each payment provider books to an "
-"account of its own."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "0 setting"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "1 signature"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "A few days. You get a message at the end."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Application prepared"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Ask for a terminal"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Ask for another one"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "at Wallee, managed by Neoservice"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "at Wallee, with an identity document"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Being checked"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Both agreements must be read and accepted."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "by e-mail, to sign and follow the payments"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "by what you take in a year"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Card and TWINT, in the shop and online."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Check by Wallee"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "CHF 250'000 and more"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Company number (UID)"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Correct my application"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Counter, deliveries, markets… Neoservice picks the right model with you."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "E-mail"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "I accept this agreement"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "I already have a Wallee account"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "I have read it and I agree"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "IBAN the payouts go to"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "Keep an identity document at hand. The link is also in the e-mail sent to {0}."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Less than CHF 250'000"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoffice connected"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoffice opens it for you and sets up the rest. You only sign."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoffice sets itself up"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Neoservice could not hand over the access yet."
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Neoservice does not answer right now. Try again in a few minutes."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoservice does not answer right now: this is the last state we know."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoservice has your request."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Neoservice is working on a point of your file."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "No account at Wallee yet?"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Nothing to do."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "One step is left on your side."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Open my file"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Open my payment account"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Open the Wallee page"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Opening your file at Wallee…"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Payment accounts cannot be opened from this Neoffice yet."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Payment terminal"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "per payment"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Read the agreement"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Review and sign at Wallee"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Say how much you take by card in a year."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Say where you take payments: in the shop, online, or both."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Send my request"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Take card and TWINT payments, set up by Neoffice"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Taken by card in a year"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "The access of the person who signs"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "The access of {0}"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "The account of {0}"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "The application is empty."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "The person who signs"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "This Neoffice already takes payments with another Wallee account: nothing was changed."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "This payment account is closed."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "till, shop and accounting ready on their own"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "till, shop, accounting"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "To sign"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "To take cards at the counter."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Wallee checks your file. Nothing to do on your side."
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Wallee does not answer right now. Try again in a few minutes."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Where you take payments"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Write to Neoservice to open it again."
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "You can take card and TWINT payments"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "You can take payments."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your account is active: Neoffice is setting itself up."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your account is being opened at Wallee. This can take a minute…"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your account is being opened."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your agreement"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your file at Wallee"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your file is being filled at Wallee."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your file is filled: nothing to copy."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your payment account"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Your payment account is active: Neoffice set up the rest on its own."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Your rate"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Your request could not be sent."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "{0} asked for: Neoservice orders it and comes back to you."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "{0} from CHF 250'000 a year by card."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-#, python-brace-format
-msgid "{0} Neoffice tries again every ten minutes."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Card volume to choose"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "Agreements to accept"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "E-mail to correct"
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "IBAN to correct"
-msgstr ""
-
-#: payments/api/wallee_account.py
-msgid "Say how many terminals you need, from 1 to 20."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "This e-mail address is not complete."
-msgstr ""
-
-#: payments/public/js/wallee_account.js
-msgid "This IBAN does not exist: a character is wrong."
-msgstr ""
-
-#. Label of a Link field in DocType 'Payment Fee Rate'
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:21
-msgid "Company"
-msgstr ""
-
-#. Label of a Int field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:143
-msgid "Fee (smallest unit)"
-msgstr ""
-
-#. Label of a Data field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:153
-msgid "Fee Currency"
-msgstr ""
-
-#. Label of a Check field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:136
-msgid "Fee Known"
-msgstr ""
-
-#. Label of a Datetime field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:160
-msgid "Fee Read At"
-msgstr ""
-
-#. Label of a Int field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:168
-msgid "Fee Reads"
-msgstr ""
-
-#. Label of a Float field in DocType 'Payment Fee Rate'
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:43
-msgid "Fee in Percent"
-msgstr ""
-
-#. Label of a Currency field in DocType 'Payment Fee Rate'
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:52
-msgid "Fixed Fee per Payment"
-msgstr ""
-
-#. Name of a DocType
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:62
-msgid "Payment Fee Rate"
-msgstr ""
-
-#. Label of a Section Break field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:130
-msgid "Provider Fee"
-msgstr ""
-
-#. Name of a role
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:85
-msgid "Sales Manager"
-msgstr ""
-
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:17
-#, python-format
-msgid "The fee must be less than 100% of the payment."
-msgstr ""
-
-#. Description of the 'Fee Known' (Check) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json:138
-msgid "The provider gave the fee of this payment. Unticked: it did not, or not yet."
-msgstr ""
-
-#. Description of the 'Fixed Fee per Payment' (Currency) field in DocType
-#. 'Payment Fee Rate'
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:48
-msgid "What it keeps on top of the percentage, for each payment"
-msgstr ""
-
-#. Description of the 'Fee in Percent' (Float) field in DocType 'Payment Fee
-#. Rate'
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.json:39
-msgid "What the provider keeps of each payment, in percent. It is only used where the provider does not give the fee itself."
-msgstr ""
-
-#: payments/payments/doctype/payment_fee_rate/payment_fee_rate.py:28
-#, python-brace-format
-msgid "{0} already has a fee rate in {1}: change that one."
-msgstr ""
-
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.py:98
-msgid "This site has several companies: say which one this TWINT account pays. Until then, neither the bookings nor Commera offer TWINT."
-msgstr ""
-
-#. Description of the 'Linked Company' (Link) field in DocType 'Twint Bridge
-#. Settings'
-#: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json
-msgid "The company this TWINT account pays. Needed on a site of several companies: the bookings and Commera then offer TWINT for this one only."
-msgstr ""
-
-#: payments/api/intent.py:530
-msgid "This payment does not hold what is asked back any more"
-msgstr ""
-
-#. Label of the refunded_amount (Int) field in DocType 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json
-msgid "Refunded (smallest unit)"
-msgstr ""
-
-#. Description of the 'Refunded (smallest unit)' (Int) field in DocType
-#. 'Payment Intent'
-#: payments/payments/doctype/payment_intent/payment_intent.json
-msgid "What went back to the customer of this payment, in one or several refunds. 0 on a refunded payment: how much went back is not known here."
-msgstr ""
