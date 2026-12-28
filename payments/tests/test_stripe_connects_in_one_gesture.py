@@ -58,6 +58,7 @@ class StripeAccount:
 			patch("stripe.WebhookEndpoint.list", lambda **_: SimpleNamespace(data=list(self.endpoints))),
 			patch("stripe.WebhookEndpoint.create", self.add_endpoint),
 			patch("stripe.WebhookEndpoint.delete", self.remove_endpoint),
+			patch("payments.drivers.stripe.twint._configurations", lambda _secret: []),
 		):
 			yield
 
@@ -86,7 +87,9 @@ class TestStripeConnects(FrappeTestCase):
 	def test_two_keys_lay_everything_down(self):
 		answer = self.connect(PK, SK)
 		self.assertTrue(answer["ok"])
-		self.assertEqual(set(self.states(answer).values()), {"ok"})
+		states = self.states(answer)
+		self.assertIn(states.pop("twint"), ("todo", "elsewhere"), "this account has it off")
+		self.assertEqual(set(states.values()), {"ok"})
 		self.assertEqual(answer["mode"], "test")
 
 		from payments.drivers.registry import resolve_driver

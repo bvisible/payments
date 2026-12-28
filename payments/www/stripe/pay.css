@@ -20,6 +20,15 @@
 	min-height: 13rem;
 }
 
+/* The card and TWINT, one line each: Stripe draws the frame of the lines, the one the shop's sheet gives to `.StripeElement` would be
+   a second one around it */
+.npay-element.npay-element--ways {
+	min-height: 7rem;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
 .npay-back {
 	align-self: center;
 	padding: 0.75rem 1rem;

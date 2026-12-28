@@ -47,8 +47,9 @@
 		error.textContent = text || "";
 		error.hidden = !text;
 	};
+	let paying = false;
 	const set_busy = (busy) => {
-		button.disabled = busy;
+		paying = button.disabled = busy;
 		button.textContent = busy ? settings.messages.paying : label;
 	};
 	if (!window.Stripe) return say(settings.messages.unreachable);
@@ -79,11 +80,21 @@
 				".Input": { border: `1px solid ${sand}`, boxShadow: "none" },
 				".Input:focus": { border: `1px solid ${ink}`, boxShadow: "none" },
 				".Label": { color: muted, fontWeight: "600" },
+				".AccordionItem": { border: `1px solid ${sand}`, boxShadow: "none" },
 			},
 		},
 	});
-	const fields = elements.create("payment", { layout: "tabs", wallets: { link: "never" } });
-	fields.on("ready", () => set_busy(false));
+	// The card alone is its fields. With TWINT beside it, one line each, closed: side by side, a phone has room for the card only,
+	// and TWINT is an icon with an arrow that whoever has no card does not see
+	const lines = { type: "accordion", defaultCollapsed: true, radios: "always", spacedAccordionItems: false };
+	const fields = elements.create("payment", {
+		layout: settings.several_ways ? lines : "tabs",
+		wallets: { link: "never" },
+	});
+	if (settings.refused) say(settings.messages.failed);
+	// « Pay » waits for the way to be chosen: pressed before, Stripe opens the card and marks its empty fields as faults
+	if (settings.several_ways) fields.on("change", (event) => (button.disabled = paying || event.collapsed));
+	else fields.on("ready", () => set_busy(false));
 	fields.on("loaderror", () => say(settings.messages.unreachable));
 	fields.mount("#npay-element");
 

@@ -111,12 +111,15 @@ def _providers() -> list[dict[str, Any]]:
 
 		status = stripe_setup.get_status()
 		connected = (status["provider"] or {}).get("connected")
+		twint = next(row["state"] for row in status["rows"] if row["key"] == "twint") == "ok"
 		out.append(
 			{
 				"key": "stripe",
 				"label": "Stripe",
 				"mode": status["mode"],
-				"note": _("Card on the shop, and down payments of appointments")
+				"note": _("Card and TWINT on the shop, and down payments of appointments")
+				if connected and twint
+				else _("Card on the shop, and down payments of appointments")
 				if connected
 				else _("Card on the shop. For down payments, open its page and Connect"),
 				"route": "/app/stripe-setup-wizard",
@@ -232,6 +235,8 @@ def _shop_options() -> dict[str, list[dict[str, Any]]]:
 			}
 		)
 
+		options["twint"].append(_twint_by_stripe(account, account in in_shop))
+
 	twint = _twint_direct_account()
 	if twint:
 		options["twint"].append(
@@ -259,9 +264,39 @@ def _shop_options() -> dict[str, list[dict[str, Any]]]:
 	return options
 
 
+def _twint_by_stripe(account: str, takes_the_card: bool) -> dict[str, Any]:
+	"""TWINT on the page of Stripe comes with the card, on the tile of the card: it adds none, and leaves with that one."""
+	from payments.drivers.stripe import twint
+
+	provider = twint.provider_behind(
+		frappe.db.get_value("Payment Gateway Account", account, "payment_gateway")
+	)
+	at_stripe = twint.at_stripe(provider) if provider else False
+	if not provider:
+		reason = _("not prepared: open the Stripe page and Connect")
+	elif at_stripe is None:
+		reason = _("Stripe did not say whether your account takes it")
+	elif not at_stripe:
+		reason = _("not switched on in your Stripe account")
+	else:
+		reason = None if takes_the_card else _("choose Stripe for the card first")
+	return {
+		"key": "stripe",
+		"label": "Stripe",
+		"account": account,
+		"available": not reason,
+		"reason": reason,
+		"dedicated": False,
+		"hint": _("On the same page as the card"),
+		"with_the_card": True,
+		"provider": provider,
+		"taken": bool(takes_the_card and provider and twint.is_taken(provider, shop_company())),
+	}
+
+
 def _current(options: list[dict[str, Any]], in_shop: set[str]) -> dict[str, Any] | None:
-	"""The option the shop shows for a means: its own tile first, else a tile shared with another."""
-	offered = [o for o in options if o["account"] and o["account"] in in_shop]
+	"""The option the shop shows for a means: its own tile first, else a tile shared with another that does take this means."""
+	offered = [o for o in options if o["account"] and o["account"] in in_shop and o.get("taken", True)]
 	return next((o for o in offered if o.get("dedicated")), None) or next(iter(offered), None)
 
 
@@ -357,13 +392,16 @@ def set_shop_method(method: str, provider: str) -> dict[str, Any]:
 	still_used = set()
 	for other in (m for m in METHODS if m != method):
 		current = _current(all_options[other], in_shop)
-		if current:
+		if current and not current.get("with_the_card"):
 			still_used.add(current["account"])
 
 	leaving = {
 		o["account"]
 		for o in options
-		if o["account"] and o["account"] != chosen["account"] and o["account"] not in still_used
+		if o["account"]
+		and o["account"] != chosen["account"]
+		and o["account"] not in still_used
+		and not o.get("with_the_card")
 	}
 	parked = _parked()
 	kept = []
@@ -393,8 +431,23 @@ def set_shop_method(method: str, provider: str) -> dict[str, Any]:
 	settings.flags.ignore_permissions = True
 	settings.save()
 	_save_parked(parked)
+	if method == "twint":
+		_choose_twint_by_stripe(options, provider)
 	frappe.db.commit()
 	return get_overview()
+
+
+def _choose_twint_by_stripe(options: list[dict[str, Any]], chosen: str) -> None:
+	"""The page of Stripe takes TWINT by itself where nothing else does: « None » has to be written, or it would come back."""
+	from payments.drivers.stripe import twint
+
+	provider = next((o["provider"] for o in options if o["key"] == "stripe"), None)
+	if not provider:
+		return
+	if chosen == "stripe":
+		twint.choose(provider, True)
+	elif chosen == "none" or twint.METHOD in twint.named_methods(provider):
+		twint.choose(provider, False)
 
 
 # //// Neoffice — POST only (maintenance#1721): it changes what every till offers.

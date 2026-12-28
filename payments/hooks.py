@@ -257,6 +257,8 @@ scheduler_events["daily"] = [
 	# //// Neoffice — Payrexx opens a shop's online sales on its own schedule; the setup page promises
 	# //// an e-mail the morning it happens. Reads a test payment page, changes nothing in the shop.
 	"payments.api.payrexx_setup.daily_online_check",
+	# //// Neoffice — Stripe accepts a refund, then may fail to make it: the merchant is told, whether its events arrive or not.
+	"payments.integrations.stripe.refunds.tell_those_that_came_back",
 ]
 
 # Testing

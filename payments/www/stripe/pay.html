@@ -24,7 +24,7 @@
 
 		{% if stripe %}
 		<form id="npay-form" class="npay-form" data-stripe="{{ stripe | tojson | forceescape }}">
-			<div id="npay-element" class="npay-element"></div>
+			<div id="npay-element" class="npay-element{% if stripe.several_ways %} npay-element--ways{% endif %}"></div>
 			<div id="npay-error" class="npay-outcome npay-outcome--bad" role="alert" hidden></div>
 			<button type="submit" class="nb-btn nb-btn--ink npay-submit" id="npay-submit" disabled>{{ _("Pay") }} {{ amount | e }}</button>
 			<p class="npay-note">{{ _("Payment handled by Stripe. Your card details never pass through our servers.") }}</p>

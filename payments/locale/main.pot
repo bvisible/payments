@@ -546,10 +546,6 @@ msgstr ""
 msgid "Card volume to choose"
 msgstr ""
 
-#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
-msgid "Cards online: your shop, your invoices and the down payments of appointments."
-msgstr ""
-
 #. Label of a Data field in DocType 'Twint Bridge Settings'
 #: payments/payment_gateways/doctype/twint_bridge_settings/twint_bridge_settings.json:70
 msgid "Cash Register ID"
@@ -5386,7 +5382,74 @@ msgstr ""
 msgid "The amount asked for changed while you were paying."
 msgstr ""
 
-#: payments/integrations/stripe/conclusion.py:160
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:77
+msgid "Beside the card, on the same page."
+msgstr ""
+
+#: payments/api/payment_settings.py:120
+msgid "Card and TWINT on the shop, and down payments of appointments"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:16
+msgid "Cards and TWINT online: your shop, your invoices and the down payments of appointments."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:75
+msgid "Change it in Payment settings"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:88
+msgid "Not switched on"
+msgstr ""
+
+#: payments/api/payment_settings.py:290
+msgid "On the same page as the card"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:91
+msgid "Once Stripe has accepted it, it appears here by itself."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:85
+#: payments/api/payment_settings.py:278
+msgid "Stripe did not say whether your account takes it"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:85
+msgid "Stripe did not say whether your account takes it."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:81
+msgid "Stripe's page then asks for the card only."
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js:90
+msgid "Switch it on in your Stripe account"
+msgstr ""
+
+#: payments/api/payment_settings.py:282
+msgid "choose Stripe for the card first"
+msgstr ""
+
+#: payments/api/payment_settings.py:276
+msgid "not prepared: open the Stripe page and Connect"
+msgstr ""
+
+#: payments/api/payment_settings.py:280
+msgid "not switched on in your Stripe account"
+msgstr ""
+
+#: payments/integrations/stripe/conclusion.py:158
 #, python-brace-format
-msgid "{0} arrived by card for {1}, which does not ask for it any more: give it back or book it by hand."
+msgid "{0} arrived by Stripe for {1}, which does not ask for it any more: give it back or book it by hand."
+msgstr ""
+
+#: payments/integrations/stripe/refunds.py:76
+#, python-brace-format
+msgid "{0} given back by Stripe did not arrive: the money is on your Stripe balance again. Give it back another way."
+msgstr ""
+
+#: payments/drivers/stripe/twint.py:215
+#, python-brace-format
+msgid "{0} or TWINT"
 msgstr ""

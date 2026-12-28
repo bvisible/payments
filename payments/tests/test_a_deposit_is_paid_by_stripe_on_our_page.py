@@ -50,6 +50,14 @@ class StripeDouble:
 	def __init__(self):
 		self.payments, self.asked, self.refunds, self.down = {}, [], [], False
 		self.under_key = {}
+		# TWINT: whether the account has it, whether Stripe says so, whether a payment that names it is refused all the same
+		self.twint, self.silent, self.refuses_twint, self.read = False, False, False, 0
+
+	def configurations(self, _secret):
+		self.read += 1
+		if self.silent:
+			raise stripe.error.APIConnectionError("no answer")
+		return [Object(is_default=True, application=None, twint=Object(available=self.twint))]
 
 	def _payment(self, name):
 		if self.down:
@@ -63,6 +71,8 @@ class StripeDouble:
 		# As Stripe does: the same key is the same payment, whatever became of it since
 		if kwargs["idempotency_key"] in self.under_key:
 			return self.payments[self.under_key[kwargs["idempotency_key"]]]
+		if self.refuses_twint and "twint" in kwargs["payment_method_types"]:
+			raise stripe.error.InvalidRequestError("not activated", "payment_method_types")
 		name = f"pi_web_{frappe.generate_hash(length=10)}"
 		self.under_key[kwargs["idempotency_key"]] = name
 		self.payments[name] = Object(
@@ -70,6 +80,7 @@ class StripeDouble:
 			client_secret=f"{name}_secret",
 			status="requires_payment_method",
 			amount=kwargs["amount"],
+			payment_method_types=kwargs["payment_method_types"],
 			metadata=kwargs["metadata"],
 			last_payment_error=None,
 		)
@@ -88,12 +99,19 @@ class StripeDouble:
 		return payment
 
 	def refund(self, **kwargs):
-		refund = Object(id=f"re_{len(self.refunds)}", status="succeeded", amount=kwargs["amount"])
+		refund = Object(
+			id=f"re_{len(self.refunds)}",
+			status="succeeded",
+			amount=kwargs.get("amount") or self.payments[kwargs["payment_intent"]].amount,
+			payment_intent=kwargs["payment_intent"],
+		)
 		self.refunds.append(refund)
 		return refund
 
 	def listed(self, **_kwargs):
-		return SimpleNamespace(has_more=False, data=self.refunds)
+		return SimpleNamespace(
+			has_more=False, data=self.refunds, auto_paging_iter=lambda: iter(list(self.refunds))
+		)
 
 	@contextmanager
 	def answering(self):
@@ -103,6 +121,7 @@ class StripeDouble:
 			patch("stripe.PaymentIntent.cancel", self.cancel),
 			patch("stripe.Refund.create", self.refund),
 			patch("stripe.Refund.list", self.listed),
+			patch("payments.drivers.stripe.twint._configurations", self.configurations),
 		):
 			yield self
 
@@ -264,6 +283,7 @@ class TestThePageOfTheCard(_StripeOnlineCase):
 		self.assertEqual((page.payee, page.amount), ("A house", "CHF 30.00"))
 		self.assertEqual(page.stripe["publishable_key"], "pk_test_unit")
 		self.assertEqual(page.stripe["client_secret"], self.at_stripe(intent).client_secret)
+		self.assertFalse(page.stripe["several_ways"], "the card alone")
 		self.assertEqual(urlsplit(page.stripe["return_url"]).path, "/stripe/success")
 
 	def test_another_browser_gets_neither_the_amount_nor_the_secret(self):
