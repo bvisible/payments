@@ -5155,3 +5155,9 @@ msgstr "{0} dépasse ce qui a été accepté avec cette carte."
 #, python-brace-format
 msgid "{0}. Nothing was changed."
 msgstr "{0}. Rien n'a été modifié."
+
+#: payments/api/stripe_setup.py
+msgid ""
+"Another Stripe account is already in use here: paste the two keys to use"
+msgstr ""
+"Un autre compte Stripe est déjà utilisé ici : collez les deux clés à utiliser"

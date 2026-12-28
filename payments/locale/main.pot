@@ -5308,3 +5308,7 @@ msgstr ""
 msgid "⚠️ The TWINT certificate expires on {0} (in {1} days). Renew it with TWINT and upload the new .p12 in the field above — it replaces the current one automatically."
 msgstr ""
 
+#: payments/api/stripe_setup.py
+msgid ""
+"Another Stripe account is already in use here: paste the two keys to use"
+msgstr ""
