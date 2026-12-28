@@ -64,3 +64,5 @@ payments.patches.v15_18.provision_twint_web_channel
 # //// Neoffice — v15_18 (2026-12-25): the three DocTypes that keep the name the retired `wallee_integration` gave them had
 # //// each field twice where that app left its fields behind.
 payments.patches.v15_18.drop_the_wallee_fields_left_by_the_retired_app
+# //// Neoffice — v15_19 (2026-12-28): the channel of Stripe's online payment (drivers/stripe/web_driver.py).
+payments.patches.v15_19.provision_stripe_web_channel

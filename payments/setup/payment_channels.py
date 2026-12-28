@@ -92,6 +92,21 @@ CHANNELS: list[dict] = [
 		},
 	},
 	{
+		# //// Neoffice — Stripe online, its card fields on a page of the site (drivers/stripe/web_driver.py)
+		"channel_code": "stripe_web",
+		"display_label": _lt("Stripe Web Checkout"),
+		"icon": "🌐",
+		"ui_kind": "redirect",
+		"capabilities": {
+			"supports_refund": True,
+			"supports_partial_refund": True,
+			"supports_tip": False,
+			"async": True,
+			"requires_device": False,
+			"requires_redirect": True,
+		},
+	},
+	{
 		"channel_code": "payrexx_tap_to_pay",
 		"display_label": _lt("Payrexx Tap to Pay"),  # //// Neoffice — see the `_lt` note above
 		"icon": "📲",

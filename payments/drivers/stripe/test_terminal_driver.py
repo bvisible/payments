@@ -26,7 +26,6 @@ from frappe.tests.utils import FrappeTestCase
 from payments.drivers.base import IntentRequest
 from payments.drivers.stripe.terminal_driver import StripeTerminalDriver
 
-
 PROVIDER_NAME = "stripe_test_unit"
 CHANNEL_CODE = "terminal"
 
@@ -217,19 +216,32 @@ class TestStripeTerminalDriver(FrappeTestCase):
 		mock_cancel.assert_called_once_with("pi_test_123", api_key="sk_test_dummy_for_unit_tests")
 		self.assertEqual(result.status, "canceled")
 
-	def test_cancel_intent_handles_already_canceled(self):
+	def refused_cancellation(self, status: str):
+		"""What the driver answers when Stripe says « unexpected state » and the payment is ``status``."""
 		import stripe
 
 		driver = _build_driver()
 		with patch("stripe.PaymentIntent.retrieve") as mock_get, patch(
 			"stripe.PaymentIntent.cancel"
 		) as mock_cancel:
-			mock_get.return_value = _stripe_pi_object()
+			mock_get.return_value = _stripe_pi_object(status=status)
 			mock_cancel.side_effect = stripe.error.InvalidRequestError(
-				"already canceled", "id", code="payment_intent_unexpected_state"
+				"unexpected state", "id", code="payment_intent_unexpected_state"
 			)
-			result = driver.cancel_intent("pi_test_123")
-		self.assertEqual(result.status, "canceled")
+			return driver.cancel_intent("pi_test_123")
+
+	def test_cancel_intent_handles_already_canceled(self):
+		self.assertEqual(self.refused_cancellation("canceled").status, "canceled")
+
+	def test_a_payment_that_went_through_is_never_said_canceled(self):
+		"""Both cases carry the same code at Stripe: `canceled` would bury the money taken."""
+		self.assertEqual(self.refused_cancellation("succeeded").status, "succeeded")
+
+	def test_a_refund_stripe_gave_up_is_not_a_refund(self):
+		refund = SimpleNamespace(id="re_1", status="failed", failure_reason="expired_or_canceled_card")
+		with patch("stripe.Refund.create", return_value=refund):
+			result = _build_driver().refund("pi_test_123", amount=500)
+		self.assertEqual((result.status, result.error_code), ("failed", "expired_or_canceled_card"))
 
 	def test_refund_calls_stripe_refund_create(self):
 		driver = _build_driver()

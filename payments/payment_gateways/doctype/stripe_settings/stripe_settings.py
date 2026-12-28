@@ -186,6 +186,10 @@ class StripeSettings(Document):
 			settings="Stripe Settings",
 			controller=self.gateway_name,
 		)
+		# //// Neoffice — saved by the setup page (api/stripe_setup.py): it has proven the keys, and gives the gateway the
+		# //// provider's own clearing account, where this hook has ERPNext add a bank account named after the gateway.
+		if self.flags.laid_down_by_setup:
+			return
 		call_hook_method("payment_gateway_enabled", gateway="Stripe-" + self.gateway_name)
 		if not self.flags.ignore_mandatory:
 			self.validate_stripe_credentails()

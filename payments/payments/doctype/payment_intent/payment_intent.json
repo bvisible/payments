@@ -29,6 +29,7 @@
   "section_break_ref",
   "reference_doctype",
   "reference_name",
+  "kept_card",
   "section_break_next_action",
   "next_action_type",
   "next_action_payload",
@@ -195,6 +196,15 @@
    "options": "reference_doctype"
   },
   {
+   "description": "The card this payment charges, kept with its owner's agreement",
+   "fieldname": "kept_card",
+   "fieldtype": "Link",
+   "label": "Kept Card",
+   "options": "Kept Card",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "section_break_next_action",
    "fieldtype": "Section Break",
    "label": "Next Action (frontend hint)",
@@ -264,7 +274,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-26 12:00:00.000000",
+ "modified": "2026-12-28 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Payments",
  "name": "Payment Intent",

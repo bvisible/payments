@@ -232,10 +232,14 @@ scheduler_events["cron"]["*/5 * * * *"].append(
 # //// customer paid there with another card and the webhook never came. A read costs one request, and moves nothing else.
 scheduler_events["hourly_long"] = ["payments.api.webhook_payrexx.poll_refused_payrexx_pages"]
 
-# //// Neoffice — Stripe: the webhook is the only channel, and a delivery Stripe was answered « ok » for is never sent
+# //// Neoffice — Stripe: the webhook is the only channel at the till, and a delivery Stripe was answered « ok » for is never sent
 # //// again. A row its job never finished (a restart, a queue emptied) is queued again every five minutes, five times
 # //// at most, then reported (maintenance#2296, audit Q11). Idempotent.
 scheduler_events["cron"]["*/5 * * * *"].append("payments.api.webhook_stripe.retry_lost_events")
+
+# //// Neoffice — Stripe online: the payments left open five minutes ago are read again, for the customer who closed the page
+# //// as she paid on a site whose webhook does not arrive. Without one open, one query and no request.
+scheduler_events["cron"]["*/5 * * * *"].append("payments.integrations.stripe.web_page.read_open_payments")
 
 # //// Neoffice — the payment account opened from the ERP (payments/api/wallee_account.py): while Wallee examines it,
 # //// ask Neoservice's hub every ten minutes where it stands, and set the site up the day it is active. Without an
@@ -330,6 +334,7 @@ override_whitelisted_methods = {
 website_maintenance_open_routes = [
 	"payrexx",
 	"wallee",
+	"stripe",  # //// Neoffice — our own page of a payment by Stripe, and its return page
 	"stripe_checkout",
 	"braintree_checkout",
 	"gocardless_checkout",

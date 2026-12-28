@@ -1,0 +1,167 @@
+# //// Neoffice — added file (no upstream equivalent). The Stripe setup page (api/stripe_setup.py): two keys and « Connect » lay
+# //// down the shop's page, the down payments, the accounts and the webhook; a refused key changes nothing.
+# Copyright (c) 2026, Neoffice and contributors
+# License: MIT. See LICENSE
+"""Stripe « Connect »: everything is laid down once, the keys live in one place, and the secret one is never shown."""
+
+from contextlib import contextmanager
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import frappe
+import stripe
+from frappe.tests.roles import as_role
+from frappe.tests.utils import FrappeTestCase
+
+from payments.api import payment_settings, stripe_setup
+from payments.drivers.stripe.provider import StripeProvider
+from payments.setup import provider_setup
+from payments.tests.a_bank_account import ensure_a_bank_account
+
+ACCOUNT, OTHER = "51ABCDEFGHIJKLMN", "51ZYXWVUTSRQPONM"
+PK, SK = f"pk_test_{ACCOUNT}pub", f"sk_test_{ACCOUNT}sec"
+
+
+class StripeAccount:
+	"""The merchant's side at Stripe: the keys it accepts, the endpoints it holds."""
+
+	def __init__(self, *keys):
+		self.keys, self.endpoints, self.asked = set(keys), [], 0
+
+	def balance(self, api_key):
+		self.asked += 1
+		if api_key not in self.keys:
+			raise stripe.error.AuthenticationError("Invalid API Key provided")
+
+	def add_endpoint(self, url, **_kwargs):
+		number = len(self.endpoints) + 1
+		endpoint = SimpleNamespace(id=f"we_{number}", url=url, secret=f"whsec_{number}")
+		self.endpoints.append(endpoint)
+		return endpoint
+
+	def remove_endpoint(self, name, **_kwargs):
+		self.endpoints = [e for e in self.endpoints if e.id != name]
+
+	@contextmanager
+	def answering(self):
+		with (
+			patch("stripe.Balance.retrieve", self.balance),
+			patch("stripe.WebhookEndpoint.list", lambda **_: SimpleNamespace(data=list(self.endpoints))),
+			patch("stripe.WebhookEndpoint.create", self.add_endpoint),
+			patch("stripe.WebhookEndpoint.delete", self.remove_endpoint),
+		):
+			yield
+
+
+class TestStripeConnects(FrappeTestCase):
+	def setUp(self):
+		self.enterContext(patch.object(frappe.db, "commit"))
+		self.addCleanup(frappe.db.rollback)
+		frappe.set_user("Administrator")  # the scene only
+		for doctype in ("Provider Channel Settings", "Payment Provider", "Stripe Settings"):
+			filters = {"provider" if "Channel" in doctype else "name": ["like", "stripe%"]}
+			frappe.db.delete(doctype, None if doctype == "Stripe Settings" else filters)
+		frappe.db.delete("Payment Gateway Account", {"payment_gateway": ["like", "Stripe%"]})
+		frappe.db.set_global(stripe_setup.STATUS_KEY, "{}")
+		ensure_a_bank_account(provider_setup.shop_company())
+		self.account = StripeAccount(SK)
+		self.enterContext(self.account.answering())
+
+	def connect(self, *keys):
+		with as_role("head_accountant"):
+			return stripe_setup.connect(*keys)
+
+	def states(self, status):
+		return {row["key"]: row["state"] for row in status["rows"]}
+
+	def test_two_keys_lay_everything_down(self):
+		answer = self.connect(PK, SK)
+		self.assertTrue(answer["ok"])
+		self.assertEqual(set(self.states(answer).values()), {"ok"})
+		self.assertEqual(answer["mode"], "test")
+
+		from payments.drivers.registry import resolve_driver
+
+		driver = resolve_driver("stripe", "stripe_web")
+		self.assertEqual((driver.provider.publishable_key, driver.provider.secret_key), (PK, SK))
+		self.assertEqual(driver.provider.webhook_secret, "whsec_1")
+
+		company = provider_setup.shop_company()
+		gateway_account = frappe.db.get_value(
+			"Payment Gateway Account",
+			{"payment_gateway": ["like", "Stripe-%"], "company": company},
+			"payment_account",
+		)
+		self.assertIn("Stripe", gateway_account)
+		self.assertEqual(frappe.db.get_value("Account", gateway_account, "company"), company)
+
+	def test_the_secret_key_is_in_one_place_and_never_shown(self):
+		answer = self.connect(PK, SK)
+		self.assertNotIn(SK, frappe.as_json(answer))
+		self.assertNotIn(SK, frappe.db.get_value("Payment Provider", "stripe", "credentials_json"))
+		name = frappe.db.get_value("Stripe Settings", {}, "name")
+		self.assertNotEqual(frappe.db.get_value("Stripe Settings", name, "secret_key"), SK)
+
+	def test_a_refused_key_changes_nothing(self):
+		self.connect(PK, SK)
+		answer = self.connect(PK, f"sk_test_{ACCOUNT}wrong")
+		self.assertFalse(answer["ok"])
+		self.assertIn("refused", answer["error"])
+		provider = StripeProvider(frappe.get_doc("Payment Provider", "stripe"))
+		self.assertEqual(provider.secret_key, SK)
+
+	def test_two_keys_that_do_not_go_together_are_refused_before_stripe_is_asked(self):
+		for publishable, secret in (
+			(SK, PK),
+			(PK, f"sk_live_{ACCOUNT}sec"),
+			(PK, f"sk_test_{OTHER}sec"),
+			(PK, ""),
+		):
+			with self.subTest(publishable=publishable, secret=secret):
+				self.assertFalse(self.connect(publishable, secret)["ok"])
+		self.assertEqual(self.account.asked, 0)
+		self.assertFalse(frappe.db.exists("Payment Provider", "stripe"))
+
+	def test_a_shop_that_takes_cards_by_stripe_connects_without_its_keys(self):
+		shop = frappe.get_doc(
+			{"doctype": "Stripe Settings", "gateway_name": "_T shop", "publishable_key": PK, "secret_key": SK}
+		)
+		shop.flags.laid_down_by_setup = True
+		shop.insert(ignore_permissions=True)
+		with as_role("head_accountant"):
+			before = stripe_setup.get_status()
+		self.assertEqual(self.states(before)["account"], "todo")
+		self.assertTrue(before["provider"]["has_key"])
+		self.assertTrue(self.connect()["ok"])
+		self.assertEqual(frappe.db.count("Stripe Settings"), 1)
+		with as_role("head_accountant"):
+			(card,) = [p for p in payment_settings.get_overview()["providers"] if p["key"] == "stripe"]
+		self.assertEqual((card["mode"], card["route"]), ("test", "/app/stripe-setup-wizard"))
+
+	def test_connecting_again_doubles_nothing(self):
+		self.connect(PK, SK)
+		self.connect(PK, "")
+		self.assertEqual(len(self.account.endpoints), 1)
+		self.assertEqual(frappe.db.count("Provider Channel Settings", {"provider": "stripe"}), 1)
+		self.assertEqual(frappe.db.count("Stripe Settings"), 1)
+
+	def test_an_endpoint_whose_secret_is_lost_is_made_again(self):
+		"""Left as « already present », every event would be refused for its signature."""
+		self.account.add_endpoint(f"{frappe.utils.get_url()}/api/method/payments.api.webhook_stripe.handle")
+		self.connect(PK, SK)
+		(endpoint,) = self.account.endpoints
+		provider = StripeProvider(frappe.get_doc("Payment Provider", "stripe"))
+		self.assertEqual(provider.webhook_secret, endpoint.secret)
+
+	def test_a_webhook_stripe_refuses_is_said_and_the_rest_stands(self):
+		with patch(
+			"stripe.WebhookEndpoint.create", side_effect=stripe.error.StripeError("not a public address")
+		):
+			answer = self.connect(PK, SK)
+		self.assertTrue(answer["ok"])
+		self.assertEqual((self.states(answer)["webhook"], self.states(answer)["online"]), ("error", "ok"))
+
+	def test_whoever_does_not_keep_the_accounts_does_not_set_it_up(self):
+		for call in (stripe_setup.get_status, stripe_setup.connect, stripe_setup.setup_webhook):
+			with self.subTest(call=call.__name__), as_role("sales_user"):
+				self.assertRaises(frappe.PermissionError, call)

@@ -19,6 +19,7 @@ MODULES = (
 	"payments.api.mobile_payments",
 	"payments.api.payment_settings",
 	"payments.api.payrexx_setup",
+	"payments.api.stripe_setup",
 	"payments.api.terminal",
 	"payments.api.terminal_receipt",
 	"payments.api.terminals",
@@ -47,6 +48,7 @@ OPEN_TO_GET = {
 	},
 	"payments.api.payment_settings": {"get_overview"},
 	"payments.api.payrexx_setup": {"get_current_setup", "test_connection", "get_status"},
+	"payments.api.stripe_setup": {"get_status"},
 	"payments.api.terminal": {"list_stripe_locations", "list_stripe_readers"},
 	"payments.api.terminal_receipt": {"preview_text", "preview_receipt"},
 	"payments.api.terminals": {"wallee_terminals"},
@@ -105,6 +107,7 @@ POST_ONLY = {
 		"link_terminal",
 		"save_webhook_key",
 	},
+	"payments.api.stripe_setup": {"connect", "setup_webhook"},
 	"payments.api.terminal": {
 		"create_stripe_location",
 		"ensure_stripe_webhook",

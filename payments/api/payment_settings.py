@@ -107,13 +107,19 @@ def _providers() -> list[dict[str, Any]]:
 			}
 		)
 	if _stripe_accounts():
+		from payments.api import stripe_setup
+
+		status = stripe_setup.get_status()
+		connected = (status["provider"] or {}).get("connected")
 		out.append(
 			{
 				"key": "stripe",
 				"label": "Stripe",
-				"mode": "live",
-				"note": _("Card on the shop"),
-				"route": "/app/payment-gateway-account",
+				"mode": status["mode"],
+				"note": _("Card on the shop, and down payments of appointments")
+				if connected
+				else _("Card on the shop. For down payments, open its page and Connect"),
+				"route": "/app/stripe-setup-wizard",
 			}
 		)
 	if _twint_direct_account():

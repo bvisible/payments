@@ -64,6 +64,20 @@ _EVENT_TO_STATUS: dict[str, str] = {
 	"charge.refunded": "refunded",
 }
 
+# //// Neoffice — Stripe PaymentIntent status → ours. It stood in the Tap to Pay driver, the first one that read a payment
+# //// back; the online driver and a cancellation refused by Stripe read it too.
+_PI_STATUS_TO_FSM: dict[str, str] = {
+	"succeeded": "succeeded",
+	"canceled": "canceled",
+	"processing": "processing",
+	# Waiting for whoever pays: the card has not been presented, or not confirmed.
+	"requires_payment_method": "requires_action",
+	"requires_confirmation": "requires_action",
+	"requires_action": "requires_action",
+	# A card authorised on a reader and not captured yet.
+	"requires_capture": "processing",
+}
+
 # Events worth recording but that don't drive the FSM by themselves.
 _EVENT_PASSTHROUGH: set[str] = {
 	"terminal.reader.action_succeeded",  # auth ok reader-side, capture step will follow
@@ -72,6 +86,11 @@ _EVENT_PASSTHROUGH: set[str] = {
 	"payment_intent.requires_action",
 	"charge.succeeded",
 }
+
+
+def _is_online(payment_intent: dict) -> bool:
+	"""A payment opened by `web_driver.py`, whichever driver of the account reads its event."""
+	return (payment_intent.get("metadata") or {}).get("channel") == "stripe_web"
 
 
 class StripeTerminalChannel(PaymentChannelBase):
@@ -91,7 +110,7 @@ class StripeTerminalDriver(PaymentDriverBase):
 	code = "stripe.terminal"
 
 	@classmethod
-	def from_docs(cls, provider_doc, channel_doc, binding_doc):  # noqa: ANN001
+	def from_docs(cls, provider_doc, channel_doc, binding_doc):
 		provider = StripeProvider(provider_doc)
 		channel = StripeTerminalChannel()
 		return cls(provider, channel, settings_doc=binding_doc)
@@ -147,7 +166,6 @@ class StripeTerminalDriver(PaymentDriverBase):
 		# of the body. Stripe rejects 'same key + different body' with HTTP 400;
 		# hashing the body ensures network retries (same body) hit the 24h cache
 		# whereas an intentional re-run with different metadata gets a fresh key.
-		import hashlib
 
 		body_seed = json.dumps(
 			{
@@ -269,9 +287,11 @@ class StripeTerminalDriver(PaymentDriverBase):
 		try:
 			self._stripe.PaymentIntent.cancel(provider_intent_id, api_key=self._api_key)
 		except self._stripe.error.StripeError as exc:
-			# Already canceled is fine.
+			# //// Neoffice — « unexpected state » was read as « canceled already ». A payment that has just gone through answers
+			# //// the same: the intent ended `canceled`, a final state, its webhook was refused, and the money taken was booked
+			# //// nowhere. Stripe is asked what the payment is.
 			if getattr(exc, "code", None) == "payment_intent_unexpected_state":
-				return DriverResponse(status="canceled", provider_intent_id=provider_intent_id)
+				return self.get_status(provider_intent_id)
 			return DriverResponse(
 				status="failed",
 				provider_intent_id=provider_intent_id,
@@ -279,6 +299,32 @@ class StripeTerminalDriver(PaymentDriverBase):
 				error_message=str(exc),
 			)
 		return DriverResponse(status="canceled", provider_intent_id=provider_intent_id)
+
+	@staticmethod
+	def _fsm_status(pi) -> str:
+		return _PI_STATUS_TO_FSM.get(str(pi.status or ""), "processing")
+
+	# //// Neoffice — moved here from the Tap to Pay driver, unchanged: every Stripe payment is read the same way.
+	def get_status(self, provider_intent_id: str, **_kwargs: Any) -> DriverResponse:
+		"""Read the PaymentIntent back — the poll under the webhook. An answer with no ``raw`` is a payment that could not be read."""
+		try:
+			pi = self._stripe.PaymentIntent.retrieve(provider_intent_id, api_key=self._api_key)
+		except self._stripe.error.StripeError as exc:
+			return DriverResponse(
+				status="processing",
+				provider_intent_id=provider_intent_id,
+				error_code=getattr(exc, "code", "stripe_error") or "stripe_error",
+				error_message=str(exc),
+			)
+		error = pi.get("last_payment_error") if hasattr(pi, "get") else None
+		return DriverResponse(
+			status=self._fsm_status(pi),
+			provider_intent_id=pi.id,
+			client_secret=pi.client_secret,
+			error_code=(error or {}).get("code") if error else None,
+			error_message=(error or {}).get("message") if error else None,
+			raw=pi.to_dict() if hasattr(pi, "to_dict") else dict(pi),
+		)
 
 	def refund(self, provider_intent_id: str, amount: int | None = None, already: int = 0) -> DriverResponse:
 		"""Refund the PaymentIntent (online — Suisse Visa/MC/Amex, no card-present)."""
@@ -298,6 +344,14 @@ class StripeTerminalDriver(PaymentDriverBase):
 				error_code=getattr(exc, "code", "stripe_error") or "stripe_error",
 				error_message=str(exc),
 				raw={"exception": repr(exc)},
+			)
+		# //// Neoffice — Stripe can answer with a refund it has already given up; `pending` is on its way (TWINT)
+		if str(getattr(refund, "status", "")) in ("failed", "canceled"):
+			return DriverResponse(
+				status="failed",
+				provider_intent_id=provider_intent_id,
+				error_code=str(getattr(refund, "failure_reason", None) or "refund_failed"),
+				error_message="Stripe did not make the refund",
 			)
 		return DriverResponse(
 			status="refunded",
@@ -394,7 +448,7 @@ class StripeTerminalDriver(PaymentDriverBase):
 		return self._map_event(json.loads(payload.decode("utf-8")))
 
 	# //// Neoffice — the rest of the old handle_webhook, moved and unchanged.
-	def _map_event(self, event) -> WebhookResult:  # noqa: ANN001
+	def _map_event(self, event) -> WebhookResult:
 		"""Map a Stripe event to an FSM transition and to its Payment Intent."""
 		event_id = event["id"]
 		event_type = event["type"]
@@ -412,6 +466,10 @@ class StripeTerminalDriver(PaymentDriverBase):
 		#    way to map a terminal.reader.action_failed event back to its PI.
 		obj = event.get("data", {}).get("object", {}) or {}
 		frappe_intent_name = (obj.get("metadata") or {}).get("frappe_intent_name")
+		# //// Neoffice — on our page a refused card ends nothing: Stripe says why in its own fields, and she types another one.
+		# //// `failed` would tell the booking that the payment is over while the page can still take it.
+		if event_type == "payment_intent.payment_failed" and _is_online(obj):
+			target_status = None
 
 		if not frappe_intent_name and event_type.startswith("terminal.reader."):
 			action = obj.get("action") or {}

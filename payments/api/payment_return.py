@@ -12,7 +12,7 @@ from frappe import _
 from frappe.rate_limiter import rate_limit
 
 #: The channels whose return pages hold the intent's token (see ``intent_access``): the file is open to each of them.
-_WEB_CHANNELS = ("wallee_web", "payrexx_web")
+_WEB_CHANNELS = ("wallee_web", "payrexx_web", "stripe_web")
 
 
 @frappe.whitelist(allow_guest=True)

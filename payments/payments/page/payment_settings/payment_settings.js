@@ -219,6 +219,12 @@ class PaymentSettings {
 			)
 			.join("");
 
+		const connected = new Set((data.providers || []).map((p) => p.key));
+		const others = Object.entries({ payrexx: "Payrexx", wallee: "Wallee", stripe: "Stripe" })
+			.filter(([key]) => !connected.has(key))
+			.map(([key, label]) => `<a href="/app/${key}-setup-wizard" style="font-weight:700">${label}</a>`)
+			.join(" · ");
+
 		const labels = { card: __("Card (Visa, Mastercard)"), twint: "TWINT" };
 		const rows = ["card", "twint"]
 			.map((method) => {
@@ -247,8 +253,8 @@ class PaymentSettings {
 		this.$body.html(`
 			<div class="ps-hero"><div><h2>${esc(__("Payments"))}</h2>
 				<p>${esc(__("Who takes what, at the till and on your shop. A few clicks, and it is changed."))}</p></div></div>
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${providers ||
-				`<div class="ps-note">${esc(__("No payment provider connected yet."))} <a href="/app/payrexx-setup-wizard">Payrexx</a> · <a href="/app/wallee-setup-wizard">Wallee</a></div>`}</div>
+			${providers && `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">${providers}</div>`}
+			${others && `<div class="ps-note">${esc(providers ? __("Connect another provider:") : __("No payment provider connected yet."))} ${others}</div>`}
 			<div class="ps-card">
 				<div class="ps-head"><h3>${esc(__("Who takes what"))}</h3></div>
 				<div class="ps-row" style="grid-template-columns:220px minmax(0,1fr) minmax(0,1fr);border-top:0;color:var(--text-muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em">

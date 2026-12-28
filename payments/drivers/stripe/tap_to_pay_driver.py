@@ -45,19 +45,6 @@ from payments.drivers.stripe.terminal_driver import StripeTerminalDriver
 
 CHANNEL = "stripe_tap_to_pay"
 
-# Stripe PaymentIntent statuses → Payment Intent FSM statuses.
-_PI_STATUS_TO_FSM: dict[str, str] = {
-	"succeeded": "succeeded",
-	"canceled": "canceled",
-	"processing": "processing",
-	# Waiting on the phone: the card has not been presented, or not confirmed.
-	"requires_payment_method": "requires_action",
-	"requires_confirmation": "requires_action",
-	"requires_action": "requires_action",
-	# Only reachable with manual capture; kept so an odd intent is not mislabelled.
-	"requires_capture": "processing",
-}
-
 
 class StripeTapToPayChannel(PaymentChannelBase):
 	code = CHANNEL
@@ -80,7 +67,7 @@ class StripeTapToPayDriver(StripeTerminalDriver):
 	code = "stripe.tap_to_pay"
 
 	@classmethod
-	def from_docs(cls, provider_doc, channel_doc, binding_doc):  # noqa: ANN001
+	def from_docs(cls, provider_doc, channel_doc, binding_doc):
 		return cls(StripeProvider(provider_doc), StripeTapToPayChannel(), settings_doc=binding_doc)
 
 	# ------------------------------------------------------------------------
@@ -162,26 +149,3 @@ class StripeTapToPayDriver(StripeTerminalDriver):
 	def confirm_intent(self, provider_intent_id: str, **kwargs: Any) -> DriverResponse:
 		"""Not applicable — the phone confirms. Answered as a status read."""
 		return self.get_status(provider_intent_id)
-
-	def get_status(self, provider_intent_id: str) -> DriverResponse:
-		"""Read the PaymentIntent back — the poll under the webhook."""
-		try:
-			pi = self._stripe.PaymentIntent.retrieve(provider_intent_id, api_key=self._api_key)
-		except self._stripe.error.StripeError as exc:
-			return DriverResponse(
-				status="processing",
-				provider_intent_id=provider_intent_id,
-				error_code=getattr(exc, "code", "stripe_error") or "stripe_error",
-				error_message=str(exc),
-			)
-		raw_status = str(pi.status or "")
-		target = _PI_STATUS_TO_FSM.get(raw_status, "processing")
-		error = pi.get("last_payment_error") if hasattr(pi, "get") else None
-		return DriverResponse(
-			status=target,
-			provider_intent_id=pi.id,
-			client_secret=pi.client_secret,
-			error_code=(error or {}).get("code") if error else None,
-			error_message=(error or {}).get("message") if error else None,
-			raw=pi.to_dict() if hasattr(pi, "to_dict") else dict(pi),
-		)
