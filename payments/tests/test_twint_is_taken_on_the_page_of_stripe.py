@@ -91,6 +91,7 @@ class _AHouse(_StripeOnlineCase):
 		frappe.db.set_value(BINDING, {"channel": f"{kind}_web"}, "enabled", 0)
 		if on:
 			self.ensure(kind)
+			frappe.db.set_value(BINDING, {"provider": f"_t_{kind}_web"}, "enabled", 1)
 
 	def ensure(self, kind: str) -> None:
 		driver = f"payments.drivers.{kind}.web_driver.{kind.capitalize()}WebDriver"
@@ -269,6 +270,17 @@ class TestTheMerchantChooses(_AHouse):
 		self.assertEqual(self.twint_of(self.choose("twint", "stripe")), "stripe")
 		self.assertEqual(self.asked(), ["card", "twint"])
 		self.assertIsNone(frappe.db.get_value(BINDING, {"provider": PROVIDER}, "config_json"))
+
+	def test_her_choice_counts_where_another_way_stays_in_the_shop(self):
+		"""The tile « Payrexx » of an older shop shows every means and the settings do not manage it: « Stripe » was saved for TWINT, and
+		read « None » again."""
+		self.works("payrexx")
+		self.shows(self.tile, self.way("Payrexx"))
+		self.assertEqual(self.asked(), ["card"], "nothing chosen: one TWINT, never two")
+		self.assertEqual(self.twint_of(self.choose("twint", "stripe")), "stripe")
+		self.assertEqual(self.asked(), ["card", "twint"])
+		self.assertEqual(self.twint_of(self.choose("twint", "none")), "none")
+		self.assertEqual(self.asked(), ["card"])
 
 	def test_it_cannot_be_chosen_where_the_account_has_it_off(self):
 		self.stripe.twint = False

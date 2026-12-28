@@ -445,7 +445,7 @@ def _choose_twint_by_stripe(options: list[dict[str, Any]], chosen: str) -> None:
 	if not provider:
 		return
 	if chosen == "stripe":
-		twint.choose(provider, True)
+		twint.choose(provider, True, shop_company())
 	elif chosen == "none" or twint.METHOD in twint.named_methods(provider):
 		twint.choose(provider, False)
 
