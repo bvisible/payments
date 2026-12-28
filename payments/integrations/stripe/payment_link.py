@@ -110,6 +110,18 @@ def left_to_pay(request) -> float:
 		raise NothingToPay(_("This payment request is closed."))
 	if request.status == "Paid":
 		raise NothingToPay(_("This has already been paid."))
+	if request.docstatus == 0 and frappe.db.get_value(
+		request.reference_doctype, request.reference_name, "docstatus"
+	):
+		# A cart's request is a draft as long as its cart is one: the order was made without this payment
+		of_the_order = {
+			"reference_doctype": request.reference_doctype,
+			"reference_name": request.reference_name,
+			"status": "Paid",
+		}
+		if frappe.db.exists(REQUEST, of_the_order):
+			raise NothingToPay(_("This has already been paid."))
+		raise NothingToPay(_("This payment request is closed."))
 	asked = flt(request.grand_total)
 	if request.status == "Partially Paid":
 		# In the currency of the customer's account; a request written by hand has none, and ERPNext keeps the request's own
@@ -148,6 +160,17 @@ def is_closed(request: str, amount: int, currency: str) -> bool:
 		return not is_what_is_left(frappe.get_doc(REQUEST, request), amount, currency)
 	except NothingToPay:
 		return True
+
+
+def nothing_to_pay(intent) -> str | None:
+	"""Why the request of a payment left behind asks nothing any more, for whoever comes back to it; None while it asks something."""
+	if intent.reference_doctype != REQUEST or not frappe.db.exists(REQUEST, intent.reference_name):
+		return None
+	try:
+		left_to_pay(frappe.get_doc(REQUEST, intent.reference_name))
+	except NothingToPay as why:
+		return str(why)
+	return None
 
 
 def open_payment_of(request, amount: float, **more) -> str:

@@ -21,7 +21,7 @@ from frappe.utils import flt
 
 from payments.api import stripe_setup
 from payments.integrations.stripe import api as shop_api
-from payments.integrations.stripe import payment_link, web_page
+from payments.integrations.stripe import conclusion, payment_link, web_page
 from payments.integrations.stripe.payment_link import link_of
 from payments.patches.v15_20 import pay_stripe_links_on_our_page
 from payments.templates.pages import stripe_checkout
@@ -108,6 +108,21 @@ class _ALinkCase(_StripeOnlineCase):
 			request.submit()
 		frappe.db.commit()
 		return request
+
+	def an_order(self):
+		"""An order of 100 of the same customer, submitted."""
+		with as_role("sales_manager"):
+			order = frappe.get_doc(
+				{
+					"doctype": "Sales Order",
+					"company": self.invoice.company,
+					"customer": self.invoice.customer,
+					"delivery_date": frappe.utils.nowdate(),
+					"items": [{"item_code": self.invoice.items[0].item_code, "qty": 1, "rate": 100}],
+				}
+			).insert()
+			order.submit()
+		return order
 
 	def the_office_books(self, request, amount: float) -> None:
 		"""A part of the same request received another way, at the counter or by a transfer."""
@@ -261,8 +276,10 @@ class TestTheLinkOfARequest(_ALinkCase):
 		self.assertEqual(self.open(link_of(request.name))["text"], "This payment request is closed.")
 		self.assertEqual(self.visit("pay", payment.name), "/stripe/success")
 		self.assertEqual(self.at_stripe(payment.name).status, "requires_payment_method")
-		self.assertEqual(self.visit("success", payment.name).view["kind"], "canceled")
+		self.visit("success", payment.name)
 		self.assertEqual(self.at_stripe(payment.name).status, "canceled")
+		view = self.visit("success", payment.name).view
+		self.assertEqual(view["text"], "This payment request is closed.", "she is not asked to pay again")
 
 	def test_the_page_opened_before_a_part_was_received_takes_no_card(self):
 		"""It would charge 100 where 60 are left, and 60 would be booked: the rest was on nobody's account."""
@@ -284,18 +301,7 @@ class TestTheLinkOfARequest(_ALinkCase):
 		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
 		request = self.a_request()
-		row = self.invoice.items[0]
-		with as_role("sales_manager"):
-			order = frappe.get_doc(
-				{
-					"doctype": "Sales Order",
-					"company": self.invoice.company,
-					"customer": self.invoice.customer,
-					"delivery_date": frappe.utils.nowdate(),
-					"items": [{"item_code": row.item_code, "qty": 1, "rate": 100}],
-				}
-			).insert()
-			order.submit()
+		order = self.an_order()
 		asked = {
 			"reference_doctype": "Sales Order",
 			"reference_name": order.name,
@@ -525,8 +531,11 @@ class TestTheShopsCart(_ALinkCase):
 
 		def handle_payment_success(payment_request_id):
 			self.told.append((payment_request_id, frappe.session.user))
+			if self.shop_says["status"] == "success":
+				frappe.db.set_value("Payment Request", payment_request_id, "status", self.leaves_it)
 			return self.shop_says
 
+		self.leaves_it = "Paid"
 		self.shop_says = {"status": "success", "redirect_to": "/thank-you?sales_order=SO-1"}
 		self.enterContext(patch.object(shop_api, "_is_a_carts", return_value=True))
 		self.enterContext(
@@ -588,6 +597,43 @@ class TestTheShopsCart(_ALinkCase):
 		web_page.read_open_payments()
 		self.assertEqual(self.told, [request.name], "told once, tried no more")
 		self.assertEqual(frappe.db.get_value("Payment Request", request.name, "status"), "Partially Paid")
+
+	def test_a_tab_left_open_takes_no_card_once_the_cart_was_paid_in_another(self):
+		"""Found on screen on 2026-12-28: the order made and paid, the page of an earlier click still asked CHF 26.90."""
+		request = self.a_cart()
+		self.pressed(request)
+		(payment,) = self.payments_of(request)
+		# What the shop does with the other requests of a cart when its order is made (`pending_order.move_request_to`)
+		followed = {
+			"docstatus": 0,
+			"status": "Draft",
+			"reference_doctype": "Sales Order",
+			"reference_name": self.an_order().name,
+		}
+		frappe.db.set_value("Payment Request", request.name, followed)
+		other = frappe.copy_doc(frappe.get_doc("Payment Request", request.name))
+		other.flags.ignore_validate = other.flags.ignore_links = True
+		other.insert(ignore_permissions=True)
+		other.db_set({"status": "Paid", "docstatus": 1})
+		frappe.db.commit()
+		self.assertEqual(self.visit("pay", payment.name), "/stripe/success")
+		view = self.visit("success", payment.name).view
+		self.assertEqual(self.at_stripe(payment.name).status, "canceled")
+		self.assertEqual(view["text"], "This has already been paid.", "nor asked to pay again")
+
+	def test_a_cart_paid_twice_at_once_is_said_to_the_office(self):
+		"""The shop answers « already processed » and books nothing: the second payment was thanked for, and kept in silence."""
+		request = self.a_cart()
+		self.pressed(request)
+		(payment,) = self.payments_of(request)
+		self.at_stripe(payment.name).status = "succeeded"
+		self.leaves_it = "Draft"
+		with patch.object(conclusion, "_tell_the_office") as told:
+			view = self.visit("success", payment.name).view
+			web_page.read_open_payments()
+		self.assertEqual((view["kind"], view["detail"]), ("error", "This has already been paid."))
+		self.assertEqual(told.call_count, 1)
+		self.assertEqual(len(self.told), 1, "told once, tried no more")
 
 	def test_a_request_that_is_no_carts_is_paid_by_its_link(self):
 		"""Opened as a cart, the payment of an invoice was handed to the shop, which had no order to make: booked nowhere."""

@@ -25,6 +25,8 @@ from payments.utils.all_or_nothing import all_or_nothing
 _BOOKED_ELSEWHERE = ("Sales Invoice", "POS Invoice", "Gateway Payment Request")
 #: Past a day, a payment nothing could conclude is somebody's decision, not a job's (the rule of the other gateways).
 _TRIED_FOR_HOURS = 24
+#: What a request reads when the shop took no money for it.
+_UNPAID = ("Draft", "Requested", "Initiated", "Failed")
 #: Where a payment keeps why it is somebody's decision already: a key of its metadata.
 _LEFT = "left_to_the_office"
 
@@ -95,6 +97,9 @@ def _place_the_order(intent) -> str | None:
 			# The cart changed since: the shop has said so on the request, and keeps it (`pending_order.keep_unmatched`)
 			raise LeftToTheOffice(answer.get("message"))
 		raise frappe.ValidationError(answer.get("message"))
+	if frappe.db.get_value(REQUEST, intent.reference_name, "status") in _UNPAID:
+		# Two payments of one cart, in two tabs: the order is the other's, and the shop books nothing for this one
+		raise LeftToTheOffice(_("This has already been paid."))
 	return answer.get("redirect_to")
 
 
