@@ -222,7 +222,7 @@ def _words(
 				"foot": _("Something in the way? Reply to the confirmation email.")
 				if hire
 				else _(
-					"Something in the way? Reply to the confirmation email: the salon moves or cancels your appointment."
+					"Something in the way? Reply to the confirmation email: we will move or cancel your appointment."
 				),
 			}
 		else:
@@ -328,13 +328,11 @@ def _words(
 			},
 			{
 				"lead": _("Nothing after ten minutes?"),
-				"text": _(
-					"Write to us with the time of the payment: we will find your payment and your appointment."
-				),
+				"text": _("Write to us with the time of the payment: we will find it."),
 			},
 			{
 				"lead": _("Did you not pay?"),
-				"text": _("Nothing has been charged. Start your booking again."),
+				"text": _("Nothing has been charged. Start your order or your booking again."),
 			},
 		],
 		"primary": write,

@@ -48,9 +48,11 @@ NOT_IN_HUNDREDTHS = frozenset(
 
 def _key(intent_name: str, body: dict[str, Any]) -> str:
 	"""The key under which Stripe answers the same request twice with one payment. It holds this site too: two sites on one
-	Stripe account number their payments alike, and the second would be handed the payment of the first."""
+	Stripe account number their payments alike, and the second would be handed the payment of the first. And the moment of this
+	payment: a server put back to its state of the morning gives the numbers of the day a second time."""
 	here = [frappe.utils.get_url(), frappe.local.site, frappe.conf.db_name]
-	digest = hashlib.sha256(json.dumps([here, body], sort_keys=True).encode()).hexdigest()[:16]
+	born = str(frappe.db.get_value("Payment Intent", intent_name, "creation"))
+	digest = hashlib.sha256(json.dumps([here, born, body], sort_keys=True).encode()).hexdigest()[:16]
 	return f"pi_web_{intent_name}_{digest}"
 
 

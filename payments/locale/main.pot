@@ -2324,7 +2324,7 @@ msgid "Nothing after ten minutes?"
 msgstr ""
 
 #: payments/utils/payment_return.py:295
-msgid "Nothing has been charged. Start your booking again."
+msgid "Nothing has been charged. Start your order or your booking again."
 msgstr ""
 
 #: payments/api/payment_return.py:39
@@ -3621,7 +3621,7 @@ msgid "Some information is missing"
 msgstr ""
 
 #: payments/utils/payment_return.py:188
-msgid "Something in the way? Reply to the confirmation email: the salon moves or cancels your appointment."
+msgid "Something in the way? Reply to the confirmation email: we will move or cancel your appointment."
 msgstr ""
 
 #: payments/payment_gateways/doctype/paypal_settings/paypal_settings.py:325
@@ -4769,7 +4769,7 @@ msgid "Write to us"
 msgstr ""
 
 #: payments/utils/payment_return.py:290
-msgid "Write to us with the time of the payment: we will find your payment and your appointment."
+msgid "Write to us with the time of the payment: we will find it."
 msgstr ""
 
 #: payments/utils/payment_return.py:208 payments/utils/payment_return.py:216
