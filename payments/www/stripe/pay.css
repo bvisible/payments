@@ -1,0 +1,23 @@
+/* //// Neoffice — added file (no upstream equivalent). What /stripe/pay adds to the sheet of /stripe_checkout. */
+.npay-hold {
+	margin: 0;
+	font-size: 0.9rem;
+}
+
+.npay-hold b {
+	color: var(--nb-ink, #141414);
+	font-variant-numeric: tabular-nums;
+}
+
+/* The height of Stripe's fields, so that the button does not jump when they are drawn */
+.npay-element {
+	min-height: 13rem;
+}
+
+.npay-back {
+	align-self: center;
+	padding: 0.75rem 1rem;
+	font-size: 0.9rem;
+	color: var(--nb-muted, #6b6156);
+	text-decoration: underline;
+}

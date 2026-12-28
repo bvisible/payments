@@ -119,6 +119,25 @@ class WebhookResult:
 	payload_excerpt: str = ""
 
 
+# //// Neoffice — a card kept with its owner's agreement (payments/api/kept_cards.py)
+@dataclass
+class KeptMethod:
+	"""A card a provider keeps for us: what charges it again, and what names it on a screen. Never its number."""
+
+	status: str
+	"""``asked`` (nothing was given yet), ``kept``, ``removed``, or ``unknown`` when the provider did not answer."""
+
+	reference: str | None = None
+	"""The provider's own reference of the agreement (``seti_xxx``)."""
+
+	customer_id: str | None = None
+	method_id: str | None = None
+	brand: str | None = None
+	last4: str | None = None
+	expiry_month: int | None = None
+	expiry_year: int | None = None
+
+
 class PaymentProviderBase(ABC):
 	"""Provider-level interface.
 
@@ -225,3 +244,36 @@ class PaymentDriverBase(ABC):
 	def read_refund(self, provider_intent_id: str, amount: int, already: int = 0) -> str | None:
 		"""``refunded``, ``processing``, ``none`` (the provider sent nothing back), or None when it cannot say."""
 		return None
+
+	# //// Neoffice — keep a card, charge it later, forget it (payments/api/kept_cards.py). A driver that does it says so; the
+	# //// others are « not supported », and nothing offers it. A charge is in two steps so that no answer can be lost for good:
+	# //// `open_charge` takes no money and gives the payment's reference, which is written down; `confirm_charge` takes the money
+	# //// of THAT payment, and asking it again can only find it paid.
+	keeps_cards: bool = False
+
+	def ask_for_card(self, name: str) -> KeptMethod:
+		"""Open the agreement ``name`` at the provider. Nothing is charged."""
+		raise NotImplementedError(f"{self.code} does not keep cards")
+
+	def read_kept_card(self, reference: str) -> KeptMethod:
+		"""What came of this agreement: the card given, or none yet."""
+		raise NotImplementedError(f"{self.code} does not keep cards")
+
+	def open_charge(self, request: IntentRequest, card: KeptMethod) -> DriverResponse:
+		"""Open the payment of a kept card without taking anything. Raises what the provider raises."""
+		raise NotImplementedError(f"{self.code} does not keep cards")
+
+	def confirm_charge(self, provider_intent_id: str, card: KeptMethod) -> DriverResponse:
+		"""Take the money, its owner absent.
+
+		``succeeded``; ``requires_action`` when the provider refused, nothing taken, its reason in ``error_code``;
+		``processing`` with ``error_code`` ``no_answer`` when nobody knows."""
+		raise NotImplementedError(f"{self.code} does not keep cards")
+
+	def page_to_pay(self, intent_name: str) -> str | None:
+		"""Our page where the card's owner can pay a refused charge herself; None when there is none."""
+		return None
+
+	def forget_card(self, card: KeptMethod) -> None:
+		"""Have the provider forget the card. One it has forgotten already is not an error; raises when it cannot be done."""
+		raise NotImplementedError(f"{self.code} does not keep cards")

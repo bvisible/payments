@@ -13,7 +13,7 @@ How each provider proves a delivery:
   of the provider or of its binding, read by the Stripe SDK with its time tolerance.
 - **Wallee**: ``X-Signature``, an HMAC-SHA256 of the raw body under ``Wallee Settings.webhook_secret``.
 - **Payrexx**: ``X-Webhook-Signature``, an HMAC-SHA256 of the raw body under ``webhook_signing_key``.
-- **TWINT** pushes nothing: the poller asks the bridge. The Stripe web driver is a stub with no webhook.
+- **TWINT** pushes nothing: the poller asks the bridge.
 
 No secret, no proof: a provider that holds none refuses every delivery. The worker that applies a stored
 delivery does not check again, since it has no headers to check: what stands between a request and that
@@ -59,7 +59,7 @@ def provider_of(driver) -> str:  # noqa: ANN001
 def webhook_drivers(driver_class_like: str, provider: str | None = None) -> list:
 	"""A driver per enabled binding of the enabled providers of one PSP, the provider saved last first.
 
-	Only the drivers that can read a webhook: the Stripe web stub raises NotImplementedError on it.
+	Only the drivers that can read a webhook.
 	"""
 	from payments.drivers.registry import DriverResolutionError, resolve_driver
 

@@ -163,9 +163,19 @@ def ensure_stripe_webhook(provider: str | None = None) -> dict[str, Any]:
 	stripe_provider, provider_doc = _resolve_stripe_provider(provider)
 	target_url = f"{get_url()}/api/method/payments.api.webhook_stripe.handle"
 
+	try:
+		creds = _json.loads(provider_doc.credentials_json or "{}")
+	except (ValueError, TypeError):
+		creds = {}
+
 	# 1) Look for an existing endpoint pointing at our URL.
 	for ep in stripe.WebhookEndpoint.list(api_key=stripe_provider.secret_key, limit=100).data:
 		if ep.url == target_url:
+			# //// Neoffice — Stripe tells the secret of an endpoint once, when it is made. One whose secret this provider does
+			# //// not hold was « already present »: every event was then refused for its signature. It is made again.
+			if not creds.get("webhook_secret") or creds.get("webhook_endpoint", ep.id) != ep.id:
+				stripe.WebhookEndpoint.delete(ep.id, api_key=stripe_provider.secret_key)
+				continue
 			return {
 				"skipped": True,
 				"endpoint_id": ep.id,
@@ -196,11 +206,8 @@ def ensure_stripe_webhook(provider: str | None = None) -> dict[str, Any]:
 	# 3) Persist signing secret in Payment Provider.credentials_json so the
 	#    webhook driver can verify signatures. The secret is returned ONLY at
 	#    creation time — we can never read it back from Stripe later.
-	try:
-		creds = _json.loads(provider_doc.credentials_json or "{}")
-	except (ValueError, TypeError):
-		creds = {}
 	creds["webhook_secret"] = created.secret
+	creds["webhook_endpoint"] = created.id
 	provider_doc.credentials_json = _json.dumps(creds)
 	provider_doc.save(ignore_permissions=True)
 	frappe.db.commit()

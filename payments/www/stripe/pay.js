@@ -1,0 +1,93 @@
+//// Neoffice — added file (no upstream equivalent). The card, in Stripe's own fields: what is typed goes from this browser to
+//// Stripe. The page learns only whether it went through, and the return page asks Stripe again on the server.
+(function () {
+	const hold = document.getElementById("npay-hold");
+	if (hold) {
+		const until = Date.now() + Number(hold.dataset.seconds) * 1000;
+		const two = (n) => String(n).padStart(2, "0");
+		const draw = () => {
+			const left = Math.max(0, Math.round((until - Date.now()) / 1000));
+			hold.textContent = `${two(Math.floor(left / 60))}:${two(left % 60)}`;
+			// At zero the time is given back: the page is asked again, and says so
+			if (!left) window.location.reload();
+			else setTimeout(draw, 1000);
+		};
+		draw();
+	}
+
+	const form = document.getElementById("npay-form");
+	if (!form) return;
+	const settings = JSON.parse(form.dataset.stripe);
+	const button = document.getElementById("npay-submit");
+	const error = document.getElementById("npay-error");
+	const label = button.textContent;
+
+	const say = (text) => {
+		error.textContent = text || "";
+		error.hidden = !text;
+	};
+	const set_busy = (busy) => {
+		button.disabled = busy;
+		button.textContent = busy ? settings.messages.paying : label;
+	};
+	if (!window.Stripe) return say(settings.messages.unreachable);
+
+	// The fields are drawn by Stripe in its own frame, which no sheet of ours reaches: it takes the colours of the page from here
+	const page = getComputedStyle(document.querySelector(".npay"));
+	const token = (name, fallback) => page.getPropertyValue(name).trim() || fallback;
+	const ink = token("--nb-ink", "#141414");
+	const sand = token("--nb-sand", "#e8ddd0");
+	const muted = token("--nb-muted", "#6b6156");
+	const stripe = window.Stripe(settings.publishable_key);
+	const elements = stripe.elements({
+		clientSecret: settings.client_secret,
+		locale: settings.locale,
+		appearance: {
+			theme: "stripe",
+			variables: {
+				colorPrimary: ink,
+				colorText: ink,
+				colorTextSecondary: muted,
+				colorDanger: token("--nb-danger", "#c2410c"),
+				colorBackground: "#ffffff",
+				fontFamily: "Karla, system-ui, -apple-system, 'Segoe UI', sans-serif",
+				fontSizeBase: "16px",
+				borderRadius: token("--nb-radius-sm", "10px"),
+			},
+			rules: {
+				".Input": { border: `1px solid ${sand}`, boxShadow: "none" },
+				".Input:focus": { border: `1px solid ${ink}`, boxShadow: "none" },
+				".Label": { color: muted, fontWeight: "600" },
+			},
+		},
+	});
+	const fields = elements.create("payment", { layout: "tabs", wallets: { link: "never" } });
+	fields.on("ready", () => set_busy(false));
+	fields.on("loaderror", () => say(settings.messages.unreachable));
+	fields.on("change", () => say(""));
+	fields.mount("#npay-element");
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (button.disabled) return;
+		say("");
+		set_busy(true);
+		let answer;
+		try {
+			answer = await stripe.confirmPayment({
+				elements,
+				confirmParams: { return_url: settings.return_url },
+				redirect: "if_required",
+			});
+		} catch (e) {
+			answer = { error: {} };
+		}
+		const paid = (answer.paymentIntent || (answer.error || {}).payment_intent || {}).status;
+		if (!answer.error || ["succeeded", "processing", "canceled"].includes(paid)) {
+			window.location.href = settings.return_url;
+			return;
+		}
+		say(answer.error.message || settings.messages.failed);
+		set_busy(false);
+	});
+})();

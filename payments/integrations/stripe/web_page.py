@@ -1,0 +1,135 @@
+# //// Neoffice — added file (no upstream equivalent). What the two pages of Stripe's online payment share (www/stripe/pay.py
+# //// and success.py), and the sweep under the webhook. The driver (drivers/stripe/web_driver.py) speaks to Stripe; here is
+# //// who may open which payment, and what its answer does to the Payment Intent.
+# Copyright (c) 2026, Neoffice and contributors
+# License: MIT. See LICENSE
+"""The pages of a payment by Stripe: their address, who may open them, and reading the payment again."""
+
+from __future__ import annotations
+
+from urllib.parse import urlencode
+
+import frappe
+
+from payments.drivers.stripe.web_driver import CHANNEL
+
+PAY_PAGE, RETURN_PAGE = "/stripe/pay", "/stripe/success"
+
+#: The least time between two reads of one payment by its return page, just under the page's own reload.
+_READ_GAP_SECONDS = 2
+#: A payment nobody finished is closed after this long: its page would take the money of a place given back long ago.
+_OPEN_FOR_HOURS = 24
+_OPEN = ("requires_action", "processing")
+
+
+def address(page: str, intent_name: str, **more) -> str:
+	"""The address of a page of this payment, with the token that opens it.
+
+	The payment is named ``intent``: Stripe adds its own ``payment_intent`` to the address it sends the customer back to."""
+	from payments.api.intent_access import web_access_token
+
+	query = {"intent": intent_name, "access_token": web_access_token(intent_name), **more}
+	return frappe.utils.get_url(f"{page}?{urlencode(query)}")
+
+
+def asked_for():
+	"""The Payment Intent the address names, or None: not one of these, or not this browser's (`intent_access`)."""
+	from payments.api.intent_access import require_web_access
+
+	try:
+		return require_web_access(
+			frappe.form_dict.get("intent"), frappe.form_dict.get("access_token"), CHANNEL, "read"
+		)
+	except frappe.PermissionError:
+		frappe.clear_messages()
+		return None
+
+
+def is_released(intent) -> bool:
+	"""What this payment was for is gone, or paid by another attempt: its page takes no more money."""
+	from payments.utils.payment_return import summary_of
+
+	summary = summary_of(intent) or {}
+	return bool(summary.get("cancelled") or summary.get("settled"))
+
+
+def read_again(intent, event_source: str) -> str | None:
+	"""Ask Stripe where this payment is and move the Payment Intent there; what Stripe says, None when it could not be read."""
+	from payments.drivers.registry import resolve_driver
+
+	answer = resolve_driver(intent.provider, intent.channel).get_status(intent.provider_intent_id)
+	if answer.error_code:
+		return None
+	if answer.status == "requires_action":
+		# Not paid. One that was being confirmed and came back refused is closed: while it is `processing`, the booking opens no
+		# other payment for the same place.
+		if intent.status == "processing":
+			from payments.api.intent import cancel_intent
+
+			return cancel_intent(intent.name, reason="refused_while_processing")["status"]
+		return answer.status
+	if answer.status != intent.status:
+		# Under lock: the webhook may be taking the same payment right now
+		locked = frappe.get_doc("Payment Intent", intent.name, for_update=True)
+		locked.transition_to(
+			answer.status,
+			event_source=event_source,
+			error_message=answer.error_message,
+			payload_excerpt=f"stripe {intent.provider_intent_id}",
+			ignore_invalid=True,
+		)
+	return answer.status
+
+
+def read_for_the_page(intent) -> str | None:
+	"""`read_again` for a page that reloads itself: Stripe is asked once every two seconds at most, and nothing breaks the page."""
+	key = f"stripe_return_read:{intent.name}"
+	if frappe.cache.get_value(key):
+		return None
+	frappe.cache.set_value(key, 1, expires_in_sec=_READ_GAP_SECONDS)
+	try:
+		said = read_again(intent, "redirect")
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error("Stripe: a payment could not be read by its return page", frappe.get_traceback())
+		said = None
+	intent.reload()
+	return said
+
+
+def read_open_payments() -> None:
+	"""Scheduler, every five minutes: the payments left open are read again, and those nobody finished in a day are closed.
+
+	The charge of a kept card is read too, and stays open: no place is held behind it, and its owner may still pay it herself."""
+	from payments.api.intent import cancel_intent
+	from payments.api.kept_cards import read_charge
+
+	now = frappe.utils.now_datetime()
+	for row in frappe.get_all(
+		"Payment Intent",
+		filters={
+			"channel": CHANNEL,
+			"status": ["in", _OPEN],
+			"provider_intent_id": ["is", "set"],
+			"creation": [">", frappe.utils.add_to_date(now, days=-7)],
+			"modified": ["<", frappe.utils.add_to_date(now, minutes=-5)],
+		},
+		fields=["name", "creation", "kept_card"],
+		order_by="creation desc",
+		limit_page_length=100,
+	):
+		try:
+			if row.kept_card:
+				read_charge(row.name)
+				continue
+			intent = frappe.get_doc("Payment Intent", row.name)
+			said = read_again(intent, "poll")
+			too_old = row.creation < frappe.utils.add_to_date(now, hours=-_OPEN_FOR_HOURS)
+			if said == "requires_action" and too_old:
+				cancel_intent(row.name, reason="left_unpaid")
+			frappe.db.commit()
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(
+				"Stripe: an open payment could not be read", f"{row.name}\n{frappe.get_traceback()}"
+			)

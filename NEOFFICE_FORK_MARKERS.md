@@ -126,6 +126,7 @@ fact table for every transaction whatever the PSP.
 | `payments/payments/doctype/webhook_event_log/webhook_event_log.json` | Webhook Event Log | webhook de-duplication and forensics: `event_id` (the natural key), `signature_valid`, `raw_payload`, `received_at`/`processed_at`; `retries`/`alerted_at`, the count and the report of the Stripe sweep (`webhook_common.retry_unfinished_events`, maintenance#2296 audit Q11) |
 | `payments/payments/doctype/customer_payment_link/customer_payment_link.json` | Customer Payment Link | ties an ERPNext Customer to its PSP-side customer id, so a returning shopper is recognised |
 | `payments/payments/doctype/payment_fee_rate/payment_fee_rate.json` | Payment Fee Rate | what the provider of a mode of payment keeps, by company, as the merchant's contract says: used to estimate the fee of a payment whose provider does not tell it (2026-12-23). Nothing is booked from it |
+| `payments/payments/doctype/kept_card/kept_card.json` | Kept Card | a card a customer agreed to have kept, charged later once for at most the amount she accepted: the provider's references, brand, four digits, expiry, the text with its version and date; `Payment Intent.kept_card` names it (2026-12-28) |
 
 All founded by `e32ecf5`, but the last (2026-05-13, *"Phase 1 — unified payment driver layer
 (Provider × Channel × Driver)"*).
@@ -259,3 +260,4 @@ bridge by tests whose data cannot carry a comment. All ours, none with an upstre
 
 - `payments/payments/page/payment_settings/payment_settings.json` — new Page doctype record (`payment-settings`, roles System Manager / Accounts Manager) for the « Payment settings » page — who takes what on the shop and at the till, in a few clicks (0704b05 "feat(payments): « Payment settings », who takes what on the shop and at the till, in a few clicks")
 - `payments/payments/page/wallee_setup_wizard/wallee_setup_wizard.json` — new Page doctype record (`wallee-setup-wizard`, roles System Manager / Accounts Manager) for the Wallee one-gesture setup page, mirroring the Payrexx wizard (cae6261 "feat(wallee): the same one-gesture setup page as Payrexx, and Wallee-signed webhooks are proven")
+- `payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.json` — new Page doctype record (`stripe-setup-wizard`, roles System Manager / Accounts Manager) for the Stripe one-gesture setup — 2026-12-28

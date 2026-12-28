@@ -51,11 +51,17 @@ class StripeProvider(PaymentProviderBase):
 	name = "stripe"
 
 	@classmethod
-	def from_doc(cls, provider_doc) -> "StripeProvider":  # noqa: ANN001
+	def from_doc(cls, provider_doc) -> StripeProvider:
 		return cls(provider_doc)
 
 	def get_credentials(self) -> dict[str, Any]:
 		creds = self.provider_doc.get_credentials()
+		# //// Neoffice — a provider set up by the page (api/stripe_setup.py) names the Stripe Settings the shop already uses, and
+		# //// its two keys are read there: one copy, whoever replaces them.
+		if creds.get("stripe_settings"):
+			settings = frappe.get_doc("Stripe Settings", creds["stripe_settings"])
+			creds["publishable_key"] = settings.publishable_key
+			creds["secret_key"] = settings.get_password("secret_key", raise_exception=False)
 		# Validate the required keys are present without raising on get to keep the
 		# error message friendly.
 		missing = [k for k in ("secret_key",) if not creds.get(k)]
@@ -96,8 +102,8 @@ class StripeProvider(PaymentProviderBase):
 				"provider": self.provider_doc.name,
 				"mode": self.provider_doc.mode,
 			}
-		except Exception as exc:  # noqa: BLE001 — driver-agnostic catch
+		except Exception as exc:
 			return {"ok": False, "error": repr(exc), "provider": self.provider_doc.name}
 
 	def list_supported_channels(self) -> list[str]:
-		return ["web", "terminal", "qr_bridge"]  # qr_bridge ≈ Stripe-hosted TWINT QR (Phase 5+)
+		return ["stripe_web", "terminal", "stripe_tap_to_pay"]
