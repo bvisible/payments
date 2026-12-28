@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+from itertools import chain, count
 from typing import Any
 
 import frappe
@@ -45,6 +46,50 @@ def _provider_name() -> str:
 			order_by="enabled desc, mode asc",
 		)
 		or "stripe"
+	)
+
+
+def provider_of(settings: str) -> str | None:
+	"""The enabled provider these Stripe Settings work through: the one that names them, else one with the same secret key."""
+	names = frappe.get_all(
+		"Payment Provider",
+		filters={"driver_class": ["like", "payments.drivers.stripe.%"], "enabled": 1},
+		pluck="name",
+		order_by="creation asc",
+	)
+	own = {name: frappe.get_doc("Payment Provider", name).get_credentials() for name in names}
+	named = next((name for name in names if own[name].get("stripe_settings") == settings), None)
+	if named:
+		return named
+	secret = _secret_of(frappe.get_doc("Stripe Settings", settings))
+	return next((name for name in names if secret and own[name].get("secret_key") == secret), None)
+
+
+def pay_on_our_page(settings) -> None:
+	"""Keys that were typed in the form of Stripe Settings, or were there before our page: their payments go through a provider like
+	those of « Connect », and there is nothing else to fill in. Asks nothing of Stripe: without its webhook, the return page and the
+	sweep read each payment.
+
+	A provider or a channel somebody switched off stays off."""
+	publishable, secret = settings.publishable_key or "", _secret_of(settings)
+	name = provider_of(settings.name)
+	if _what_is_wrong(publishable, secret) or (not name and _switched_off(settings.name)):
+		return
+	provider = name and frappe.get_doc("Payment Provider", name)
+	if not provider or provider.get_credentials().get("stripe_settings") != settings.name:
+		provider = _save_provider(provider, settings.name, publishable)
+	if not frappe.db.exists("Provider Channel Settings", {"provider": provider.name, "channel": CHANNEL}):
+		_bind(provider.name)
+
+
+def _switched_off(settings: str) -> bool:
+	return any(
+		frappe.get_doc("Payment Provider", name).get_credentials().get("stripe_settings") == settings
+		for name in frappe.get_all(
+			"Payment Provider",
+			filters={"driver_class": ["like", "payments.drivers.stripe.%"], "enabled": 0},
+			pluck="name",
+		)
 	)
 
 
@@ -117,7 +162,24 @@ def _another_account_works_here(provider, secret: str) -> str | None:
 	return _("Another Stripe account is already in use here: paste the two keys to use")
 
 
-def _what_stripe_refuses(secret: str) -> str | None:
+def refuses_publishable(key: str) -> str | None:
+	"""A publishable key cut in the pasting has the right form and is of no use: every page of payment would then open on fields
+	Stripe does not draw. Nothing can be read with it, so Stripe is asked for a token of nothing: a key it knows is told what is
+	missing, and nothing is made."""
+	import stripe
+
+	try:
+		stripe.Token.create(api_key=key)
+	except stripe.error.InvalidRequestError:
+		return None
+	except stripe.error.AuthenticationError:
+		return _("Stripe refused the publishable key")
+	except stripe.error.StripeError as exc:
+		return str(exc)[:300] or _("Connection failed")
+	return None
+
+
+def _what_stripe_refuses(publishable: str, secret: str) -> str | None:
 	import stripe
 
 	try:
@@ -126,7 +188,7 @@ def _what_stripe_refuses(secret: str) -> str | None:
 		return _("Stripe refused the secret key")
 	except stripe.error.StripeError as exc:
 		return str(exc)[:300] or _("Connection failed")
-	return None
+	return refuses_publishable(publishable)
 
 
 # //// Neoffice — POST only (maintenance#1721): it saves credentials and acts at Stripe.
@@ -145,7 +207,7 @@ def connect(publishable_key: str | None = None, secret_key: str | None = None) -
 	problem = (
 		_what_is_wrong(publishable, secret)
 		or (not (secret_key or "").strip() and _another_account_works_here(provider, secret))
-		or _what_stripe_refuses(secret)
+		or _what_stripe_refuses(publishable, secret)
 	)
 	if problem:
 		return {"ok": False, "error": _("{0}. Nothing was changed.").format(problem), **get_status()}
@@ -178,7 +240,8 @@ def _save_settings(settings, publishable: str, secret: str):
 def _save_provider(provider, settings: str, publishable: str):
 	if not provider:
 		provider = frappe.new_doc("Payment Provider")
-		provider.provider_name = "stripe"
+		names = chain(["stripe"], (f"stripe_{number}" for number in count(2)))
+		provider.provider_name = next(n for n in names if not frappe.db.exists("Payment Provider", n))
 		provider.display_label = "Stripe"
 		provider.driver_class = DRIVER
 	before = provider.get_credentials()

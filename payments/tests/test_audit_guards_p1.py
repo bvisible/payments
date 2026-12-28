@@ -30,7 +30,6 @@ from frappe.website.serve import get_response
 from payments.api import mobile_payments as mp
 from payments.api.intent_access import web_access_token
 from payments.payment_gateways.doctype.braintree_settings.braintree_settings import BraintreeSettings
-from payments.payment_gateways.doctype.stripe_settings import stripe_settings
 from payments.templates.pages import payment_cancel, payment_success
 from payments.tests.test_intent_api import _ensure_mock_setup
 
@@ -69,7 +68,6 @@ ALERTS = (
 	"payments.payment_gateways.doctype.twint_bridge_settings.twint_bridge_settings"
 	".get_pos_certificate_alerts"
 )
-STRIPE_PAY = "payments.templates.pages.stripe_checkout.make_payment"
 BRAINTREE_PAY = "payments.templates.pages.braintree_checkout.make_payment"
 MANDATE = "payments.templates.pages.gocardless_checkout.check_mandate"
 CHECKOUT_URL = "payments.utils.utils.get_checkout_url"
@@ -386,59 +384,6 @@ class TestCheckoutPagesPrintNoMarkup(FrappeTestCase):
 	def _assert_inert(self, html: str) -> None:
 		self.assertNotIn("<img src=x", html)
 		self.assertNotIn("<script>alert(2)", html)
-
-	def test_stripe(self):
-		status, html = _render(
-			"stripe_checkout",
-			amount="12",
-			title=XSS,
-			description=XSS,
-			reference_doctype="Payment Request",
-			reference_docname=self.request,
-			payer_name=XSS,
-			payer_email=XSS,
-			currency=XSS,
-			payment_gateway=XSS,
-		)
-		self.assertEqual(status, 200)
-		self._assert_inert(html)
-		self.assertIn("&lt;img src=x", html)
-
-	def test_stripe_still_shows_the_buyer_their_details_and_posts_them_back(self):
-		_html = _render(
-			"stripe_checkout",
-			amount="12",
-			title="Müller & Söhne",
-			description="Invoice 12",
-			reference_doctype="Payment Request",
-			reference_docname=self.request,
-			payer_name="Anne O'Neil",
-			payer_email="anne@example.test",
-			currency="CHF",
-			payment_gateway="Stripe-Test",
-		)[1]
-		self.assertIn("Müller &amp; Söhne", _html)
-		self.assertIn("Invoice 12", _html)
-		self.assertIn("anne@example.test", _html)
-		self.assertIn(f'"reference_docname": "{self.request}"', _html)
-		self.assertIn('"payment_gateway": "Stripe-Test"', _html)
-
-	def test_a_filter_on_the_stripe_page_is_refused(self):
-		values = {
-			"amount": "12",
-			"title": "t",
-			"description": "d",
-			"reference_doctype": "Payment Request",
-			"reference_docname": {"name": ["like", "%"]},
-			"payer_name": "p",
-			"payer_email": "e@example.test",
-			"currency": "CHF",
-			"payment_gateway": "",
-		}
-		from payments.templates.pages import stripe_checkout
-
-		with self.assertRaises(frappe.PermissionError):
-			_page(stripe_checkout, **values)
 
 	def test_braintree(self):
 		with (
@@ -877,45 +822,6 @@ class TestPhonePayments(FrappeTestCase):
 		with patch("frappe.get_all", return_value=rows):
 			alerts = _call(ALERTS)
 		self.assertEqual([alert["merchant"] for alert in alerts], ["Main till"])
-
-
-class TestStripeMakePayment(FrappeTestCase):
-	def setUp(self):
-		self.addCleanup(_leave)
-		frappe.set_user("Guest")
-
-	def _pay(self, doctype, docname):
-		return _call(
-			STRIPE_PAY,
-			stripe_token_id="tok_auditp1",
-			data="{}",
-			reference_doctype=doctype,
-			reference_docname=docname,
-			payment_gateway="",
-		)
-
-	def test_a_guest_cannot_tell_which_document_exists(self):
-		for doctype, docname in (
-			("User", "Administrator"),
-			("User", "no-such-user@example.invalid"),
-			("NoSuchDocType", "anything"),
-		):
-			with self.subTest(doctype=doctype, docname=docname):
-				with self.assertRaises(frappe.PermissionError):
-					self._pay(doctype, docname)
-				frappe.clear_messages()
-
-	def test_a_filter_never_reaches_the_query(self):
-		with self.assertRaises(frappe.FrappeTypeError):
-			self._pay("User", {"name": ["like", "A%"]})
-
-	def test_a_request_still_finds_its_gateway(self):
-		frappe.set_user("Administrator")
-		gateway = f"Stripe-auditp1-{frappe.generate_hash(length=6)}"
-		_row("Payment Gateway", gateway, gateway=gateway, gateway_controller="auditp1")
-		request = _payment_request(payment_gateway=gateway)
-		frappe.set_user("Guest")
-		self.assertEqual(stripe_settings.get_gateway_controller("Payment Request", request), "auditp1")
 
 
 class TestBraintree(FrappeTestCase):

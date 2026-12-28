@@ -11,6 +11,7 @@ from frappe.utils import add_days, flt, getdate, nowdate
 from payments.api import intent as intent_api
 from payments.api.reconciliation import _payment_entry, reconcile_payment_intent
 from payments.tests.a_bank_account import ensure_a_bank_account
+from payments.tests.an_invoice import a_submitted_invoice, take_away
 from payments.tests.test_intent_api import _ensure_mock_setup
 
 
@@ -24,82 +25,19 @@ def _last_error() -> str:
 class TestACardForASubmittedInvoice(FrappeTestCase):
 	def setUp(self):
 		_ensure_mock_setup()
-		# the site's own company: a test company of another suite may have no fiscal year
-		company = frappe.defaults.get_global_default("company")
-		currency = company and frappe.get_cached_value("Company", company, "default_currency")
-		# in the company's currency throughout: a Payment Entry through an account or for a customer in another currency
-		# needs an exchange rate, and the test records of a CI site hold such accounts and customers with no rate.
-		accounts = company and frappe.get_all(
-			"Mode of Payment Account",
-			filters={"default_account": ["is", "set"], "parenttype": "Mode of Payment", "company": company},
-			fields=["parent", "company", "default_account"],
-			order_by="parent",
-		)
-		self.mop = next(
-			(
-				row
-				for row in accounts or []
-				if frappe.db.get_value("Account", row.default_account, "account_currency") == currency
-			),
-			None,
-		)
-		customers = frappe.get_all(
-			"Customer",
-			filters={"disabled": 0},
-			or_filters=[["default_currency", "is", "not set"], ["default_currency", "=", currency]]
-			if currency
-			else None,
-			pluck="name",
-			order_by="name",
-			limit=1,
-		)
-		customer = customers[0] if customers else None
-		item = frappe.db.get_value(
-			"Item", {"disabled": 0, "is_stock_item": 0, "is_sales_item": 1, "has_variants": 0}, "name"
-		)
-		if not (self.mop and customer and item):
+		found = a_submitted_invoice()
+		if not found:
 			self.skipTest("a mode of payment with an account, a customer and a service item are needed")
-		self.si = frappe.get_doc(
-			{
-				"doctype": "Sales Invoice",
-				"company": self.mop.company,
-				"customer": customer,
-				"posting_date": nowdate(),
-				"due_date": nowdate(),
-				"items": [{"item_code": item, "qty": 1, "rate": 100}],
-			}
-		)
-		self.si.insert(ignore_permissions=True)
-		self.si.submit()
+		self.si, self.mop = found
 		self.intents = []
 
 	def tearDown(self):
 		# reconcile_payment_intent commits: what the test made is taken away by hand
-		for pe in frappe.get_all(
-			"Payment Entry Reference", filters={"reference_name": self.si.name}, pluck="parent"
-		):
-			doc = frappe.get_doc("Payment Entry", pe)
-			if doc.docstatus == 1:
-				doc.cancel()
-			frappe.delete_doc("Payment Entry", pe, force=True, ignore_permissions=True)
-			self._forget_the_ledger("Payment Entry", pe)
 		for name in self.intents:
 			frappe.db.delete("Payment Event", {"intent": name})
 			frappe.delete_doc("Payment Intent", name, force=True, ignore_permissions=True)
-		self.si.reload()
-		if self.si.docstatus == 1:
-			self.si.cancel()
-		frappe.delete_doc("Sales Invoice", self.si.name, force=True, ignore_permissions=True)
-		self._forget_the_ledger("Sales Invoice", self.si.name)
+		take_away(self.si)
 		frappe.db.commit()
-
-	@staticmethod
-	def _forget_the_ledger(doctype, name):
-		"""The ledger rows of a document the test cancelled and deleted. ERPNext deletes them with the document only where
-		Accounts Settings says so (delete_linked_ledger_entries: set on osiris, off by default and on the CI site), and
-		it refuses to delete an account a GL Entry still names: the clearing account put back below, after its payment."""
-		frappe.db.delete("GL Entry", {"voucher_type": doctype, "voucher_no": name})
-		frappe.db.delete("Payment Ledger Entry", {"voucher_type": doctype, "voucher_no": name})
 
 	def _paid_by_card(self, amount, session_user=None, metadata=None):
 		out = intent_api.create_intent(

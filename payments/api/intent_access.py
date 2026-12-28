@@ -65,7 +65,10 @@ def require_web_access(
 	if not intent_name or not isinstance(intent_name, str):
 		_deny()
 
-	if access_token and hmac.compare_digest(str(access_token), web_access_token(intent_name)):
+	# Compared as bytes: compare_digest raises on a text that is not ASCII, and a garbled link answered an error page
+	if access_token and hmac.compare_digest(
+		str(access_token).encode(), web_access_token(intent_name).encode()
+	):
 		if not frappe.db.exists("Payment Intent", intent_name):
 			_deny()
 		doc = frappe.get_doc("Payment Intent", intent_name)

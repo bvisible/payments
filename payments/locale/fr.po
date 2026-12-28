@@ -4323,8 +4323,8 @@ msgid "Nothing after ten minutes?"
 msgstr "Rien après dix minutes ?"
 
 #: payments/utils/payment_return.py:264
-msgid "Nothing has been charged. Start your booking again."
-msgstr "Rien n'a été débité. Recommencez votre prise de rendez-vous."
+msgid "Nothing has been charged. Start your order or your booking again."
+msgstr "Rien n'a été débité. Recommencez votre commande ou votre réservation."
 
 #: payments/api/payment_return.py:39
 msgid "Nothing to add to a calendar."
@@ -4339,8 +4339,8 @@ msgid "Resume the payment"
 msgstr "Reprendre le paiement"
 
 #: payments/utils/payment_return.py:159
-msgid "Something in the way? Reply to the confirmation email: the salon moves or cancels your appointment."
-msgstr "Un contretemps ? Répondez au courriel de confirmation : le salon déplacera ou annulera votre rendez-vous."
+msgid "Something in the way? Reply to the confirmation email: we will move or cancel your appointment."
+msgstr "Un contretemps ? Répondez au courriel de confirmation : nous déplacerons ou annulerons votre rendez-vous."
 
 #: payments/utils/payment_return.py:239
 msgid "Something went wrong after the payment. Please write to us with the reference below: we will find your payment."
@@ -4401,8 +4401,8 @@ msgid "Write to us"
 msgstr "Écrivez-nous"
 
 #: payments/utils/payment_return.py:259
-msgid "Write to us with the time of the payment: we will find your payment and your appointment."
-msgstr "Écrivez-nous en indiquant l'heure du paiement : nous retrouverons votre paiement et votre rendez-vous."
+msgid "Write to us with the time of the payment: we will find it."
+msgstr "Écrivez-nous en indiquant l'heure du paiement : nous le retrouverons."
 
 #: payments/utils/payment_return.py:179 payments/utils/payment_return.py:187
 msgid "You can close this page. As soon as the payment is confirmed you receive an email."
@@ -5160,4 +5160,82 @@ msgstr "{0}. Rien n'a été modifié."
 msgid ""
 "Another Stripe account is already in use here: paste the two keys to use"
 msgstr ""
-"Un autre compte Stripe est déjà utilisé ici : collez les deux clés à utiliser"
+"Un autre compte Stripe est déjà utilisé ici : collez les deux clés à utiliser"
+
+#: payments/integrations/stripe/payment_link.py:99
+#: payments/integrations/stripe/payment_link.py:112
+msgid "A part of this has been paid: ask for a new payment link."
+msgstr "Une partie a déjà été payée : demandez un nouveau lien de paiement."
+
+#: payments/integrations/stripe/api.py:43
+#: payments/integrations/stripe/payment_link.py:170
+msgid "Card payment is not available right now."
+msgstr "Le paiement par carte n'est pas disponible pour le moment."
+
+#: payments/utils/payment_return.py:291
+msgid "Choose other dates"
+msgstr "Choisir d'autres dates"
+
+#: payments/utils/payment_return.py:222
+msgid "Something in the way? Reply to the confirmation email."
+msgstr "Un empêchement ? Répondez au courriel de confirmation."
+
+#: payments/api/stripe_setup.py:176
+msgid "Stripe refused the publishable key"
+msgstr "Stripe a refusé la clé publiable"
+
+#: payments/integrations/stripe/payment_link.py:41
+msgid "Stripe takes one payment at a time here: a subscription cannot be asked by its link."
+msgstr "Stripe n'encaisse qu'un paiement à la fois ici : un abonnement ne peut pas être demandé par son lien."
+
+#: payments/utils/payment_return.py:282
+msgid "The time to pay ran out and what you had chosen was given back."
+msgstr "Le délai de paiement est écoulé : ce que vous aviez choisi a été remis à disposition."
+
+#: payments/utils/payment_return.py:166
+msgid "There is nothing to pay here"
+msgstr "Rien à payer ici"
+
+#: payments/utils/payment_return.py:281
+msgid "These dates are no longer held"
+msgstr "Ces dates ne sont plus retenues"
+
+#: payments/integrations/stripe/payment_link.py:95
+#: payments/integrations/stripe/payment_link.py:110
+msgid "This has already been paid."
+msgstr "Ceci a déjà été payé."
+
+#: payments/integrations/stripe/payment_link.py:64
+#: payments/integrations/stripe/payment_link.py:67
+msgid "This payment link is not valid."
+msgstr "Ce lien de paiement n'est pas valable."
+
+#: payments/utils/payment_return.py:214
+msgid "Your booking is confirmed"
+msgstr "Votre réservation est confirmée"
+
+#: payments/www/stripe/pay.html:22
+#: payments/templates/includes/payment_return.html:133
+msgid "Your booking is held for another"
+msgstr "Votre réservation est retenue encore"
+
+#: payments/utils/payment_return.py:186
+msgid "Your booking is made: only its payment is left."
+msgstr "Votre réservation est faite : il ne reste que son paiement."
+
+#: payments/utils/payment_return.py:188
+msgid "Your booking is not confirmed yet."
+msgstr "Votre réservation n'est pas encore confirmée."
+
+#: payments/integrations/stripe/payment_link.py:125
+msgid "This order has been invoiced: what is left to pay is on its invoice."
+msgstr "Cette commande a été facturée : le montant restant à payer figure sur votre facture."
+
+#: payments/integrations/stripe/conclusion.py:112
+msgid "The amount asked for changed while you were paying."
+msgstr "Le montant demandé a changé pendant votre paiement."
+
+#: payments/integrations/stripe/conclusion.py:160
+#, python-brace-format
+msgid "{0} arrived by card for {1}, which does not ask for it any more: give it back or book it by hand."
+msgstr "{0} est arrivé par carte pour la demande de paiement {1}, qui ne le réclame plus : remboursez-le ou comptabilisez-le manuellement."

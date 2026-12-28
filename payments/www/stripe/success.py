@@ -2,13 +2,15 @@
 # //// (www/stripe/pay.py), from our own page or from her bank's. The view is the one every online payment shares.
 # Copyright (c) 2026, Neoffice and contributors
 # License: MIT. See LICENSE
-"""The return page of a payment by Stripe: paid, being confirmed, closed, or still to pay (she is sent back to the card)."""
+"""The return page of a payment by Stripe: paid, being confirmed, closed, or still to pay (she is sent back to the card). A cart
+or a course goes on to its own page once it is recorded (`conclusion.conclude`)."""
 
 from __future__ import annotations
 
 import frappe
 from frappe import _
 
+from payments.integrations.stripe.conclusion import LeftToTheOffice, NotConcluded, conclude, next_steps
 from payments.integrations.stripe.web_page import (
 	PAY_PAGE,
 	RETURN_PAGE,
@@ -41,6 +43,19 @@ def get_context(context):
 	reload_url = check_url = None
 	if intent.status == "succeeded":
 		context.status = "success"
+		try:
+			next_page = conclude(intent.name)
+		except LeftToTheOffice as why:
+			# Whoever paid is told to write, never « received »: nobody has given it back nor booked it yet
+			context.error = str(why)
+		except NotConcluded:
+			# The money is there, and the next pass of the sweep tries again: never « confirmed » before it is
+			context.status = "unconfirmed"
+			check_url = address(RETURN_PAGE, intent.name)
+		else:
+			if next_page:
+				frappe.local.flags.redirect_location = next_page
+				raise frappe.Redirect
 	elif intent.status in ("canceled", "failed"):
 		context.status = "failed"
 	elif said == "requires_action" and not is_released(intent):
@@ -52,5 +67,5 @@ def get_context(context):
 		check_url = address(RETURN_PAGE, intent.name)
 	else:
 		reload_url = address(RETURN_PAGE, intent.name, **{"try": attempt + 1})
-	present(context, reload_url=reload_url, check_url=check_url)
+	present(context, reload_url=reload_url, check_url=check_url, **next_steps(intent))
 	return context

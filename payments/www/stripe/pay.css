@@ -1,4 +1,10 @@
-/* //// Neoffice — added file (no upstream equivalent). What /stripe/pay adds to the sheet of /stripe_checkout. */
+/* //// Neoffice — added file (no upstream equivalent). What /stripe/pay adds to its sheet, templates/pages/stripe_checkout.css. */
+/* The name of a service is what the house typed, one long word included */
+.npay-house,
+.npay-what {
+	overflow-wrap: anywhere;
+}
+
 .npay-hold {
 	margin: 0;
 	font-size: 0.9rem;

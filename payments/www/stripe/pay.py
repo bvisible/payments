@@ -1,6 +1,6 @@
 # //// Neoffice — added file (no upstream equivalent). The page where the customer pays by Stripe, on our site and in our
-# //// design. Upstream's /stripe_checkout asks for a document to pay and makes a charge no Payment Intent knows of; this one
-# //// pays a Payment Intent, so a deposit can be asked for and given back.
+# //// design: a deposit, an invoice, an order, a shop's cart. Upstream's /stripe_checkout made a charge no Payment Intent knew of;
+# //// this page pays a Payment Intent, so what it took can be given back. /stripe_checkout is only a door to it now.
 # Copyright (c) 2026, Neoffice and contributors
 # License: MIT. See LICENSE
 """What the customer pays, for whom, how long her time is held, and Stripe's own fields for the card."""
@@ -31,7 +31,8 @@ def get_context(context):
 		_go_to_the_return_page(intent)
 
 	context.title = _("Payment")
-	context.payee = intent.get_metadata().get("company")
+	said = intent.get_metadata()
+	context.payee, context.purpose = said.get("company") or _company_of(intent), said.get("purpose")
 	context.summary = summary
 	context.amount = money(intent.amount / 100, intent.currency)
 	context.stripe = _stripe_fields(intent)
@@ -39,6 +40,14 @@ def get_context(context):
 		# Paid or closed at Stripe, and this site does not know it yet: the return page reads it
 		_go_to_the_return_page(intent)
 	return context
+
+
+def _company_of(intent) -> str | None:
+	"""The company of the document this pays: an invoice says whose it is, where a down payment writes it on the payment."""
+	doctype, name = intent.reference_doctype, intent.reference_name
+	if not (doctype and name and frappe.get_meta(doctype).has_field("company")):
+		return None
+	return frappe.db.get_value(doctype, name, "company")
 
 
 def _go_to_the_return_page(intent) -> None:

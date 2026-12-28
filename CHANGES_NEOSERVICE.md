@@ -59,23 +59,23 @@ Tous nos ajouts sont dans des **fichiers/dossiers nouveaux** pour minimiser les 
 - **Ajout** : `scheduler_events` pour `payments.api.twint.poll_pending_twint_transactions` (every_minute) et `payments.api.terminal.sync_stripe_readers_status` (every_5_minutes)
 - **Risque rebase** : faible (additions dans des listes/dicts existants)
 
-### `payments/payment_gateways/doctype/stripe_settings/stripe_settings.py` (Phase 2 si besoin)
-- **Possiblement** : refactor mineur pour exposer `get_stripe_client()` réutilisable par les drivers Stripe (web + terminal). Si oui, documenter ici.
+### `payments/payment_gateways/doctype/stripe_settings/stripe_settings.py` (Phase 6, fait le 2026-12-28)
+- **Fait** : enregistrer des clés les fait servir notre page de paiement (`on_update`), `get_payment_url` y mène, et la clé publiable est demandée à Stripe comme la clé secrète. `create_request` (la charge d'amont) est retiré.
 - **Risque rebase** : moyen — à surveiller.
 
-### `payments/templates/pages/stripe_checkout.py` (Phase 6)
-- **Ajout** : insertion d'un `Payment Intent` (provider=stripe, channel=web) au démarrage du flow web, pour unifier le reporting avec Terminal/TWINT
-- **Risque rebase** : moyen — fichier touché upstream
+### `payments/templates/pages/stripe_checkout.py` (Phase 6, fait le 2026-12-28)
+- **Réécrit** : la page n'encaisse plus. Elle ouvre le `Payment Intent` de sa demande (canal `stripe_web`) et mène à `www/stripe/pay.py`, la seule page qui prend une carte par Stripe : acompte, facture, commande, panier. L'adresse reste, parce que des liens déjà envoyés la portent.
+- **Risque rebase** : moyen — fichier touché upstream, garder le nôtre entier
 
 ### `payments/pyproject.toml` (Phase 2 si besoin)
-- **Fait (2026-12-20)** : `stripe~=11.6.0` → `stripe>=12.5,<13`. La bibliothèque de paiement embarquée par `commera` demande `stripe>=12.5,<16` : avec 11.6 les deux bornes n'ont aucune version commune, un banc qui les installe ensemble échoue et un banc qui les installe une à une finit sur 15.x. Plafond à 13 : dès la 13, `stripe.http_client` n'existe plus (vérifié sur 13.0, 14.4, 15.6 et 17.2), et `stripe_integration.py` et `stripe_settings.py` y prennent leur `RequestsClient`. Contrôlé sur le clone d'osiris avec 12.5.2 placé devant 11.6.0 : les 28 noms de l'API Stripe que `payments`, `pos_next` et `commera` utilisent existent, et 30 modules de test qui touchent Stripe (601 tests) donnent les mêmes résultats qu'avec 11.6.0, sauf 6 tests de `commera` qui passent. Pas contrôlé : un appel réel à Stripe (le SDK épingle sa version d'API : la 12.0 la passe à `2025-03-31.basil`) ; à voir sur un compte de test avant la flotte.
+- **Fait (2026-12-20)** : `stripe~=11.6.0` → `stripe>=12.5,<13`. La bibliothèque de paiement embarquée par `commera` demande `stripe>=12.5,<16` : avec 11.6 les deux bornes n'ont aucune version commune, un banc qui les installe ensemble échoue et un banc qui les installe une à une finit sur 15.x. Plafond à 13 : dès la 13, `stripe.http_client` n'existe plus (vérifié sur 13.0, 14.4, 15.6 et 17.2), et `stripe_settings.py` y prend son `RequestsClient`. Contrôlé sur le clone d'osiris avec 12.5.2 placé devant 11.6.0 : les 28 noms de l'API Stripe que `payments`, `pos_next` et `commera` utilisent existent, et 30 modules de test qui touchent Stripe (601 tests) donnent les mêmes résultats qu'avec 11.6.0, sauf 6 tests de `commera` qui passent. Pas contrôlé : un appel réel à Stripe (le SDK épingle sa version d'API : la 12.0 la passe à `2025-03-31.basil`) ; à voir sur un compte de test avant la flotte.
 - **Risque rebase** : faible (changement de version)
 
 ---
 
 ## 3. Pas de suppression
 
-Aucun fichier existant n'est supprimé. Tous les checkout pages legacy (Stripe, PayPal, Razorpay, Braintree, GoCardless, PayTM, M-Pesa) restent fonctionnels pour les clients qui les utilisent.
+Les pages d'amont (PayPal, Razorpay, Braintree, GoCardless, PayTM, M-Pesa) restent. Deux fichiers de Stripe sont supprimés le 2026-12-28, remplacés par notre page : `payment_gateways/stripe_integration.py` (les abonnements vendus par un lien, que personne n'a demandés) et `templates/includes/stripe_checkout.js`.
 
 ---
 
@@ -92,7 +92,7 @@ git rebase upstream/version-15
      //// diverge pas, les pages stripe_checkout et razorpay_settings si. -->
 Conflits attendus uniquement sur :
 - `hooks.py` (ajouts simples)
-- `stripe_checkout.py` / `stripe_checkout.html` / `includes/stripe_checkout.js` (page refaite)
+- `stripe_checkout.py` / `stripe_checkout.html` (une porte vers notre page) ; `stripe_integration.py` et `includes/stripe_checkout.js` : garder supprimés
 - `razorpay_settings.py` (nos `log_error`)
 - `pyproject.toml` (potentiellement)
 

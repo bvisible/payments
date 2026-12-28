@@ -66,3 +66,5 @@ payments.patches.v15_18.provision_twint_web_channel
 payments.patches.v15_18.drop_the_wallee_fields_left_by_the_retired_app
 # //// Neoffice — v15_19 (2026-12-28): the channel of Stripe's online payment (drivers/stripe/web_driver.py).
 payments.patches.v15_19.provision_stripe_web_channel
+# //// Neoffice — v15_20 (2026-12-28): every payment by Stripe goes through our own page; the keys a site already has are bound to it.
+payments.patches.v15_20.pay_stripe_links_on_our_page

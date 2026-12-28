@@ -68,6 +68,12 @@ class PaymentIntent(Document):
 		if not self.created_at:
 			self.created_at = now_datetime()
 
+	def on_trash(self):
+		# //// Neoffice — the number of a deleted payment is never given again. Frappe hands the last one back to the next document,
+		# //// and providers know a payment by it: Stripe answered the next buyer of the same amount with the payment of an emptied
+		# //// cart, already canceled, and Payrexx would name that number for a page still open somewhere.
+		self.naming_series = None
+
 	def before_save(self):
 		# //// Neoffice — the fee is written on its columns alone, by payments/api/provider_fees.py, sometimes between the
 		# //// moment another process read this payment and the moment it saves it: that save would put the old value back.

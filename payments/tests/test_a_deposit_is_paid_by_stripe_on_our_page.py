@@ -49,6 +49,7 @@ class StripeDouble:
 
 	def __init__(self):
 		self.payments, self.asked, self.refunds, self.down = {}, [], [], False
+		self.under_key = {}
 
 	def _payment(self, name):
 		if self.down:
@@ -59,7 +60,11 @@ class StripeDouble:
 		if self.down:
 			raise stripe.error.APIConnectionError("no answer")
 		self.asked.append(kwargs)
+		# As Stripe does: the same key is the same payment, whatever became of it since
+		if kwargs["idempotency_key"] in self.under_key:
+			return self.payments[self.under_key[kwargs["idempotency_key"]]]
 		name = f"pi_web_{frappe.generate_hash(length=10)}"
+		self.under_key[kwargs["idempotency_key"]] = name
 		self.payments[name] = Object(
 			id=name,
 			client_secret=f"{name}_secret",
@@ -194,6 +199,32 @@ class TestThePaymentIsOpenedOnOurPage(_StripeOnlineCase):
 		self.assertEqual(asked["payment_method_types"], ["card"])
 		self.assertEqual(asked["metadata"], {"frappe_intent_name": intent, "channel": CHANNEL})
 		self.assertNotIn("A house", json.dumps(asked))
+
+	def test_a_deleted_payment_leaves_neither_its_number_nor_its_payment_to_the_next(self):
+		"""A cart emptied while its page was open: its payment is closed at Stripe, then its record goes. The next buyer of the
+		same amount got its number, and by it the payment that was closed."""
+		first = self.opened()
+		cancel_intent(first, reason="cart_released")
+		self.assertEqual(self.at_stripe(first).status, "canceled")
+		frappe.delete_doc("Payment Intent", first, ignore_permissions=True, force=True)
+		second = self.opened()
+		self.assertNotEqual(second, first)
+		self.assertEqual(self.at_stripe(second).status, "requires_payment_method")
+
+	def test_a_number_given_twice_is_still_two_payments(self):
+		"""A server put back to its state of the morning counts again from there, and Stripe remembers the payments of the day."""
+		first = self.opened()
+		self.at_stripe(first).status = "succeeded"
+		series = first.rstrip("0123456789")
+		frappe.db.delete("Payment Intent", {"name": first})
+		frappe.db.sql(
+			"update `tabSeries` set `current` = %s where name = %s", (int(first[len(series) :]) - 1, series)
+		)
+		second = self.opened()
+		self.assertEqual(second, first)
+		self.assertEqual(
+			self.at_stripe(second).status, "requires_payment_method", "somebody else paid that one"
+		)
 
 	def test_the_secret_of_the_payment_is_kept_nowhere(self):
 		intent = self.opened()

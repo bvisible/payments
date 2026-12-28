@@ -296,20 +296,6 @@ class TestTheGatewayHookIsBookedWholeOrNotAtAll(FrappeTestCase):
 	def half_bookings(self):
 		return frappe.db.count("ToDo", {"description": f"{MARK} half a booking"})
 
-	def test_stripe(self):
-		from payments.payment_gateways.doctype.stripe_settings.stripe_settings import StripeSettings
-
-		reference = self.a_reference()
-		settings = frappe.new_doc("Stripe Settings")
-		settings.data = frappe._dict(reference_doctype="ToDo", reference_docname=reference.name)
-		settings.integration_request = frappe._dict(status="Completed")
-		settings.flags.status_changed_to = "Completed"
-		settings.redirect_url = None
-		with self.a_hook_that_fails_half_way(), as_role("Guest"):
-			answer = StripeSettings.finalize_request(settings)
-		self.assertEqual(self.half_bookings(), 0, "what the hook wrote before it failed stayed")
-		self.assertIn("payment-success", answer["redirect_to"], "the buyer was charged: the page says so")
-
 	def test_paytm(self):
 		from payments.payment_gateways.doctype.paytm_settings import paytm_settings
 
@@ -499,35 +485,6 @@ class TestARefundReadsItsIntentUnderLock(FrappeTestCase):
 		self.assertTrue(locked and locked[0], "the intent was read with no lock before the provider was asked")
 		with as_role(who), self.assertRaises(frappe.ValidationError):
 			intent_api.refund_intent(self.intent, amount=400)
-
-
-# ----------------------------------------------------------------------------------- 27: the amount charged
-class TestAStripeChargeIsTheAmountAsked(FrappeTestCase):
-	def test_the_amount_in_cents_is_rounded(self):
-		from payments.utils.stripe_receipt import stripe_minor_units
-
-		for amount, cents in ((4.35, 435), (1.15, 115), (19.90, 1990), (0.29, 29), (10, 1000), (8.5, 850)):
-			with self.subTest(amount=amount):
-				self.assertEqual(stripe_minor_units(amount), cents)
-
-	def test_the_charge_asks_stripe_for_the_whole_amount(self):
-		import stripe
-
-		from payments.payment_gateways.doctype.stripe_settings.stripe_settings import StripeSettings
-
-		settings = frappe.new_doc("Stripe Settings")
-		settings.data = frappe._dict(
-			amount=19.90, currency="CHF", stripe_token_id="tok", description="x", payer_email="a@b.c"
-		)
-		settings.integration_request = frappe._dict(db_set=lambda *a, **k: None, status="Failed")
-		answer = frappe._dict(captured=False, failure_message="test")
-		with (
-			patch.object(stripe.Charge, "create", return_value=answer) as create,
-			patch.object(StripeSettings, "finalize_request", return_value={}),
-			as_role("Guest"),
-		):
-			settings.create_charge_on_stripe()
-		self.assertEqual(create.call_args.kwargs["amount"], 1990)
 
 
 # ---------------------------------------------------------------------------- 28: the provider of a payment

@@ -22,7 +22,8 @@
 		const two = (n) => String(n).padStart(2, "0");
 		const draw = () => {
 			const left = Math.max(0, Math.round((until - Date.now()) / 1000));
-			hold.textContent = `${two(Math.floor(left / 60))}:${two(left % 60)}`;
+			const [hours, minutes] = [Math.floor(left / 3600), Math.floor(left / 60) % 60];
+			hold.textContent = `${hours ? `${hours}:` : ""}${two(minutes)}:${two(left % 60)}`;
 			// At zero the time is given back: the page is asked again, and says so
 			if (!left) window.location.reload();
 			else setTimeout(draw, 1000);
@@ -32,6 +33,11 @@
 
 	const form = document.getElementById("npay-form");
 	if (!form) return;
+	// Back from the return page, the browser shows this one as it was left, « Paying... » and the card still in it: it is asked again,
+	// and a payment that is done leads to its own page
+	window.addEventListener("pageshow", (event) => {
+		if (event.persisted) window.location.reload();
+	});
 	const settings = JSON.parse(form.dataset.stripe);
 	const button = document.getElementById("npay-submit");
 	const error = document.getElementById("npay-error");
@@ -82,13 +88,10 @@
 	fields.mount("#npay-element");
 
 	// This page may have been open for long: paid at the counter meanwhile, or the time given back, its own address leads elsewhere
+	// or it is no page of payment any more (a cart emptied in another tab). A site that does not answer takes no card either
 	const nothing_left_to_pay = async () => {
-		try {
-			const page_now = await fetch(window.location.href, { redirect: "manual", cache: "no-store" });
-			return page_now.type === "opaqueredirect";
-		} catch (e) {
-			return false;
-		}
+		const page_now = await fetch(window.location.href, { redirect: "manual", cache: "no-store" });
+		return !page_now.ok || !(await page_now.text()).includes('id="npay-form"');
 	};
 
 	form.addEventListener("submit", async (event) => {

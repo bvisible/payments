@@ -33,7 +33,7 @@ pytest -k "signup or cart"          # by name
   - `login_via_api(page, email, password)` : sets the sid cookie correctly
   - `complete_address_step(page)` : pre-filled address form → next
   - `complete_shipping_step(page)` : select first shipping method → next
-  - `pay_stripe(page, card="4242…")` : full Stripe iframe interaction
+  - `pay_on_our_stripe_page(page, card="4242…")` : our payment page, the card in Stripe's fields
 
 ## The clone
 
@@ -70,12 +70,12 @@ Another test site: `pytest --base-url=http://<name>.local:8000`.
 | `test_signup_flow.py` | smoke | Guest creates account from checkout |
 | `test_profile_edit.py` | smoke | Login → edit address → save → reload → assert |
 | `test_cart_lifecycle.py` | smoke | Add ×2 → qty change → remove 1 → assert totals |
-| `test_checkout_stripe.py` | checkout, psp_stripe | Full Stripe checkout with 4242 card |
+| `test_checkout_stripe.py` | checkout, psp_stripe | Full Stripe checkout with 4242 card, on our payment page |
 | `test_checkout_wallee.py` | checkout, psp_wallee, slow | Wallee redirect + card test on hosted page |
 | `test_checkout_twint.py` | checkout, psp_twint | TWINT overlay + `simulate_consumer_success` |
 | `test_re_checkout.py` | edge | Back mid-checkout → re-engage → idempotency |
 | `test_change_psp_mid_flow.py` | edge | Select Stripe → switch to Wallee → assert state |
-| `test_failed_payment.py` | edge | Stripe declined card → /payment-failed → retry |
+| `test_failed_payment.py` | edge | Stripe declined card → the reason on our payment page → retry |
 
 ## Debugging fails
 
