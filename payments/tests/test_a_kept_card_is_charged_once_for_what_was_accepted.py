@@ -460,6 +460,18 @@ class TestThePageWhereACardIsGiven(_KeptCardCase):
 		self.assertIsNone(page.stripe)
 		self.assertEqual(page.view["kind"], "not_found")
 
+	def test_the_time_ran_out_while_she_typed_she_is_told(self):
+		"""She pressed « Save my card » and was back at the first step of the booking, without a word."""
+		card = self.ask()
+		self.stripe.give(self.value(card, "provider_reference"))
+		gone = {"cancelled": True, "next_url": "/book?service=cut"}
+		page = self.visit(card, given="1", summary=gone)
+		self.assertEqual(page.view["title"], "This time is no longer held")
+		self.assertEqual(page.view["text"], "Nothing was charged.")
+		self.assertEqual(page.view["primary"], {"label": "Choose another time", "url": "/book?service=cut"})
+		# Cancelled too late and charged: nobody tells her that nothing was
+		self.assertEqual(self.visit(card, summary={**gone, "charged": True}), "/book?service=cut")
+
 	def test_asked_back_no_card_is_taken(self):
 		card = self.ask()
 		kept_cards.remove(card)
