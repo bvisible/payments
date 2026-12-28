@@ -148,7 +148,7 @@ class _KeptCardCase(_StripeOnlineCase):
 
 	def charge(self, card, amount=10000, purpose="absence:B-1", says="paid"):
 		self.stripe.says = says
-		with as_role("cashier"):
+		with as_role("sales_user"):
 			return kept_cards.charge(card, amount, purpose)
 
 	def states(self, card):
@@ -317,7 +317,7 @@ class TestACardIsRemoved(_KeptCardCase):
 		card = self.card()
 		method = self.value(card, "provider_method_id")
 		for _ in range(2):
-			with as_role("cashier"):
+			with as_role("sales_user"):
 				kept_cards.remove(card)
 		self.assertIsNone(self.stripe.cards[method].customer)
 		self.assertEqual(
