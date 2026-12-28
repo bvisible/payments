@@ -122,6 +122,7 @@ class TestTheViewOfEachState(FrappeTestCase):
 		view = compose(an_intent(), "success", summary=owed).view
 		self.assertEqual(view["title"], "Payment received")
 		self.assertNotIn("appointment", (view["title"] + view["text"] + (view.get("foot") or "")).lower())
+		self.assertNotIn('class="pr-pill"', drawn(view))
 		for state in ("processing", "requires_action"):
 			self.assertNotIn("not confirmed yet", compose(an_intent(state), "pending", summary=owed).view["text"])
 
