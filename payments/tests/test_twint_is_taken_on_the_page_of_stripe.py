@@ -246,6 +246,8 @@ class TestTheMerchantChooses(_AHouse):
 	def shows(self, *accounts):
 		settings = frappe.get_doc("Webshop Settings")
 		settings.set("payment_methods", [{"payment_gateway_account": name} for name in accounts])
+		# The account of a real shop, which `setUp` has taken away with the others
+		settings.payment_gateway_account = self.tile
 		settings.flags.ignore_mandatory = settings.flags.ignore_validate = settings.flags.ignore_links = True
 		settings.save(ignore_permissions=True)
 
