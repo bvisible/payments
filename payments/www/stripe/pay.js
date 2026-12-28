@@ -1,6 +1,21 @@
 //// Neoffice — added file (no upstream equivalent). The card, in Stripe's own fields: what is typed goes from this browser to
 //// Stripe. The page learns only whether it went through, and the return page asks Stripe again on the server.
 (function () {
+	// https://docs.stripe.com/payments/payment-element#errors
+	const TOLD_IN_THE_FIELDS = [
+		"generic_decline",
+		"insufficient_funds",
+		"incorrect_zip",
+		"incorrect_cvc",
+		"invalid_cvc",
+		"invalid_expiry_month",
+		"invalid_expiry_year",
+		"expired_card",
+		"fraudulent",
+		"lost_card",
+		"stolen_card",
+		"card_velocity_exceeded",
+	];
 	const hold = document.getElementById("npay-hold");
 	if (hold) {
 		const until = Date.now() + Number(hold.dataset.seconds) * 1000;
@@ -64,7 +79,6 @@
 	const fields = elements.create("payment", { layout: "tabs", wallets: { link: "never" } });
 	fields.on("ready", () => set_busy(false));
 	fields.on("loaderror", () => say(settings.messages.unreachable));
-	fields.on("change", () => say(""));
 	fields.mount("#npay-element");
 
 	// This page may have been open for long: paid at the counter meanwhile, or the time given back, its own address leads elsewhere
@@ -102,7 +116,11 @@
 			window.location.href = settings.return_url;
 			return;
 		}
-		say(answer.error.message || settings.messages.failed);
+		// A field left unfinished is marked in the fields. Why a bank refuses is written there too, most of the time: what they never
+		// say is that nothing was taken. Said until « Pay » is pressed again: a refusal makes the fields report a change of their own.
+		const why = answer.error.decline_code || answer.error.code;
+		if (TOLD_IN_THE_FIELDS.includes(why)) say(settings.messages.failed);
+		else if (answer.error.type !== "validation_error") say(answer.error.message || settings.messages.failed);
 		set_busy(false);
 	});
 })();
