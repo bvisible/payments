@@ -11,6 +11,7 @@ import frappe
 from frappe import _
 
 from payments.integrations.stripe.conclusion import LeftToTheOffice, NotConcluded, conclude, next_steps
+from payments.integrations.stripe.payment_link import nothing_to_pay
 from payments.integrations.stripe.web_page import (
 	PAY_PAGE,
 	RETURN_PAGE,
@@ -19,7 +20,7 @@ from payments.integrations.stripe.web_page import (
 	is_released,
 	read_for_the_page,
 )
-from payments.utils.payment_return import present
+from payments.utils.payment_return import present, refuse
 
 no_cache = 1
 
@@ -57,6 +58,11 @@ def get_context(context):
 				frappe.local.flags.redirect_location = next_page
 				raise frappe.Redirect
 	elif intent.status in ("canceled", "failed"):
+		why = nothing_to_pay(intent)
+		if why:
+			# Paid in another tab: « You left the payment » would offer to pay again
+			refuse(context, why)
+			return context
 		context.status = "failed"
 	elif said == "requires_action" and not is_released(intent):
 		# Stripe answered, and nothing is paid: back to the card
