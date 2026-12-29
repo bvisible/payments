@@ -102,6 +102,22 @@ class TestACardForASubmittedInvoice(FrappeTestCase):
 		left = flt(frappe.db.get_value("Sales Invoice", self.si.name, "outstanding_amount"))
 		self.assertEqual(left, flt(before - 40, 2), _last_error())
 
+	def test_a_card_that_takes_more_than_the_invoice_still_asks_is_booked_and_the_rest_stays_the_customers(
+		self,
+	):  # role-check: ok the provider's webhook books the payment as the system, no person acts
+		# its page was opened before 40 of the invoice were paid another way, or credited
+		whole = flt(self.si.outstanding_amount)
+		self._paid_by_card(40)
+		intent = self._paid_by_card(whole)
+		entry = frappe.db.get_value(
+			"Payment Entry",
+			{"reference_no": intent.provider_intent_id, "docstatus": 1},
+			["paid_amount", "total_allocated_amount", "unallocated_amount"],
+		)
+		self.assertTrue(entry, f"the card was charged and nothing is booked. {_last_error()}")
+		self.assertEqual([flt(amount, 2) for amount in entry], [whole, flt(whole - 40, 2), 40])
+		self.assertEqual(flt(frappe.db.get_value("Sales Invoice", self.si.name, "outstanding_amount")), 0)
+
 	def test_a_card_confirmed_in_a_session_without_rights_is_booked_all_the_same(self):
 		# erpnext 15.124 no longer takes `ignore_permissions` in get_payment_entry: it asks the session user for the
 		# right to create the entry. A webhook or a customer's browser has none, and the doc_event only logs what fails.
