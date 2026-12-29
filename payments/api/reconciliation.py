@@ -298,6 +298,11 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 			paid_to=paid_to,
 		)
 		pe.reference_date = nowdate()
+		# //// Neoffice — a page opened before a part of the invoice was credited, or paid another way, takes more than the
+		# //// invoice still asks. ERPNext allocates the whole of `party_amount` and refuses the entry (« Allocated Amount
+		# //// cannot be greater than outstanding amount »): the card was charged and nothing was booked. What is over is
+		# //// booked too, unallocated, for whoever gives it back. To drop when get_payment_entry caps what it allocates.
+		_ask_no_more_than_is_owed(pe, flt(owed))
 		pe.flags.ignore_permissions = True
 		pe.insert()
 		pe.submit()
@@ -316,6 +321,14 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 # ----------------------------------------------------------------------------
 # Helpers
 # ----------------------------------------------------------------------------
+
+
+def _ask_no_more_than_is_owed(entry, owed: float) -> None:
+	"""The rows of a payment brought down, in their order, to what its invoice still asks."""
+	for row in entry.references:
+		row.allocated_amount = min(flt(row.allocated_amount), owed)
+		owed = flt(owed - row.allocated_amount, 2)
+	entry.set("references", [row for row in entry.references if row.allocated_amount])
 
 
 def report_a_payment_left_over(intent_name: str, invoice: str, reference: str) -> None:
