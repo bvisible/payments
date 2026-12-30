@@ -55,10 +55,7 @@ function wallee_setup_config() {
 			if (!p) return;
 			if (!page.fields.space_id.get_value() && p.space_id) page.fields.space_id.set_value(String(p.space_id));
 			if (!page.fields.user_id.get_value() && p.user_id) page.fields.user_id.set_value(String(p.user_id));
-			if (p.has_key) {
-				page.fields.authentication_key.df.description = __("Already stored — leave empty to keep it");
-				page.fields.authentication_key.refresh();
-			}
+			if (p.has_key) payments.setup.show_stored(page.fields.authentication_key, status);
 		},
 
 		links() {

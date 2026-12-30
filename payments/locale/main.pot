@@ -5519,3 +5519,11 @@ msgstr ""
 #: payments/www/stripe/card.py:63
 msgid "No card is needed any more"
 msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js
+msgid "See the ways to pay of the shop"
+msgstr ""
+
+#: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js
+msgid "Offer the card in the shop"
+msgstr ""

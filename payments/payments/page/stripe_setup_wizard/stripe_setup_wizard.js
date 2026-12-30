@@ -7,6 +7,15 @@ frappe.pages["stripe-setup-wizard"].on_page_load = function (wrapper) {
 	});
 };
 
+// The shop has a screen of its own for its ways to pay (hook `payments_shop_screen`): the card is switched on there.
+function shop_switch(row) {
+	const label = row.screen.on ? __("See the ways to pay of the shop") : __("Offer the card in the shop");
+	return {
+		pill: row.screen.on ? __("Offered") : __("Not offered"),
+		html: `<a href="${payments.setup.esc(row.screen.url)}">${payments.setup.esc(label)}</a>`,
+	};
+}
+
 function stripe_setup_config() {
 	const esc = payments.setup.esc;
 	const ok_or = (row, yes, no) => (row.state === "ok" ? yes : no);
@@ -36,11 +45,7 @@ function stripe_setup_config() {
 			if (!p) return;
 			const { publishable_key, secret_key } = page.fields;
 			if (!publishable_key.get_value() && p.publishable_key) publishable_key.set_value(p.publishable_key);
-			if (p.has_key) {
-				secret_key.set_value("");
-				secret_key.df.description = __("Already stored — leave empty to keep it");
-				secret_key.refresh();
-			}
+			if (p.has_key) payments.setup.show_stored(secret_key, status);
 		},
 
 		links() {
@@ -94,7 +99,8 @@ function stripe_setup_config() {
 			},
 			shop: {
 				label: __("Online shop"),
-				text: (row) => {
+				text: (row, status) => {
+					if (row.screen && status.provider && status.provider.connected) return shop_switch(row);
 					if (row.state !== "ok") return { pill: __("To prepare"), detail: "" };
 					return {
 						pill: __("Ready to choose"),

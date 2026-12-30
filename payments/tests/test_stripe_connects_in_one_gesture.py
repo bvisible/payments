@@ -4,6 +4,7 @@
 # License: MIT. See LICENSE
 """Stripe « Connect »: everything is laid down once, the keys live in one place, and the secret one is never shown."""
 
+import json
 from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -73,6 +74,8 @@ class TestStripeConnects(FrappeTestCase):
 			frappe.db.delete(doctype, None if doctype == "Stripe Settings" else filters)
 		frappe.db.delete("Payment Gateway Account", {"payment_gateway": ["like", "Stripe%"]})
 		frappe.db.set_global(stripe_setup.STATUS_KEY, "{}")
+		self.shop_app = None  # the shop app's answer, where one has its own screen for the ways to pay
+		self.enterContext(patch.object(stripe_setup, "_shop_screen", lambda: self.shop_app))
 		ensure_a_bank_account(provider_setup.shop_company())
 		self.account = StripeAccount(SK)
 		self.enterContext(self.account.answering())
@@ -113,6 +116,48 @@ class TestStripeConnects(FrappeTestCase):
 		self.assertNotIn(SK, frappe.db.get_value("Payment Provider", "stripe", "credentials_json"))
 		name = frappe.db.get_value("Stripe Settings", {}, "name")
 		self.assertNotEqual(frappe.db.get_value("Stripe Settings", name, "secret_key"), SK)
+
+	def test_a_shop_with_its_own_screen_says_whether_it_offers_the_card(self):
+		self.shop_app = {"on": False, "url": "/shop/payments"}
+		answer = self.connect(PK, SK)
+		self.assertEqual(self.states(answer)["shop"], "todo", "connected is not offered")
+		self.assertIn(self.shop_app, [row.get("screen") for row in answer["rows"]])
+		self.shop_app = {"on": True, "url": "/shop/payments"}
+		self.assertEqual(self.states(stripe_setup.get_status())["shop"], "ok")
+
+	def test_the_shop_is_told_the_account_the_page_shows(self):
+		self.assertIsNone(stripe_setup.shop_account())
+		self.connect(PK, SK)
+		account = stripe_setup.shop_account()
+		self.assertEqual(frappe.db.get_value("Stripe Settings", account["settings"], "publishable_key"), PK)
+		self.assertEqual((account["on"], account["tells"]), (True, True))
+		# Another account in the ERP, older than the page's: the one the provider names is the one connected
+		other = frappe.get_doc({"doctype": "Stripe Settings", "gateway_name": "ZZ Other"})
+		other.update({"publishable_key": f"pk_test_{OTHER}pub", "secret_key": f"sk_test_{OTHER}sec"})
+		other.flags.laid_down_by_setup = True
+		other.insert(ignore_permissions=True)
+		frappe.db.set_value("Stripe Settings", other.name, "creation", "2020-01-01")
+		self.assertEqual(stripe_setup.shop_account(), account)
+
+	def test_an_account_somebody_switched_off_takes_no_payment_of_the_shop(self):
+		"""The page says to connect, and the shop is told the same; which account it was is still known, for what it took before."""
+		self.connect(PK, SK)
+		account = stripe_setup.shop_account()
+		channel = {"provider": "stripe", "channel": stripe_setup.CHANNEL}
+		for doctype, which in (("Provider Channel Settings", channel), ("Payment Provider", "stripe")):
+			frappe.db.set_value(doctype, which, "enabled", 0)
+			self.assertEqual(self.states(stripe_setup.get_status())["account"], "todo")
+			told = stripe_setup.shop_account()
+			self.assertEqual((told["settings"], told["on"]), (account["settings"], False))
+			frappe.db.set_value(doctype, which, "enabled", 1)
+		self.assertTrue(stripe_setup.shop_account()["on"])
+
+	def test_the_shop_is_told_when_stripe_tells_nobody_of_its_payments(self):
+		self.connect(PK, SK)
+		provider = frappe.get_doc("Payment Provider", "stripe")
+		kept = {k: v for k, v in provider.get_credentials().items() if not k.startswith("webhook")}
+		frappe.db.set_value("Payment Provider", "stripe", "credentials_json", json.dumps(kept))
+		self.assertEqual(stripe_setup.shop_account()["tells"], False)
 
 	def test_a_refused_key_changes_nothing(self):
 		self.connect(PK, SK)
@@ -236,3 +281,21 @@ class TestStripeConnects(FrappeTestCase):
 		for call in (stripe_setup.get_status, stripe_setup.connect, stripe_setup.setup_webhook):
 			with self.subTest(call=call.__name__), as_role("sales_user"):
 				self.assertRaises(frappe.PermissionError, call)
+
+
+class TestTheShopsOwnScreen(FrappeTestCase):
+	def test_the_app_of_the_shop_answers_through_its_hook(self):
+		answer = {"on": True, "url": "/shop/payments"}
+		with (
+			patch.object(
+				frappe,
+				"get_hooks",
+				lambda name=None, *_, **__: ["shop.screen"] if name == "payments_shop_screen" else [],
+			),
+			patch.object(frappe, "get_attr", lambda path: lambda: answer if path == "shop.screen" else None),
+		):
+			self.assertEqual(stripe_setup._shop_screen(), answer)
+
+	def test_no_such_app_is_a_shop_set_up_in_the_erp(self):
+		with patch.object(frappe, "get_hooks", lambda *_, **__: []):
+			self.assertIsNone(stripe_setup._shop_screen())

@@ -117,6 +117,31 @@ def _settings(provider=None):
 	return frappe.get_doc("Stripe Settings", next((n for n in names if _gateway(n) in shown), names[0]))
 
 
+def shop_account() -> dict[str, Any] | None:
+	"""The Stripe account the page shows, for a shop with a screen of its own (Commera): it reads its keys there at each payment.
+
+	« on »: it takes payments, nobody switched its provider or the online channel off. « tells »: Stripe tells this site of
+	each payment. None without any account."""
+	settings = _settings(_provider())
+	if not settings:
+		return None
+	provider = provider_of(settings.name)
+	own = frappe.get_doc("Payment Provider", provider).get_credentials() if provider else {}
+	return {
+		"settings": settings.name,
+		"on": bool(provider and _is_bound(provider)),
+		"tells": bool(own.get("webhook_secret")),
+	}
+
+
+def _is_bound(provider: str) -> bool:
+	return bool(
+		frappe.db.exists(
+			"Provider Channel Settings", {"provider": provider, "channel": CHANNEL, "enabled": 1}
+		)
+	)
+
+
 def _gateway(settings: str) -> str:
 	return f"Stripe-{settings}"
 
@@ -306,17 +331,12 @@ def get_status() -> dict[str, Any]:
 	provider = _provider()
 	settings = _settings(provider)
 	state = read_state(STATUS_KEY)
-	bound = bool(
-		provider
-		and provider.enabled
-		and frappe.db.exists(
-			"Provider Channel Settings", {"provider": provider.name, "channel": CHANNEL, "enabled": 1}
-		)
-	)
+	bound = bool(provider and provider.enabled and _is_bound(provider.name))
 	gateway_account = settings and shop_gateway_account(_gateway(settings.name))
 	twint_state, twint_detail = _twint(provider.name) if bound else ("todo", None)
 	accounts = [a for a in (state.get("accounts") or {}).values() if frappe.db.exists("Account", a)]
 	webhook = state.get("webhook") or {}
+	screen = _shop_screen()
 	return {
 		"provider": settings
 		and {
@@ -334,7 +354,11 @@ def get_status() -> dict[str, Any]:
 			},
 			{"key": "online", "state": "ok" if bound else "todo"},
 			{"key": "twint", "state": twint_state, "detail": twint_detail},
-			{"key": "shop", "state": "ok" if gateway_account else "todo"},
+			{
+				"key": "shop",
+				"state": "ok" if (screen["on"] if screen else gateway_account) else "todo",
+				"screen": screen,
+			},
 			{
 				"key": "webhook",
 				"state": "ok" if webhook.get("endpoint_id") else "error" if webhook.get("error") else "todo",
@@ -343,6 +367,12 @@ def get_status() -> dict[str, Any]:
 		],
 		"mode": (settings and _mode_of(settings.publishable_key)) or "unknown",
 	}
+
+
+def _shop_screen() -> dict[str, Any] | None:
+	"""Where the shop's own switch for Stripe is, and how it stands ({"on", "url"}); None with a shop set up in the ERP."""
+	found = frappe.get_hooks("payments_shop_screen")
+	return frappe.get_attr(found[-1])() if found else None
 
 
 def _twint(provider: str) -> tuple[str, str | None]:

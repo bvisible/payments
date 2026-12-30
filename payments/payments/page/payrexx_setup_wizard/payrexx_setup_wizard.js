@@ -42,10 +42,7 @@ function payrexx_setup_config() {
 			const p = status.provider;
 			if (!p) return;
 			if (!page.fields.instance.get_value() && p.instance) page.fields.instance.set_value(p.instance);
-			if (p.has_api_secret) {
-				page.fields.api_secret.df.description = __("Already stored — leave empty to keep it");
-				page.fields.api_secret.refresh();
-			}
+			if (p.has_api_secret) payments.setup.show_stored(page.fields.api_secret, status);
 		},
 
 		links(status) {

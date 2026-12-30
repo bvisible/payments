@@ -49,6 +49,8 @@ payments.setup.style_once = function () {
 	.ps-setup .ps-pill.warn { background: #FDF3DC; color: #A16207; }
 	.ps-setup .ps-pill.danger { background: #FDEAE4; color: #C2410C; }
 	.ps-setup .ps-pill.muted { background: var(--control-bg); color: var(--text-muted); }
+	.ps-setup .ps-stored { color: #15803D; font-weight: 500; }
+	[data-theme="dark"] .ps-setup .ps-stored { color: #86EFAC; }
 	.ps-setup .ps-note { background: var(--control-bg); border-radius: 12px; padding: 12px 14px; font-size: 14.5px; }
 	.ps-setup .ps-warn { background: #FDF3DC; color: #7a4b05; border-radius: 14px; padding: 16px 18px; }
 	.ps-setup code.ps-url { display: block; background: var(--control-bg); border-radius: 9px; padding: 11px 13px; font-size: 13.5px; overflow-wrap: anywhere; }
@@ -58,6 +60,19 @@ payments.setup.style_once = function () {
 	tag.id = "ps-setup-style";
 	tag.textContent = css;
 	document.head.appendChild(tag);
+};
+
+/**
+ * A stored secret never comes back to the page: its field shows dots, and a tick says it is kept. An empty field read as a
+ * key that was lost, and people typed it again. A key typed since stays there until it is accepted.
+ */
+payments.setup.show_stored = function (control, status) {
+	if (control.get_value() && !status.ok) return;
+	const kept = payments.setup.esc(__("Already stored — leave empty to keep it"));
+	control.set_value("");
+	control.df.description = `<span class="ps-stored">✓ ${kept}</span>`;
+	control.refresh();
+	control.$input && control.$input.attr("placeholder", "•".repeat(16));
 };
 
 payments.setup.esc = (text) => frappe.utils.escape_html(text == null ? "" : String(text));
