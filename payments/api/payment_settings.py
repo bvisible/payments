@@ -183,7 +183,7 @@ def _shop_options() -> dict[str, list[dict[str, Any]]]:
 			ready = payrexx_setup.shop_can_take(online, method) and bool(account)
 			if ready:
 				reason = None
-			elif online.get(method) and online.get("test_banner"):
+			elif payrexx_setup.shown_in_test(online, method):
 				reason = _("Payrexx still shows a test-mode notice on its payment page")
 			elif not account:
 				reason = _("not prepared: open the Payrexx page and Connect")

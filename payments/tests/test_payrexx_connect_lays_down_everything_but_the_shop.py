@@ -10,18 +10,34 @@ import frappe
 from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 
-from payments.api import payrexx_setup
+from payments.api import payment_settings, payrexx_setup
 from payments.setup import provider_setup
 from payments.tests.a_bank_account import ensure_a_bank_account
 from payments.tests.a_till import ensure_a_till
 
+
+def _tile(method, psp=44, in_test=False):
+	"""A method as Payrexx's payment page draws it (read on real pages, 2026-12-30)."""
+	return (
+		f'<div class="payment-method" data-payment-method-id="{method}" '
+		f'data-psp-testmode="{1 if in_test else ""}" data-psp-id="{psp}"><img alt="{method}"></div>'
+	)
+
+
+# Payrexx's catalogue of labels, in every page of an account in English, live or not.
+LABELS = '<script>cx.variables.set({"TXT_CHECKOUT_SETTINGS_PSP_TEST_MODE":"Test mode"});</script>'
+NOTICE = "<div>Some payment methods are in test mode.</div>"
+ADVANCE_PAYMENT = _tile("pre_payment", psp=27, in_test=True)
 ONLINE_PAGE = (
-	'<img alt="visa"><img alt="mastercard"><img alt="twint"><img alt="Visa">'
-	'<img alt="pre_payment"><div>Secure connection</div>'
+	LABELS
+	+ NOTICE
+	+ _tile("visa")
+	+ _tile("mastercard")
+	+ _tile("twint")
+	+ ADVANCE_PAYMENT
+	+ '<img alt="Visa"><div>Secure connection</div>'
 )
-SITE_ONLY_PAGE = (
-	'<div>Some payment methods are in test mode.</div><img alt="pre_payment"><img alt="Mastercard">'
-)
+SITE_ONLY_PAGE = LABELS + NOTICE + ADVANCE_PAYMENT + '<img alt="Mastercard">'
 
 
 class _Gateway:
@@ -106,11 +122,57 @@ class TestPayrexxConnect(FrappeTestCase):
 		):
 			online = payrexx_setup._probe_online()
 
-		self.assertEqual(online["methods"], ["mastercard", "pre_payment", "twint", "visa"])
+		self.assertEqual(online["methods"], ["mastercard", "twint", "visa"])
+		self.assertEqual(online["in_test"], ["pre_payment"])
 		self.assertTrue(online["card"])
 		self.assertTrue(online["twint"])
 		self.assertFalse(online["test_banner"])
 		client.gateway.delete.assert_called_once_with(4242)
+
+	def read(self, page):
+		_a_provider()
+		with (
+			patch("payments.drivers.payrexx._common.build_client", return_value=_client()),
+			patch("requests.get", return_value=MagicMock(text=page, status_code=200)),
+		):
+			return payrexx_setup._probe_online()
+
+	def test_an_account_in_english_that_is_live_opens_the_shop(self):
+		online = self.read(ONLINE_PAGE)
+		self.assertTrue(payrexx_setup.shop_can_take(online, "card"))
+		self.assertTrue(payrexx_setup.shop_can_take(online, "twint"))
+		self.assertEqual(payrexx_setup._shop_state(online), "ok")
+
+	def test_cards_in_test_are_refused_whatever_the_language_and_twint_beside_them_is_not(self):
+		online = self.read(
+			"<div>Certaines méthodes de paiement sont en mode test.</div>"
+			+ _tile("visa", in_test=True)
+			+ _tile("mastercard", in_test=True)
+			+ _tile("twint")
+		)
+		self.assertFalse(payrexx_setup.shop_can_take(online, "card"))
+		self.assertTrue(payrexx_setup.shown_in_test(online, "card"))
+		self.assertTrue(payrexx_setup.shop_can_take(online, "twint"))
+		self.assertFalse(payrexx_setup.shown_in_test(online, "twint"))
+
+	def test_the_payment_settings_page_says_test_mode_for_the_method_in_test_alone(self):
+		online = self.read(_tile("visa", in_test=True) + _tile("mastercard", in_test=True) + _tile("twint"))
+		frappe.db.set_global(payrexx_setup.STATUS_KEY, json.dumps({"online": online}))
+		options = payment_settings._shop_options()
+		in_test = frappe._("Payrexx still shows a test-mode notice on its payment page")
+		reasons = {m: next(o["reason"] for o in options[m] if o["key"] == "payrexx") for m in ("card", "twint")}
+		self.assertEqual(reasons["card"], in_test)
+		self.assertNotEqual(reasons["twint"], in_test)
+
+	def test_a_method_two_providers_show_is_in_test_as_soon_as_one_is(self):
+		online = self.read(_tile("visa") + _tile("mastercard") + _tile("visa", psp=36, in_test=True))
+		self.assertFalse(payrexx_setup.shop_can_take(online, "card"))
+
+	def test_an_account_open_for_the_till_only_waits_and_is_not_said_in_test(self):
+		online = self.read(SITE_ONLY_PAGE)
+		self.assertEqual(online["methods"], [])
+		self.assertEqual(payrexx_setup._shop_state(online), "waiting")
+		self.assertFalse(payrexx_setup.shown_in_test(online, "card"))
 
 	def test_the_test_page_is_deleted_even_when_reading_it_fails(self):
 		_a_provider()

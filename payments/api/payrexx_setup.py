@@ -639,10 +639,20 @@ def _shop_state(online: dict[str, Any]) -> str:
 def shop_can_take(online: dict[str, Any], method: str) -> bool:
 	"""Whether a shopper on Payrexx's page is really offered ``method``, in production.
 
-	The page carries a « test mode » notice while any provider of the account is in test:
-	a method shown next to it may be the test one, so it is not offered to real buyers.
+	A method Payrexx shows in test is never counted as offered (see `_probe_online`).
 	"""
+	if "in_test" in online:
+		return bool(online.get(method))
+	# A reading stored before 2026-12-30 knew one notice for the whole page, not each method.
 	return bool(online.get(method)) and not online.get("test_banner")
+
+
+def shown_in_test(online: dict[str, Any], method: str) -> bool:
+	"""Whether Payrexx shows ``method``, but in test: a shopper would pay nothing."""
+	names = CARD_METHODS if method == "card" else (method,)
+	if "in_test" in online:
+		return any(name in online["in_test"] for name in names)
+	return bool(online.get(method) and online.get("test_banner"))
 
 
 def _mode_state(connection: dict[str, Any], online: dict[str, Any]) -> str:
@@ -685,15 +695,32 @@ def _merge_probe(before: dict[str, Any] | None, now: dict[str, Any]) -> dict[str
 	return kept
 
 
-def _probe_online() -> dict[str, Any]:
-	"""Create a CHF 1.00 Payrexx payment page, read what it offers, delete it.
+# //// Neoffice — each method is read on its own tile (2026-12-30). The words « test mode » were searched in
+# //// the whole page, which carries Payrexx's catalogue of labels in the language of the ACCOUNT, whatever
+# //// language is asked for: an account in English always read as in test, so its shop could never open,
+# //// and an account in French or German never did, even with its cards in test.
+def _methods_on_page(html: str) -> dict[str, bool]:
+	"""Each method the payment page shows, and whether it is shown in test.
 
-	Nothing can be paid: the page is deleted before this returns. Its HTML names each
-	offered method in a lower-case ``alt`` (``visa``, ``twint``, ``pre_payment`` …) and
-	carries a « test mode » banner while a provider of the account is in test.
+	Two providers can show the same method: it is in test as soon as one of them is.
 	"""
 	import re
 
+	shown: dict[str, bool] = {}
+	for tile in re.findall(r'<[^>]*\bdata-payment-method-id="[^"]+"[^>]*>', html):
+		method = re.search(r'\bdata-payment-method-id="([^"]+)"', tile).group(1)
+		flag = re.search(r'\bdata-psp-testmode="([^"]*)"', tile)
+		in_test = bool(flag and flag.group(1) not in ("", "0"))
+		shown[method] = shown.get(method, False) or in_test
+	return shown
+
+
+def _probe_online() -> dict[str, Any]:
+	"""Create a CHF 1.00 Payrexx payment page, read what it offers, delete it.
+
+	Nothing can be paid: the page is deleted before this returns. Each method has a
+	tile on it (``visa``, ``twint``, ``pre_payment`` …) that says whether it is in test.
+	"""
 	import requests
 
 	from payments.drivers.payrexx._common import build_client
@@ -710,11 +737,8 @@ def _probe_online() -> dict[str, Any]:
 				amount=100, currency="CHF", purpose=_("Neoffice check, nothing is charged")
 			)
 			try:
-				# English, so the test-mode notice is read in the language this code looks for.
 				response = requests.get(
-					gateway.link,
-					headers={"User-Agent": "Mozilla/5.0 Neoffice", "Accept-Language": "en"},
-					timeout=20,
+					gateway.link, headers={"User-Agent": "Mozilla/5.0 Neoffice"}, timeout=20
 				)
 				status_code, html = response.status_code, response.text
 			finally:
@@ -728,17 +752,21 @@ def _probe_online() -> dict[str, Any]:
 
 	if status_code != 200:
 		return failed(f"Payrexx page answered HTTP {status_code}")
-	methods = sorted(set(re.findall(r'alt="([a-z][a-z0-9_-]{1,40})"', html)))
-	if not methods:
+	shown = _methods_on_page(html)
+	if not shown:
 		# An unreadable page (a new layout, a block) must not read as « Payrexx offers nothing ».
 		return failed("no payment method found on the Payrexx page")
-	return {
+	methods = sorted(method for method, in_test in shown.items() if not in_test)
+	online = {
 		"checked_at": checked_at,
 		"methods": methods,
+		"in_test": sorted(method for method, in_test in shown.items() if in_test),
 		"card": all(m in methods for m in CARD_METHODS),
 		"twint": "twint" in methods,
-		"test_banner": "test mode" in html.lower(),
 	}
+	# Only what the shop sells with counts: Payrexx's own « advance payment » stays in test on a live account.
+	online["test_banner"] = shown_in_test(online, "card") or shown_in_test(online, "twint")
+	return online
 
 
 def daily_online_check() -> None:
