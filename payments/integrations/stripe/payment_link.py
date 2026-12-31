@@ -14,7 +14,7 @@ payment is opened when the address is asked for.
 from __future__ import annotations
 
 import hmac
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import frappe
 from frappe import _
@@ -84,11 +84,24 @@ def locked(name: str):
 def _opens(name: str, asked: dict) -> bool:
 	"""Whether the address is one we wrote: its token, or what upstream wrote in it."""
 	token = asked.get("access_token")
-	if token:
-		return hmac.compare_digest(str(token).encode(), _token_of(name).encode()) and bool(
-			frappe.db.exists(REQUEST, name)
-		)
-	return _is_an_old_link(name, asked)
+	if not token:
+		return _is_an_old_link(name, asked)
+	if not frappe.db.exists(REQUEST, name):
+		return False
+	return any(
+		ours and hmac.compare_digest(str(token).encode(), ours.encode())
+		for ours in (_token_of(name), _token_sent_with(name))
+	)
+
+
+def _token_sent_with(request: str) -> str:
+	"""The token of the address kept on the request, the one its e-mail carries; "" when it keeps none of ours. A token is made with
+	the encryption key of the site, and that key can be changed: the link sent before is still the link of this request."""
+	kept = urlsplit(frappe.db.get_value(REQUEST, request, "payment_url") or "")
+	said = dict(parse_qsl(kept.query))
+	if kept.path != DOOR or said.get("payment_request") != request:
+		return ""
+	return said.get("access_token", "")
 
 
 @rate_limit(limit=_OLD_LINKS_PER_MINUTE, seconds=60)

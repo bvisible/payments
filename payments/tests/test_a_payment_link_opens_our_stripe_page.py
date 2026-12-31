@@ -19,7 +19,7 @@ from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt
 
-from payments.api import stripe_setup
+from payments.api import intent_access, stripe_setup
 from payments.integrations.stripe import api as shop_api
 from payments.integrations.stripe import conclusion, payment_link, web_page
 from payments.integrations.stripe.payment_link import link_of
@@ -267,6 +267,44 @@ class TestTheLinkOfARequest(_ALinkCase):
 				self.assertEqual(
 					self.open(f"/stripe_checkout?{query}")["text"], "This payment link is not valid."
 				)
+		self.assertEqual(self.payments_of(request), [])
+
+	def a_new_key(self) -> None:
+		"""The encryption key of the site is changed: the tokens it makes are others from now on."""
+		self.enterContext(patch.object(intent_access, "_signing_key", return_value=b"another key"))
+
+	def test_a_link_sent_before_the_site_changed_its_key_still_opens_the_payment(self):
+		"""Sent again, the request sends the same address: it answered « not valid » for good."""
+		request = self.a_request()
+		sent = frappe.db.get_value("Payment Request", request.name, "payment_url")
+		self.assertEqual(sent, link_of(request.name))
+		self.a_new_key()
+		self.assertNotEqual(sent, link_of(request.name))
+		for url in (sent, link_of(request.name)):
+			self.assertEqual(self.open(url), PAGE)
+		self.assertEqual(len(self.payments_of(request)), 1)
+
+	def test_a_token_of_the_former_key_opens_only_the_request_that_was_sent_with_it(self):
+		request = self.a_request()
+		sent, another = link_of(request.name), link_of("ACC-PRQ-ANOTHER")
+		former, of_another = (dict(parse_qsl(urlsplit(url).query))["access_token"] for url in (sent, another))
+		self.a_new_key()
+		for kept, token in (
+			(sent, of_another),  # the token of another request
+			(another, of_another),  # an address that names another request
+			("", former),  # a request that keeps no address
+			(None, former),
+			(f"https://pay.example.com/page?payment_request={request.name}&access_token={former}", former),
+			(
+				f"https://site.example.com/stripe_checkout?payment_request={request.name}&access_token=",
+				former,
+			),
+		):
+			with self.subTest(kept=kept, token=token):
+				frappe.db.set_value("Payment Request", request.name, "payment_url", kept)
+				frappe.db.commit()
+				view = self.open(f"/stripe_checkout?payment_request={request.name}&access_token={token}")
+				self.assertEqual(view["text"], "This payment link is not valid.")
 		self.assertEqual(self.payments_of(request), [])
 
 	def test_a_request_that_is_closed_opens_nothing_and_its_page_takes_no_card(self):
