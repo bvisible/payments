@@ -60,6 +60,14 @@ def _settings_name(provider: str) -> str | None:
 	return frappe.db.get_value("Wallee Settings", {"provider": provider}, "name")
 
 
+def _the_former_shop_sells() -> bool:
+	"""Whether the webshop serves this site: until Commera opens, where both are installed."""
+	apps = frappe.get_installed_apps()
+	if "webshop" not in apps:
+		return False
+	return "commera" not in apps or bool(frappe.get_attr("commera.webshop_catalog.takeover.is_serving")())
+
+
 def _webhook_url() -> str:
 	return frappe.utils.get_url("/api/method/payments.api.webhook_wallee.handle")
 
@@ -94,6 +102,10 @@ def connect(space_id: str, user_id: str, authentication_key: str | None = None) 
 		if settings_name
 		else frappe.new_doc("Wallee Settings")
 	)
+	# //// Neoffice — the former shop draws the first of Wallee's methods alone in its page (a card, no TWINT): it keeps
+	# //// Wallee's own page. Commera changes the account when it opens.
+	if not settings_name and _the_former_shop_sells():
+		settings.payment_mode = "Redirect"
 	settings.provider = name
 	settings.enabled = 1
 	settings.space_id = space

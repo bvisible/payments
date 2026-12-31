@@ -49,6 +49,30 @@ class TestWalleeConnect(FrappeTestCase):
 		):
 			return wallee_setup.connect(space_id="12345", user_id="678", authentication_key="_t-key")
 
+	def test_a_new_account_shows_its_fields_only_where_the_shop_draws_them_all(self):
+		in_the_page = frappe.get_meta("Wallee Settings").get_field("payment_mode").default
+		for former_shop_sells, mode in ((True, "Redirect"), (False, in_the_page)):
+			with self.subTest(mode=mode):
+				frappe.db.delete("Wallee Settings")
+				with patch.object(wallee_setup, "_the_former_shop_sells", return_value=former_shop_sells):
+					self.connect()
+				kept = {"provider": wallee_setup._provider_name()}
+				self.assertEqual(frappe.db.get_value("Wallee Settings", kept, "payment_mode"), mode)
+
+	def test_the_former_shop_sells_until_commera_opens(self):
+		for apps, is_serving, sells in (
+			(["payments"], True, False),
+			(["payments", "webshop"], False, True),
+			(["payments", "webshop", "commera"], True, True),
+			(["payments", "webshop", "commera"], False, False),
+		):
+			with (
+				self.subTest(apps=apps, is_serving=is_serving),
+				patch.object(frappe, "get_installed_apps", return_value=apps),
+				patch.object(frappe, "get_attr", return_value=lambda is_serving=is_serving: is_serving),
+			):
+				self.assertEqual(wallee_setup._the_former_shop_sells(), sells)
+
 	def test_connect_prepares_everything_and_leaves_the_shop_as_it_was(self):
 		before = self.shop_rows()
 		result = self.connect()

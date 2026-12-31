@@ -80,6 +80,12 @@ class TestAWalleeFormIsDrawnBeforeThePayment(FrappeTestCase):
 
 		self.assertEqual(len(self.created().billing_address.given_name), 100)
 
+	def test_the_name_of_a_country_is_not_cut_to_the_code_of_another(self):
+		self.driver.create_intent(self.request(billing_address={**BUYER, "country": "Germany"}))
+
+		self.assertIsNone(self.created().billing_address.country)
+		self.assertEqual(self.created().billing_address.city, BUYER["city"])
+
 	def test_a_buyer_who_said_nothing_yet_is_no_empty_address(self):
 		self.driver.create_intent(self.request(billing_address={}, shipping_address=None))
 

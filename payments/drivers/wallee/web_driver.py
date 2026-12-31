@@ -219,7 +219,8 @@ class WalleeWebDriver(PaymentDriverBase):
 		from wallee.models import AddressCreate
 
 		said = {key: str(given.get(key) or "").strip()[:longest] for key, longest in ADDRESS_LENGTHS.items()}
-		said["country"] = said["country"].upper()
+		# A name cut to two letters is another country: Germany would be GE, Georgia.
+		said["country"] = said["country"].upper() if len(str(given.get("country") or "").strip()) == 2 else ""
 		said = {key: value for key, value in said.items() if value}
 		return AddressCreate(**said) if said else None
 
