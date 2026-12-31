@@ -5376,3 +5376,15 @@ msgstr "Voir les moyens de paiement de la boutique"
 #: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js
 msgid "Offer the card in the shop"
 msgstr "Proposer la carte dans la boutique"
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "Add a payment provider"
+msgstr "Ajouter un prestataire de paiement"
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "No payment provider is switched on yet."
+msgstr "Aucun prestataire de paiement n'est encore activé."
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "Nothing here yet. Press “Sync from Wallee” to read the list."
+msgstr "Rien ici pour l'instant. Appuyez sur « Synchroniser depuis Wallee » pour lire la liste."

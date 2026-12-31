@@ -5527,3 +5527,15 @@ msgstr ""
 #: payments/payments/page/stripe_setup_wizard/stripe_setup_wizard.js
 msgid "Offer the card in the shop"
 msgstr ""
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "Add a payment provider"
+msgstr ""
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "No payment provider is switched on yet."
+msgstr ""
+
+#: payments/payments/page/payment_terminal_wizard/payment_terminal_wizard.js
+msgid "Nothing here yet. Press “Sync from Wallee” to read the list."
+msgstr ""

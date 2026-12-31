@@ -132,7 +132,14 @@ class PaymentTerminalWizard {
 			.then((r) => {
 				const providers = r.message || [];
 				if (!providers.length) {
-					$list.html(`<div class="alert alert-warning">${__("No enabled Payment Provider found. Create one in /app/payment-provider first.")}</div>`);
+					//// Neoffice — this page is ours; it sent the reader to an address of the desk. Whoever may add a payment provider adds it from here.
+					const may_add = frappe.model.can_create("Payment Provider");
+					$list.html(`<div class="alert alert-warning">${__("No payment provider is switched on yet.")}${
+						may_add
+							? `<div class="mt-3"><button type="button" class="btn btn-default btn-sm" data-new-provider>${__("Add a payment provider")}</button></div>`
+							: ""
+					}</div>`);
+					$list.find("[data-new-provider]").on("click", () => frappe.new_doc("Payment Provider"));
 					return;
 				}
 				providers.forEach((p) => {
@@ -313,7 +320,7 @@ class PaymentTerminalWizard {
 	renderWalleeList($container, items, label_field, onPick) {
 		$container.empty();
 		if (!items.length) {
-			$container.html(`<div class="text-muted">${__("Nothing yet — sync first.")}</div>`);
+			$container.html(`<div class="text-muted">${__("Nothing here yet. Press “Sync from Wallee” to read the list.")}</div>`);
 			return;
 		}
 		items.forEach((it) => {
