@@ -45,9 +45,9 @@ class TestAWalleeFormIsDrawnBeforeThePayment(FrappeTestCase):
 	def transaction(self, number: int, state: str, version: int):
 		return SimpleNamespace(id=number, state=state, version=version)
 
-	def request(self, amount: int = 4100, **metadata) -> IntentRequest:
+	def request(self, amount: int = 4100, intent_name: str = "PI-ZZ-FORM", **metadata) -> IntentRequest:
 		return IntentRequest(
-			intent_name="PI-ZZ-FORM",
+			intent_name=intent_name,
 			amount=amount,
 			currency="CHF",
 			metadata={"billing_address": BUYER, **metadata},
@@ -87,12 +87,14 @@ class TestAWalleeFormIsDrawnBeforeThePayment(FrappeTestCase):
 		self.assertIsNone(self.created().shipping_address)
 
 	def test_the_payment_takes_the_transaction_its_fields_were_drawn_on(self):
-		opened = self.driver.open_form(self.request(amount=4100))
+		opened = self.driver.open_form(self.request(amount=4100, intent_name=""))
 		self.transactions.get_payment_transactions_id.return_value = self.transaction(501, "PENDING", 3)
 		self.transactions.post_payment_transactions_id_confirm.return_value = self.transaction(
 			501, "CONFIRMED", 4
 		)
 		self.assertFalse(self.created().auto_confirmation_enabled, "no payment yet: its fields take no money")
+		self.assertTrue(self.created().line_items[0].unique_id, "Wallee refuses a line without its id")
+		self.assertIsNone(self.created().merchant_reference)
 		self.transactions.post_payment_transactions.reset_mock()
 
 		answer = self.driver.create_intent(self.request(amount=2900, transaction_id=opened))

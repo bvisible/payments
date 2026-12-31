@@ -152,6 +152,8 @@ class WalleeWebDriver(PaymentDriverBase):
 		from wallee import LineItemCreate, LineItemType, TaxCreate
 
 		metadata = request.metadata or {}
+		# //// Neoffice — Wallee refuses a line without an id, and `open_form` has no intent yet.
+		line_id = request.intent_name or "payment"
 		line_items_input = metadata.get("line_items") if isinstance(metadata, dict) else None
 
 		if line_items_input:
@@ -175,7 +177,7 @@ class WalleeWebDriver(PaymentDriverBase):
 						name=item.get("name") or "Item",
 						quantity=float(item.get("quantity") or 1),
 						amount_including_tax=float(amount),
-						unique_id=item.get("unique_id") or item.get("sku") or request.intent_name,
+						unique_id=item.get("unique_id") or item.get("sku") or line_id,
 						type=item_type,
 						sku=item.get("sku"),
 						taxes=wallee_taxes,
@@ -195,7 +197,7 @@ class WalleeWebDriver(PaymentDriverBase):
 				name=label,
 				quantity=1,
 				amount_including_tax=amount_major,
-				unique_id=request.intent_name,
+				unique_id=line_id,
 				type=LineItemType.PRODUCT,
 			)
 		]
