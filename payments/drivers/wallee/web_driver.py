@@ -48,17 +48,16 @@ from payments.drivers.base import (
 )
 from payments.drivers.wallee.provider import WalleeProvider
 from payments.drivers.wallee.terminal_driver import (
+	_REFUND_STATE_TO_STATUS,
+	_TX_PASSTHROUGH,
+	_TX_STATE_TO_STATUS,
 	_extract_wallee_error,
 	_fee_of_a_transaction,
 	_state_value,
 	refund_external_id,
 	refund_shown,
 	refundable_amount,
-	_TX_PASSTHROUGH,
-	_TX_STATE_TO_STATUS,
-	_REFUND_STATE_TO_STATUS,
 )
-
 
 
 # //// Neoffice — maintenance#1732: /wallee/success and /wallee/failed are open to guests and showed, refreshed from
@@ -80,6 +79,22 @@ def _with_access_token(url: str, intent_name: str) -> str:
 	query.setdefault("payment_intent", intent_name)
 	query["access_token"] = web_access_token(intent_name)
 	return urlunsplit(parts._replace(query=urlencode(query)))
+
+
+# //// Neoffice — what Wallee takes of an address and the longest it takes: a longer name made its SDK refuse the whole
+# //// payment. The postcode, the phone, the company and the delivery address never left (31.12): Wallee asked the buyer
+# //// again for what the checkout had just been told.
+ADDRESS_LENGTHS = {
+	"email_address": 254,
+	"given_name": 100,
+	"family_name": 100,
+	"organization_name": 100,
+	"street": 300,
+	"postcode": 40,
+	"city": 100,
+	"country": 2,
+	"phone_number": 100,
+}
 
 
 class WalleeWebChannel(PaymentChannelBase):
@@ -152,10 +167,7 @@ class WalleeWebDriver(PaymentDriverBase):
 
 				wallee_taxes = None
 				if item.get("taxes"):
-					wallee_taxes = [
-						TaxCreate(rate=float(t["rate"]), title=t["title"])
-						for t in item["taxes"]
-					]
+					wallee_taxes = [TaxCreate(rate=float(t["rate"]), title=t["title"]) for t in item["taxes"]]
 
 				amount = item.get("amount_including_tax") or item.get("amount") or 0
 				out.append(
@@ -173,7 +185,11 @@ class WalleeWebDriver(PaymentDriverBase):
 
 		# Fallback: single line item with the full amount (in major units).
 		amount_major = round(request.amount / 100, 2)
-		label = metadata.get("description") or f"Web sale {request.intent_name}" if isinstance(metadata, dict) else f"Web sale {request.intent_name}"
+		label = (
+			metadata.get("description") or f"Web sale {request.intent_name}"
+			if isinstance(metadata, dict)
+			else f"Web sale {request.intent_name}"
+		)
 		return [
 			LineItemCreate(
 				name=label,
@@ -188,30 +204,87 @@ class WalleeWebDriver(PaymentDriverBase):
 	# Driver contract
 	# ------------------------------------------------------------------------
 
-	def _build_billing_address(self, request: IntentRequest):
-		"""Build Wallee AddressCreate from a metadata.billing_address dict.
+	@staticmethod
+	def _build_address(given):  # noqa: ANN001, ANN205 — a wallee AddressCreate
+		"""A Wallee AddressCreate from an address of the metadata, None when nothing is said of it.
 
-		Caller passes a dict with keys: email_address, given_name, family_name,
-		street, city, postcode, country (ISO 3166-1 alpha-2). Missing keys are
-		omitted (Wallee accepts partial addresses for hosted checkout).
+		Keys: ``ADDRESS_LENGTHS``. Wallee takes a partial address and asks the buyer for what its payment
+		method needs and does not find.
 		"""
-		metadata = request.metadata or {}
-		addr_input = metadata.get("billing_address") if isinstance(metadata, dict) else None
-		if not addr_input or not isinstance(addr_input, dict):
+		if not isinstance(given, dict):
 			return None
 
 		from wallee.models import AddressCreate
 
-		country = (addr_input.get("country") or "").upper() or None
-		return AddressCreate(
-			email_address=addr_input.get("email_address") or None,
-			given_name=addr_input.get("given_name") or None,
-			family_name=addr_input.get("family_name") or None,
-			street=addr_input.get("street") or None,
-			city=addr_input.get("city") or None,
-			postcode=addr_input.get("postcode") or None,
-			country=country,
+		said = {key: str(given.get(key) or "").strip()[:longest] for key, longest in ADDRESS_LENGTHS.items()}
+		said["country"] = said["country"].upper()
+		said = {key: value for key, value in said.items() if value}
+		return AddressCreate(**said) if said else None
+
+	def _describe(self, request: IntentRequest) -> dict[str, Any]:
+		"""What Wallee is told of a payment, whether its transaction is opened by it or taken up."""
+		metadata = request.metadata if isinstance(request.metadata, dict) else {}
+		base_url = get_url()
+		success_url = metadata.get("success_url") or (
+			f"{base_url}/wallee/success?payment_intent={request.intent_name}"
 		)
+		failed_url = metadata.get("failed_url") or (
+			f"{base_url}/wallee/failed?payment_intent={request.intent_name}"
+		)
+		billing_address = self._build_address(metadata.get("billing_address"))
+		described: dict[str, Any] = dict(
+			line_items=self._build_line_items(request),
+			currency=request.currency.upper(),
+			merchant_reference=request.intent_name or None,
+			# //// Neoffice — maintenance#1732: see _with_access_token.
+			success_url=_with_access_token(success_url, request.intent_name),
+			failed_url=_with_access_token(failed_url, request.intent_name),
+			billing_address=billing_address,
+			shipping_address=self._build_address(metadata.get("shipping_address")),
+			customer_email_address=billing_address and billing_address.email_address,
+			language=metadata.get("language"),
+		)
+		return {key: value for key, value in described.items() if value is not None}
+
+	def _take_up(self, request: IntentRequest, kept: str | None, change: str):
+		"""The transaction ``kept`` with what is said now, by the call ``change`` of Wallee's; None to open another.
+
+		One the buyer paid or gave up cannot be changed any more, and one that already has its Payment Intent is that
+		payment's: two intents on it would both read « paid », for one sum of money.
+		"""
+		held = {"provider": self.provider.provider_doc.name, "provider_intent_id": str(kept)}
+		if not kept or frappe.db.exists("Payment Intent", held):
+			return None
+
+		from wallee.models import TransactionPending
+
+		transactions, space = self._services()[0], self._wallee_provider.space_id
+		try:
+			transaction = transactions.get_payment_transactions_id(int(kept), space)
+			if _state_value(transaction.state) != "PENDING":
+				return None
+			said = TransactionPending(version=transaction.version, **self._describe(request))
+			return getattr(transactions, change)(int(kept), space, said)
+		except Exception:
+			frappe.logger("payments").info(f"Wallee transaction {kept} could not be taken up", exc_info=True)
+			return None
+
+	def _open_transaction(self, request: IntentRequest, *, is_paid_at_once: bool):
+		from wallee import TransactionCreate
+
+		return self._services()[0].post_payment_transactions(
+			self._wallee_provider.space_id,
+			TransactionCreate(auto_confirmation_enabled=is_paid_at_once, **self._describe(request)),
+		)
+
+	def open_form(self, request: IntentRequest, kept: str | None = None) -> str:
+		"""The id of a transaction the shop's page draws Wallee's fields on, before there is a payment.
+
+		Those fields take no money until :meth:`create_intent` takes the transaction up
+		(``metadata["transaction_id"]``) and confirms it. ``kept``: the one they were drawn on already.
+		"""
+		taken_up = self._take_up(request, kept, "patch_payment_transactions_id")
+		return str((taken_up or self._open_transaction(request, is_paid_at_once=False)).id)
 
 	def create_intent(self, request: IntentRequest) -> DriverResponse:
 		"""Create a Wallee web transaction and return its payment page URL.
@@ -222,46 +295,20 @@ class WalleeWebDriver(PaymentDriverBase):
 
 		Metadata keys honoured by the driver:
 		- ``line_items`` — see :meth:`_build_line_items`
-		- ``billing_address`` — see :meth:`_build_billing_address`
+		- ``billing_address``, ``shipping_address`` — see :meth:`_build_address`
+		- ``language`` — of the buyer, for Wallee's page
+		- ``transaction_id`` — the one Wallee's fields were drawn on, see :meth:`open_form`
 		- ``success_url`` / ``failed_url`` — override the default redirect
 		  targets (webshop passes its own with ``?payment_request=<PR>`` so the
 		  www page can finalise the Sales Order).
 		"""
-		from wallee import TransactionCreate
-
 		metadata = request.metadata if isinstance(request.metadata, dict) else {}
-		base_url = get_url()
-		success_url = metadata.get("success_url") or (
-			f"{base_url}/wallee/success?payment_intent={request.intent_name}"
-		)
-		failed_url = metadata.get("failed_url") or (
-			f"{base_url}/wallee/failed?payment_intent={request.intent_name}"
-		)
-		# //// Neoffice — maintenance#1732: see _with_access_token.
-		success_url = _with_access_token(success_url, request.intent_name)
-		failed_url = _with_access_token(failed_url, request.intent_name)
-
-		tx_kwargs: dict[str, Any] = dict(
-			line_items=self._build_line_items(request),
-			currency=request.currency.upper(),
-			# Web checkout: auto-confirm so we can pay right away after the
-			# customer enters their card on Wallee's hosted page.
-			auto_confirmation_enabled=True,
-			merchant_reference=request.intent_name,
-			success_url=success_url,
-			failed_url=failed_url,
-		)
-		billing_address = self._build_billing_address(request)
-		if billing_address is not None:
-			tx_kwargs["billing_address"] = billing_address
-
-		tx_create = TransactionCreate(**tx_kwargs)
-
 		try:
 			tx_service, _refunds = self._services()
-			response = tx_service.post_payment_transactions(
-				self._wallee_provider.space_id, tx_create
-			)
+			# Web checkout: auto-confirm so we can pay right away after the customer enters their card.
+			response = self._take_up(
+				request, metadata.get("transaction_id"), "post_payment_transactions_id_confirm"
+			) or self._open_transaction(request, is_paid_at_once=True)
 		except Exception as exc:  # noqa: BLE001
 			friendly_msg, error_code = _extract_wallee_error(exc)
 			return DriverResponse(

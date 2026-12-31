@@ -122,7 +122,7 @@
    "fieldtype": "Select",
    "label": "Payment Mode",
    "options": "Redirect\nLightbox\niFrame",
-   "default": "Redirect",
+   "default": "iFrame",
    "depends_on": "eval:doc.enable_webshop",
    "description": "Redirect: Customer goes to Wallee payment page. Lightbox: Payment form in overlay modal. iFrame: Embedded payment form on checkout page."
   },
@@ -282,7 +282,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-05-19 12:00:00.000000",
+ "modified": "2027-01-01 00:30:00.000000",
  "modified_by": "Administrator",
  "module": "Payments",
  "name": "Wallee Settings",
