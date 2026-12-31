@@ -303,6 +303,7 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 		# //// cannot be greater than outstanding amount »): the card was charged and nothing was booked. What is over is
 		# //// booked too, unallocated, for whoever gives it back. To drop when get_payment_entry caps what it allocates.
 		_ask_no_more_than_is_owed(pe, flt(owed))
+		pe.update(_session_of_the_till(intent, si.company, mop))
 		pe.flags.ignore_permissions = True
 		pe.insert()
 		pe.submit()
@@ -321,6 +322,20 @@ def _payment_entry(intent, si, mode_of_payment: str | None) -> dict[str, Any]:
 # ----------------------------------------------------------------------------
 # Helpers
 # ----------------------------------------------------------------------------
+
+
+def _session_of_the_till(intent, company: str, mode_of_payment: str | None) -> dict[str, Any]:
+	"""The till session this payment was asked at (`metadata.till_session`, neoffice_activity's « Collect », 31.12.2026), for its closing to
+	count it: nothing without one, without a till application, or once the session is closed. It never stops the booking of money already
+	taken; a lock error goes up, and the booking is done again (`on_payment_intent_after_update`)."""
+	session = (intent.get_metadata() or {}).get("till_session")
+	if not session or not mode_of_payment or "pos_next" not in frappe.get_installed_apps():
+		return {}
+	try:
+		from pos_next.counter_payments import count_if_still_open
+	except ImportError:  # a POS Next of before this question
+		return {}
+	return count_if_still_open(session, company, mode_of_payment)
 
 
 def _ask_no_more_than_is_owed(entry, owed: float) -> None:
